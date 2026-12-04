@@ -1,0 +1,6 @@
+# Coff'em — by wutify
+# TODO(domain): coffem.wutify.com yer tutucu; gerçek alan adıyla değiştir.
+User-agent: *
+Allow: /
+
+Sitemap: https://coffem.wutify.com/sitemap.xml

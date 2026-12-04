@@ -1,0 +1,315 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coff&#39;em — Cebindeki kişisel kahveci | by wutify</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E2A04A',
+        'latte': '#E8D5BF',
+        'caramel': '#C47A3A',
+        'crema': '#E2A04A',
+        'success': '#6F8A4E',
+        'warning': '#B4493A',
+        'light-primary': '#3B2416',
+        'light-on-primary': '#FFFBF6',
+        'light-primary-container': '#4F311F',
+        'light-on-primary-container': '#F6EEE3',
+        'light-secondary': '#C47A3A',
+        'light-on-secondary': '#352014',
+        'light-secondary-container': '#E2A04A',
+        'light-on-secondary-container': '#3B2416',
+        'light-tertiary': '#6F8A4E',
+        'light-on-tertiary': '#191919',
+        'light-tertiary-container': '#DCE6CE',
+        'light-on-tertiary-container': '#2B3A1B',
+        'light-error': '#B4493A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#F6DDD9',
+        'light-on-error-container': '#6D231A',
+        'light-background': '#F6EEE3',
+        'light-on-background': '#3B2416',
+        'light-surface': '#F6EEE3',
+        'light-surface-dim': '#E8D5BF',
+        'light-surface-bright': '#FFFBF6',
+        'light-surface-container-lowest': '#FFFBF6',
+        'light-surface-container-low': '#FBF4EA',
+        'light-surface-container': '#EFE3D3',
+        'light-surface-container-high': '#E8D5BF',
+        'light-surface-container-highest': '#DFC8AE',
+        'light-on-surface': '#3B2416',
+        'light-surface-variant': '#E8D5BF',
+        'light-on-surface-variant': '#775845',
+        'light-outline': '#7A5B47',
+        'light-outline-variant': '#DFC8AE',
+        'light-inverse-surface': '#3B2416',
+        'light-inverse-on-surface': '#FFFBF6',
+        'light-inverse-primary': '#E2A04A',
+        'dark-primary': '#E2A04A',
+        'dark-on-primary': '#3B2416',
+        'dark-primary-container': '#5C341E',
+        'dark-on-primary-container': '#F6EEE3',
+        'dark-secondary': '#C47A3A',
+        'dark-on-secondary': '#352014',
+        'dark-secondary-container': '#713709',
+        'dark-on-secondary-container': '#F6EEE3',
+        'dark-tertiary': '#9BB57A',
+        'dark-on-tertiary': '#1E2A12',
+        'dark-tertiary-container': '#3B4F27',
+        'dark-on-tertiary-container': '#DCE6CE',
+        'dark-error': '#E5877A',
+        'dark-on-error': '#4B140E',
+        'dark-error-container': '#8B2F23',
+        'dark-on-error-container': '#F6DDD9',
+        'dark-background': '#1C130D',
+        'dark-on-background': '#F6EEE3',
+        'dark-surface': '#1C130D',
+        'dark-surface-dim': '#150E09',
+        'dark-surface-bright': '#3B2416',
+        'dark-surface-container-lowest': '#150E09',
+        'dark-surface-container-low': '#241811',
+        'dark-surface-container': '#2D1E15',
+        'dark-surface-container-high': '#38261B',
+        'dark-surface-container-highest': '#442F22',
+        'dark-on-surface': '#F6EEE3',
+        'dark-surface-variant': '#4F311F',
+        'dark-on-surface-variant': '#D5BFA9',
+        'dark-outline': '#9E8472',
+        'dark-outline-variant': '#4F311F',
+        'dark-inverse-surface': '#F6EEE3',
+        'dark-inverse-on-surface': '#3B2416',
+        'dark-inverse-primary': '#3B2416',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '18px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Site Nav -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-6xl mx-auto px-page-margin md:px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-baseline gap-gutter-sm">
+          <span class="font-display text-headline-md text-light-primary" data-design-text-token="headline-md">Coff&#39;em</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">by wutify</span>
+        </a>
+        <nav aria-label="Ana menü" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#ozellikler" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Özellikler</a>
+          <a href="#ekranlar" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Uygulama</a>
+          <a href="#kurulum" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Telefona ekle</a>
+        </nav>
+        <a href="/app" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Uygulamayı aç</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Hero Section -->
+      <section class="max-w-6xl mx-auto px-page-margin md:px-gutter-xl py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-high border border-light-outline-variant">
+              <span class="material-symbols-outlined text-light-secondary text-body-md" aria-hidden="true">coffee</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Hesapsız · Offline PWA · Tamamen cihazında</span>
+            </div>
+
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-primary text-balance">Cebindeki kişisel kahveci</h1>
+
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Kahveden anlamasan bile &#34;bugün ne içsem?&#34; sorusuna 15 saniyede cevap bul, adım adım demle ve içtiklerini kendi zevk günlüğüne kaydet.</p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <a href="/app" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-secondary text-light-on-secondary hover:bg-light-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_cafe</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Uygulamayı aç</span>
+              </a>
+
+              <a href="#kurulum" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-surface-container-high text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-highest transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">install_mobile</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Telefonuna ekle</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="relative bg-light-surface-container-low border border-light-outline-variant rounded-xl p-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAXKq31qCO3ofq9S21dPFiRjk30FqSsM3vbT99RkcEvr_9UkUCR-VHHCxjn4jZc8c6z1E5mUcqBDYB987eYGSf_Sjn7jjxkTX0awDPDxULwKp596E_hNwxWb-mLwRdfq49unpzx0gsBj9mivMl6AWFzpGnAzb5MNwdQhTvABeOGrLQ6z-pFc-TM7KFspn7FWy1zL1I_OltJtjo9FRv_BnAppXUfSVpvZrAMI7MzSjDdcR7TcNOcAqDQ3VwR" alt="Sıcak sabah ışığında V60 demleme ekipmanı ve taze kahve" class="w-full aspect-[4/3] object-cover rounded-lg">
+              <div class="mt-gutter-md flex items-center justify-between gap-gutter-md px-gutter-sm">
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Bugünün önerisi: V60 Pour Over</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Keyif moduna göre · 3 dk · 165 mg kafein</p>
+                </div>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant" data-design-text-token="mono-sm">15g / 250ml</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Main Features -->
+      <section id="ozellikler" class="bg-light-surface-container-low border-y border-light-outline-variant py-section">
+        <div class="max-w-6xl mx-auto px-page-margin md:px-gutter-xl flex flex-col gap-gutter-xl">
+          <div class="max-w-prose flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary text-balance" data-design-text-token="headline-lg">Karmaşık terimler yok, sadece iyi kahve var</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Barista jargonu olmadan, elindeki ekipmana ve o anki ruh haline göre çalışan üç sade araç.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-full bg-light-surface-variant text-light-secondary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">psychology_alt</span>
+              </div>
+              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Bugün ne içsek?</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Ruh halini, süt tercihini, vaktini ve elindeki ekipmanı seç. Kural tabanlı motor geçmiş puanlarınla birleştirip sana en uygun 3 kahveyi çıkarsın.</p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-full bg-light-surface-variant text-light-secondary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">timer</span>
+              </div>
+              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Adım adım rehber</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Türk kahvesinden V60&#39;a, Moka pot&#39;tan soğuk demlemeye kadar net gramajlar, dahili zamanlayıcı (ekran kapanmadan) ve samimi bir kahve sözlüğü.</p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-full bg-light-surface-variant text-light-secondary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+              </div>
+              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Kişisel kahve günlüğü</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Yıldızla, tat notalarını işaretle, fotoğrafını ekle. Birkaç fincandan sonra sana özel zevk profilini gör ve arkadaşlarınla şık bir kart paylaş.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- App Screen Previews Showcase -->
+      <section id="ekranlar" class="max-w-6xl mx-auto px-page-margin md:px-gutter-xl py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary text-balance" data-design-text-token="headline-lg">Cebinde, internetsiz bile hazır</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Hesap açmak yok, sunucuya veri göndermek yok. Tüm kayıtların telefonunun kendi hafızasında (IndexedDB) saklanır; istediğin an tek tıkla JSON yedeğini alabilirsin.</p>
+            <div class="grid grid-cols-2 gap-gutter-md pt-gutter-sm">
+              <div class="bg-light-surface-container rounded-lg p-gutter-md">
+                <p class="font-mono text-mono-lg text-light-primary tabular-nums" data-design-text-token="mono-lg">400 mg</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Günlük kafein takibi</p>
+              </div>
+              <div class="bg-light-surface-container rounded-lg p-gutter-md">
+                <p class="font-mono text-mono-lg text-light-primary tabular-nums" data-design-text-token="mono-lg">10+</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Demleme yöntemi</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div class="bg-light-surface-container border border-light-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAw2ne4N1dNN74aDWJyT3AoyWMIl2u3OPl0z32HlQLNkMNB9qhBtTllGVQCSRiVgyF05qcX_BBtv5RUZRO6p2fo1P4f-L3Admmcmf0V9buDOH4__iQVF8McOHmM-46t0ipcLfuQT0WsLntJ7Uyhoo6ie_J6xo_tKRLnsmprM-eH_JNujhnLiAjyDYbEWIZcpw3HrwEPnTZ-j5Ws2eZegESo-uVHUS5kleWBnMK_W1Xq7tt-k7JYHNK5_Ra5mhnv3w" alt="Türk kahvesi ve bakır cezve" class="w-full aspect-square object-cover rounded-lg">
+              <div>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Rehber &amp; Zamanlayıcı</p>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Her adımda ne kadar su dökeceğini ve ne zaman bekleyeceğini gösteren canlı sayaç.</p>
+              </div>
+            </div>
+
+            <div class="bg-light-surface-container border border-light-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDy3rtdS3f5esfvijPBFumYKu0DZXQF8sVmQy3Qz24Ye5RZc2ePtyc4QyEdUqKiezgBw15U7LXw-89qRSGAAmRq5VQimjwF8OKx1IAOTZfjomL83xY1CLLEqd_az95mHYoWJrTp9lxeQAJmN-Ix_wZ8S5UJQpM7xluPHKnRAFabSY0ln-wbt-J6k8zgvkueVVXhfCWEFy9ty2-44HM-zAmQOu6sA6Ug2SBw1mpnIVYsdpyqR7YEnBP8TJ5TGDbR3g" alt="Kahve günlüğü ve flat white fincanı" class="w-full aspect-square object-cover rounded-lg">
+              <div>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Zevk Profili &amp; Paylaşım</p>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Asidite, gövde ve tatlılık kayıtlarından oluşan kişisel kahve karakterin.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PWA Install Instructions -->
+      <section id="kurulum" class="max-w-6xl mx-auto px-page-margin md:px-gutter-xl pb-section">
+        <div class="bg-light-primary text-light-on-primary rounded-xl p-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm max-w-prose">
+            <h2 class="font-headline text-headline-md text-light-on-primary" data-design-text-token="headline-md">Telefonuna uygulama gibi ekle</h2>
+            <p class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">App Store veya Play Store gerekmez. Tarayıcında /app adresini aç, iPhone&#39;da Paylaş → &#34;Ana Ekrana Ekle&#34;, Android&#39;de menüden &#34;Uygulamayı Yükle&#34; seçeneğine dokun.</p>
+          </div>
+          <a href="/app" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-surface text-light-primary hover:bg-light-surface-container-highest transition-colors duration-state-change shrink-0">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Şimdi dene →</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+      <div class="max-w-6xl mx-auto px-page-margin md:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-display text-title-lg text-light-primary" data-design-text-token="title-lg">Coff&#39;em</span>
+          <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Cebindeki kişisel kahveci</span>
+        </div>
+        <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">by wutify · Tüm veriler cihazında güvende</p>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>
