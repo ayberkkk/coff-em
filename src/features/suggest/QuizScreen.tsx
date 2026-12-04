@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useNavigate, useNavigationType } from 'react-router';
 import type { Equipment, MilkPref, Mood, TimePref } from '../../content/types';
 import { dayPart } from '../../engine';
 import { Icon } from '../../components/Icon';
-import { SceneArt } from '../../art/SceneArt';
+import { KeyPhoto } from '../../components/Photo';
 import { EQUIPMENT_OPTIONS, EQUIPMENT_STORAGE_KEY, MILK_OPTIONS, MOOD_OPTIONS, QUIZ_DRAFT_KEY, TIME_OPTIONS, type QuizOption } from './labels';
 import { parseEquipmentList, parseSuggestQuery, serializeSuggestQuery, toggleEquipment } from './query';
 import { useEquipment } from '../../hooks/useBeans';
@@ -120,58 +120,58 @@ export function QuizScreen() {
   };
 
   const picked = draft.equipment.length;
+  const world = step + 1;
 
   return (
-    <div className="qz-poster">
-      <header className="flex flex-col gap-gutter-sm pt-gutter-md pb-gutter-sm">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <button type="button" onClick={back} aria-label={step > 0 ? 'Önceki soru' : 'Geri dön'} className="qz-back">
-            <Icon name="arrow_back" className="text-2xl" />
-          </button>
-          <span className="spec-line">Barista soruyor</span>
-          <span className="w-11" aria-hidden="true" />
-        </div>
-        <ProgressLine step={step} />
+    <div className="qz-poster" data-world={world}>
+      <span className="qz-bignum" aria-hidden="true">{String(world).padStart(2, '0')}</span>
+
+      <header className="qz-head">
+        <button type="button" onClick={back} aria-label={step > 0 ? 'Önceki soru' : 'Geri dön'} className="qz-back">
+          <Icon name="arrow_back" className="text-2xl" />
+        </button>
+        <CupProgress step={step} />
       </header>
 
-      <div key={step} className="qz-enter flex flex-1 flex-col gap-gutter-lg pt-gutter-sm pb-section">
+      <div key={step} className="qz-enter flex flex-1 flex-col">
         {step === 0 && (
-          <Question n={1} lines={['Bugün neye ihtiyacın var?']} headingRef={headingRef}>
+          <Question n={1} lines={['Bugün neye', <>ihtiyacın <em>var?</em></>]} headingRef={headingRef}>
             {evening && <p className="qz-note">Akşam oldu; düşük kafeinli öneriler öne çıkacak.</p>}
-            <div className="qz-tiles">
-              {MOOD_OPTIONS.map((o) => (
-                <Sticker key={o.value} option={o} selected={draft.mood === o.value} busy={stamping} onPick={() => answer({ mood: o.value })} />
+            <div className="qz-grid">
+              {MOOD_OPTIONS.map((o, i) => (
+                <Sticker key={o.value} i={i} option={o} selected={draft.mood === o.value} busy={stamping} onPick={() => answer({ mood: o.value })} />
               ))}
             </div>
           </Question>
         )}
 
         {step === 1 && (
-          <Question n={2} lines={['Sütlü mü olsun?']} headingRef={headingRef}>
-            <div className="qz-rows">
-              {MILK_OPTIONS.map((o) => (
-                <Sticker key={o.value} option={o} selected={draft.milk === o.value} busy={stamping} onPick={() => answer({ milk: o.value })} />
+          <Question n={2} big lines={['Sütlü', <>mü <em>olsun?</em></>]} headingRef={headingRef}>
+            <div className="qz-zigzag">
+              {MILK_OPTIONS.map((o, i) => (
+                <Sticker key={o.value} i={i} option={o} selected={draft.milk === o.value} busy={stamping} onPick={() => answer({ milk: o.value })} />
               ))}
             </div>
           </Question>
         )}
 
         {step === 2 && (
-          <Question n={3} lines={['Ne kadar vaktin var?']} headingRef={headingRef}>
-            <div className="qz-rows">
-              {TIME_OPTIONS.map((o) => (
-                <Sticker key={String(o.value)} option={o} selected={draft.time === o.value} busy={stamping} onPick={() => answer({ time: o.value })} />
+          <Question n={3} lines={['Ne kadar', <>vaktin <em>var?</em></>]} headingRef={headingRef}>
+            <div className="qz-zigzag">
+              {TIME_OPTIONS.map((o, i) => (
+                <Sticker key={String(o.value)} i={i} option={o} selected={draft.time === o.value} busy={stamping} onPick={() => answer({ time: o.value })} />
               ))}
             </div>
           </Question>
         )}
 
         {step === 3 && (
-          <Question n={4} lines={['Elinde ne var?']} hint="Birden fazla seçebilirsin. Dışarıdaysan “Hiçbiri”." headingRef={headingRef}>
-            <div className="qz-tiles" role="group" aria-label="Ekipman">
-              {EQUIPMENT_OPTIONS.map((o) => (
+          <Question n={4} big lines={['Elinde', <>ne <em>var?</em></>]} hint="Birden fazla seçebilirsin. Dışarıdaysan “Hiçbiri”." headingRef={headingRef}>
+            <div className="qz-grid qz-grid-eq" role="group" aria-label="Ekipman">
+              {EQUIPMENT_OPTIONS.map((o, i) => (
                 <Sticker
                   key={o.value}
+                  i={i}
                   option={o}
                   selected={draft.equipment.includes(o.value)}
                   onPick={() => setDraft((d) => ({ ...d, equipment: toggleEquipment(d.equipment, o.value) }))}
@@ -182,11 +182,11 @@ export function QuizScreen() {
         )}
       </div>
 
-      {step === 3 && (
+      {step === 3 ? (
         <div className="qz-bar">
           <button type="button" onClick={submit} disabled={picked === 0} className="qz-go">
             {picked === 0 ? (
-              <span className="w-full text-center not-italic">Önce bir şey seç</span>
+              <span className="w-full text-center">Önce bir şey seç</span>
             ) : (
               <>
                 <span>Öner bana</span>
@@ -198,20 +198,29 @@ export function QuizScreen() {
             )}
           </button>
         </div>
+      ) : (
+        <div className="qz-marquee" aria-hidden="true">
+          <span>{MARQUEE}{MARQUEE}</span>
+        </div>
       )}
     </div>
   );
 }
 
-function Question({ n, lines, hint, headingRef, children }: { n: number; lines: ReactNode[]; hint?: string; headingRef: Ref<HTMLHeadingElement>; children: ReactNode }) {
+const MARQUEE = 'taze demlendi ✦ kendi fincanın ✦ bugün ne içsek? ✦ ';
+const TILTS = [-2, 1.5, -1, 2, -1.5, 1, 0.5];
+
+function Question({ n, lines, hint, big, headingRef, children }: { n: number; lines: ReactNode[]; hint?: string; big?: boolean; headingRef: Ref<HTMLHeadingElement>; children: ReactNode }) {
   return (
-    <section className="flex flex-1 flex-col gap-gutter-lg">
+    <section className="flex flex-1 flex-col gap-gutter-md">
       <div className="flex flex-col gap-gutter-sm">
-        <span className="kicker tabular-nums">
-          Soru {String(n).padStart(2, '0')} / {String(TOTAL).padStart(2, '0')}
+        <span className="qz-kicker tabular-nums">
+          Soru {n}/{TOTAL} · Bugün ne içsek?
         </span>
-        <h1 ref={headingRef} tabIndex={-1} className="qz-title">
-          {lines}
+        <h1 ref={headingRef} tabIndex={-1} className={big ? 'qz-title qz-title-big' : 'qz-title'}>
+          {lines.map((l, i) => (
+            <span key={i} className={i === 1 ? 'qz-line2' : 'qz-line'}>{l}</span>
+          ))}
         </h1>
         {hint && <p className="qz-sub">{hint}</p>}
       </div>
@@ -220,37 +229,41 @@ function Question({ n, lines, hint, headingRef, children }: { n: number; lines: 
   );
 }
 
-function Sticker<T>({ option, selected, busy, onPick }: { option: QuizOption<T>; selected: boolean; busy?: boolean; onPick: () => void }) {
+function Sticker<T>({ option, i, selected, busy, onPick }: { option: QuizOption<T>; i: number; selected: boolean; busy?: boolean; onPick: () => void }) {
   return (
-    <button type="button" aria-pressed={selected} onClick={busy ? undefined : onPick} aria-disabled={busy || undefined} className="qz-option">
-      <span className="qz-art" aria-hidden="true">
-        <SceneArt id={option.art} size={52} />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <button type="button" aria-pressed={selected} onClick={busy ? undefined : onPick} aria-disabled={busy || undefined}
+      className="qz-option" style={{ '--tilt': `${TILTS[i % TILTS.length]}deg` } as CSSProperties}>
+      <KeyPhoto k={option.art} alt="" ratio="1/1" className="qz-art" />
+      <span className="qz-text">
         <span className="qz-label">{option.label}</span>
         <span className="qz-hint">{option.hint}</span>
       </span>
-      <span aria-hidden="true" className="qz-check">
-        {selected && (
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      {selected && (
+        <span aria-hidden="true" className="qz-check">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
-        )}
-      </span>
+        </span>
+      )}
     </button>
   );
 }
 
-/** İnce ilerleme çizgisi + "01 / 04". */
-function ProgressLine({ step }: { step: number }) {
+/** Dolan küçük fincan (%25/50/75/100) + "2/4". */
+function CupProgress({ step }: { step: number }) {
+  const pct = (step + 1) / TOTAL;
+  const fillTop = 26 - 18 * pct; // iç yükseklik 8..26
   return (
-    <div className="flex items-center gap-gutter-md" role="progressbar" aria-label="İlerleme" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step + 1} aria-valuetext={`Soru ${step + 1} / ${TOTAL}`}>
-      <span className="relative h-px flex-1 bg-outline-variant">
-        <span className="absolute inset-y-[-0.5px] left-0 bg-primary transition-[width] duration-surface-enter" style={{ width: `${((step + 1) / TOTAL) * 100}%`, height: 2 }} />
-      </span>
-      <span className="font-mono text-mono-sm text-primary tabular-nums">
-        {String(step + 1).padStart(2, '0')} / {String(TOTAL).padStart(2, '0')}
-      </span>
+    <div className="qz-progress" role="progressbar" aria-label="İlerleme" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step + 1} aria-valuetext={`Soru ${step + 1} / ${TOTAL}`}>
+      <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
+        <defs>
+          <clipPath id="qz-cup-in"><path d="M7 8h22l-2.2 15.5a4 4 0 0 1-4 3.5H13.2a4 4 0 0 1-4-3.5z" /></clipPath>
+        </defs>
+        <rect x="0" y={fillTop} width="40" height="32" clipPath="url(#qz-cup-in)" className="qz-cup-fill" />
+        <path d="M7 8h22l-2.2 15.5a4 4 0 0 1-4 3.5H13.2a4 4 0 0 1-4-3.5z" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
+        <path d="M29 12h2.5a3.5 3.5 0 0 1 0 7H28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+      <span className="font-mono text-[15px] font-bold tabular-nums">{step + 1}/{TOTAL}</span>
     </div>
   );
 }

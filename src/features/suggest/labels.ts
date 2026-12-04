@@ -1,10 +1,10 @@
 import type { Equipment, MilkPref, Mood, TimePref } from '../../content/types';
-import type { SceneId } from '../../art/SceneArt';
+import type { ImageKey } from '../../content/images';
 
-/** Bir cevap seçeneği: resim (SceneArt), etiket ve kısa, esprili bir alt satır. */
+/** Bir cevap seçeneği: fotoğraf (images.ts anahtarı), etiket ve kısa, esprili bir alt satır. */
 export interface QuizOption<T> {
   value: T;
-  art: SceneId;
+  art: ImageKey;
   label: string;
   hint: string;
 }

@@ -46,6 +46,52 @@ export interface PairClaimRequest {
   code: string;
 }
 export type PairClaimResponse = RegisterResponse;
+// Bu cihaz bir hesaba (e-postalı kullanıcıya) bağlıysa claim 409 { error: 'account_device' } döner:
+// hesabın silinmemesi için önce diğer cihazda o hesapla giriş yapılmalı.
+
+// --- Hesaplar (isteğe bağlı) ---
+// Anonim kullanıcı e-posta + şifre ekleyerek hesaba dönüşür (veri aynı kullanıcıda kalır).
+// Hatalar: { error: string } — 400 invalid_body, 401 unauthorized | invalid_credentials,
+// 409 email_taken | already_has_account | no_account | logout_first, 429 rate_limited.
+
+/** Şifre kuralları (istemci ve sunucu aynı). */
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 128;
+export const DISPLAY_NAME_MAX = 40;
+
+export interface AccountInfo {
+  userId: string;
+  /** null = anonim kullanıcı */
+  email: string | null;
+  displayName: string | null;
+}
+
+// POST /api/auth/signup  (auth: mevcut cihaz anahtarı) { email, password, displayName? } → 201 AccountInfo
+// Bu kullanıcıya e-posta + şifre ekler; cihaz anahtarı ve veriler aynen kalır.
+export interface SignupRequest {
+  email: string;
+  password: string;
+  displayName?: string | null;
+}
+export type SignupResponse = AccountInfo;
+
+// POST /api/auth/login  { email, password }  (Bearer opsiyonel) → 200 LoginResponse
+// Bearer anonim bir kullanıcıya aitse o kullanıcının verisi hesaba taşınır (pair/claim gibi),
+// sunulan anahtar silinir. Her durumda bu cihaz için YENİ bir anahtar döner.
+// Bearer başka bir hesaba aitse 409 logout_first.
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+export type LoginResponse = RegisterResponse & AccountInfo;
+
+// GET /api/auth/me  (auth) → AccountInfo
+// POST /api/auth/password  (auth) { current, next } → 204
+export interface PasswordChangeRequest {
+  current: string;
+  next: string;
+}
+// POST /api/auth/logout  (auth) → 204; sunulan cihaz anahtarını siler (veri hesapta kalır).
 
 // POST /api/sync  (auth)
 export interface SyncRequest {

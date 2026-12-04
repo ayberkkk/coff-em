@@ -53,104 +53,31 @@ function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   ctx.stroke();
 }
 
-/** Fotoğraf yoksa: üstten görünüşte latte fincanı, kalp desen ve dağınık çekirdekler. */
-function drawIllustration(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, art?: CanvasImageSource) {
-  const g = ctx.createRadialGradient(x + w * 0.35, y + h * 0.3, 20, x + w / 2, y + h / 2, Math.max(w, h) * 0.75);
-  g.addColorStop(0, C.lowest);
-  g.addColorStop(0.55, C.high);
+/** Fotoğraf yoksa: sade, sıcak bir zemin ve hafif çekirdek-nokta deseni (çizim yok). */
+function drawPlain(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, C.high);
   g.addColorStop(1, C.crema);
   ctx.fillStyle = g;
   ctx.fillRect(x, y, w, h);
-
-  // Çekirdekler (sabit konumlar — her kartta aynı, sakin bir desen)
-  const beans: [number, number, number][] = [
-    [0.12, 0.18, -0.5], [0.85, 0.14, 0.7], [0.9, 0.78, -0.3], [0.1, 0.82, 0.9], [0.22, 0.52, 0.2], [0.8, 0.46, -1.1],
-  ];
-  for (const [bx, by, rot] of beans) {
-    ctx.save();
-    ctx.translate(x + bx * w, y + by * h);
-    ctx.rotate(rot);
-    ctx.fillStyle = C.espresso;
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 26, 36, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = C.crema;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(0, -28);
-    ctx.bezierCurveTo(-10, -8, 10, 8, 0, 28);
-    ctx.stroke();
-    ctx.restore();
+  ctx.fillStyle = 'rgba(61,42,31,0.10)';
+  const step = 56;
+  for (let yy = y + step / 2, row = 0; yy < y + h; yy += step, row++) {
+    for (let xx = x + (row % 2 ? step : step / 2); xx < x + w; xx += step) {
+      ctx.beginPath();
+      ctx.ellipse(xx, yy, 9, 6, row % 2 ? 0.6 : -0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
-
-  const cx = x + w / 2;
-  const cy = y + h / 2;
-  const R = Math.min(w, h) * 0.36;
-  // İçeceğin kendi çizimi varsa (DrinkArt) ortada büyük göster, genel fincanı çizme.
-  if (art) {
-    const size = Math.min(w, h) * 0.72;
-    ctx.drawImage(art, x + (w - size) / 2, y + (h - size) / 2, size, size);
-    return;
-  }
-
-  // Tabak
-  ctx.save();
-  ctx.shadowColor = 'rgba(59,36,22,0.25)';
-  ctx.shadowBlur = 40;
-  ctx.shadowOffsetY = 16;
-  ctx.fillStyle = C.lowest;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = C.outlineVariant;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 0.86, 0, Math.PI * 2);
-  ctx.stroke();
-  // Fincan kulpu
-  ctx.fillStyle = C.lowest;
-  ctx.strokeStyle = C.outlineVariant;
-  roundRect(ctx, cx + R * 0.62, cy - R * 0.1, R * 0.32, R * 0.2, R * 0.1);
-  ctx.fill();
-  ctx.stroke();
-  // Fincan
-  ctx.fillStyle = C.lowest;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 0.68, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  // Kahve
-  const cg = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 0.58);
-  cg.addColorStop(0, '#B07444');
-  cg.addColorStop(0.7, '#8A5530');
-  cg.addColorStop(1, C.espresso);
-  ctx.fillStyle = cg;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 0.58, 0, Math.PI * 2);
-  ctx.fill();
-  // Kalp desen
-  const s = R * 0.3;
-  ctx.fillStyle = C.lowest;
-  ctx.globalAlpha = 0.92;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + s * 0.9);
-  ctx.bezierCurveTo(cx - s * 1.4, cy, cx - s * 0.9, cy - s * 1.1, cx, cy - s * 0.45);
-  ctx.bezierCurveTo(cx + s * 0.9, cy - s * 1.1, cx + s * 1.4, cy, cx, cy + s * 0.9);
-  ctx.fill();
-  ctx.globalAlpha = 1;
 }
 
 export interface CardInput {
   entry: Pick<Entry, 'name' | 'rating' | 'tags' | 'taste' | 'place' | 'createdAt'>;
+  /** Kaydın fotoğrafı ya da (yoksa) içeceğin fotoğrafı. Yoksa sade zemin. */
   photo?: CanvasImageSource & { width: number; height: number };
-  /** Fotoğraf yoksa gösterilecek içecek çizimi (drinkArtSvgString → Image) */
-  art?: CanvasImageSource;
 }
 
-export function drawShareCard(canvas: HTMLCanvasElement, { entry, photo, art }: CardInput): void {
+export function drawShareCard(canvas: HTMLCanvasElement, { entry, photo }: CardInput): void {
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
@@ -202,7 +129,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, { entry, photo, art }: 
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(photo, r.x, r.y, r.w, r.h, PAD, photoTop, innerW, photoH);
   } else {
-    drawIllustration(ctx, PAD, photoTop, innerW, photoH, art);
+    drawPlain(ctx, PAD, photoTop, innerW, photoH);
   }
   ctx.restore();
   roundRect(ctx, PAD, photoTop, innerW, photoH, 48);
@@ -264,13 +191,14 @@ export function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG üretilemedi'))), 'image/png'));
 }
 
-/** İçecek çizimini canvas'a çizilebilir yüksek çözünürlüklü görsele çevirir. */
-export function loadDrinkArtImage(svg: string, px = 720): Promise<HTMLImageElement | undefined> {
-  const sized = svg.replace(/width="64" height="64"/, `width="${px}" height="${px}"`);
+/** Aynı kökenli bir fotoğrafı (/photos/…) canvas'a çizilebilir görsel olarak yükler; olmazsa undefined. */
+export function loadCardImage(src: string | undefined): Promise<HTMLImageElement | undefined> {
+  if (!src) return Promise.resolve(undefined);
   return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => resolve(img);
+    img.decoding = 'async';
+    img.onload = () => resolve(img.naturalWidth > 0 ? img : undefined);
     img.onerror = () => resolve(undefined);
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sized);
+    img.src = src;
   });
 }

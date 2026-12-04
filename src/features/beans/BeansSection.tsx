@@ -1,6 +1,6 @@
 // "Ben" ekranındaki Kahvelerim bölümü: kendi çekirdeklerin, bitenler ayrı.
 import { Link } from 'react-router';
-import { SceneArt } from '../../art/SceneArt';
+import { KeyPhoto } from '../../components/Photo';
 import { ButtonLink, Card, cx } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import type { Bean, TasteVector } from '../../content/types';
@@ -29,7 +29,7 @@ export function BeansSection() {
     <Card as="section" className="flex flex-col gap-gutter-md">
       <div className="flex items-start justify-between gap-gutter-sm">
         <div className="flex flex-col gap-gutter-xs">
-          <h2 className="font-display text-[22px] font-normal leading-7 text-primary">Kahvelerim</h2>
+          <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Kahvelerim</h2>
           <p className="font-body text-body-md text-on-surface-variant">Evdeki çekirdeklerin; günlüğe eklerken tek dokunuşla seçersin.</p>
         </div>
       </div>
@@ -37,10 +37,8 @@ export function BeansSection() {
       {beans === undefined ? (
         <div aria-busy="true" aria-label="Yükleniyor" className="h-24 animate-pulse rounded-lg bg-surface-container" />
       ) : active.length === 0 ? (
-        <div className="flex flex-col items-center gap-gutter-sm rounded-lg border border-dashed border-outline p-gutter-md text-center">
-          <span className="art-plate flex h-[120px] w-[120px] items-center justify-center rounded-full ">
-            <SceneArt id="misc:beans-pile" size={100} />
-          </span>
+        <div className="flex flex-col items-center gap-gutter-sm rounded-lg border-2 border-dashed border-outline p-gutter-md text-center">
+          <KeyPhoto k="misc:beans-pile" alt="" ratio="1/1" className="frame tilt-l w-[120px] rounded-full" />
           <p className="font-body text-body-md text-on-surface-variant">
             {finished.length ? 'Açık paket kalmamış. Yenisini aldıysan ekle.' : 'Henüz kahve eklemedin. Kenya mı, Etiyopya mı? Bölgeyi seç, gerisini ben doldurayım.'}
           </p>
@@ -60,7 +58,7 @@ export function BeansSection() {
       </ButtonLink>
 
       {finished.length > 0 && (
-        <details className="group rounded-lg border border-outline-variant">
+        <details className="group rounded-lg border-2 border-outline-variant">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-gutter-sm px-gutter-md font-label text-label-lg text-primary [&::-webkit-details-marker]:hidden">
             <span>
               Bitenler <span className="font-mono tabular-nums text-on-surface-variant">({finished.length})</span>
@@ -90,9 +88,8 @@ function BeanCard({ bean: b }: { bean: Bean }) {
       )}
     >
       <div className="flex items-start gap-gutter-sm">
-        <span className={cx('art-plate flex h-14 w-14 shrink-0 items-center justify-center rounded-full', b.finished && 'opacity-50 grayscale')}>
-          <SceneArt id="misc:bag" size={48} />
-        </span>
+        <KeyPhoto k="misc:bag" alt="" ratio="1/1"
+          className={cx('w-14 shrink-0 rounded-full border-2 border-sticker-line', b.finished && 'opacity-50 grayscale')} />
         <Link to={`/ben/kahve/${b.id}`} className="flex min-w-0 flex-1 flex-col rounded focus-visible:outline-2 focus-visible:outline-secondary">
           <h3 className={cx('truncate font-title text-title-md', b.finished ? 'text-on-surface-variant line-through decoration-1' : 'text-primary')}>{b.name}</h3>
           {b.roaster && <span className="truncate font-label text-label-sm text-on-surface-variant">{b.roaster}</span>}

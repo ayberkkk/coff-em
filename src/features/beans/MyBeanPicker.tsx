@@ -5,7 +5,7 @@ import { useBeans } from '../../hooks/useBeans';
 import { ROAST_SHORT, getRegion } from './defaults';
 
 const selectCls =
-  'w-full min-h-12 rounded-lg border border-outline bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-lg text-on-surface focus:outline-2 focus:outline-secondary';
+  'w-full min-h-12 rounded-lg border-2 border-outline bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-lg text-on-surface focus:outline-2 focus:outline-secondary';
 
 export function MyBeanPicker({ id, onPick }: { id: string; onPick: (b: Bean) => void }) {
   const beans = useBeans()?.filter((b) => !b.finished);

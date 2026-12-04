@@ -6,6 +6,7 @@ import { suggestRoutes } from './features/suggest/routes';
 import { guideRoutes } from './features/guide/routes';
 import { journalRoutes } from './features/journal/routes';
 import { meRoutes } from './features/me/routes';
+import { authRoutes, WelcomeGate } from './features/auth/routes';
 
 /*
  * URL sözleşmesi (özellikler arası linkler bunlara göre):
@@ -20,12 +21,14 @@ import { meRoutes } from './features/me/routes';
  *  /gunluk/:entryId, /gunluk/:entryId/duzenle, /gunluk/:entryId/paylas
  *  /ben                      Zevk profili, istatistik, kafein, ekipmanlarım, kahvelerim, rozetler, cihaz eşleştirme
  *  /ben/kahve/yeni, /ben/kahve/:beanId   Kahve (çekirdek) ekle / düzenle
+ *  /hosgeldin                İlk açılış (bir kez; yalnızca / buraya yönlendirir)
+ *  /kayit, /giris            Hesap oluştur / giriş (state: { from, email })
  */
 export const router = createBrowserRouter(
   [
     {
       element: <AppLayout />,
-      children: [...homeRoutes, ...suggestRoutes, ...guideRoutes, ...journalRoutes, ...meRoutes, { path: '*', element: <NotFound /> }],
+      children: [{ element: <WelcomeGate />, children: homeRoutes }, ...authRoutes, ...suggestRoutes, ...guideRoutes, ...journalRoutes, ...meRoutes, { path: '*', element: <NotFound /> }],
     },
   ],
   { basename: '/app' },

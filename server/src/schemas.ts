@@ -69,3 +69,29 @@ export const syncRequestSchema = z.object({
 });
 
 export const pairClaimSchema = z.object({ code: z.string().max(64) });
+
+// --- Hesaplar ---
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 128;
+
+/** Boşlukları kırp, küçük harfe çevir; biçim zod ile. */
+export const emailSchema = z
+  .string()
+  .trim()
+  .max(254)
+  .transform((s) => s.toLowerCase())
+  .pipe(z.email());
+
+const password = z.string().min(PASSWORD_MIN).max(PASSWORD_MAX);
+
+const displayName = z
+  .string()
+  .trim()
+  .max(40)
+  .nullish()
+  .transform((s) => (s ? s : null));
+
+export const signupSchema = z.object({ email: emailSchema, password, displayName });
+// Girişte uzunluk alt sınırı yok (eski kurallarla açılmış hesaplar da girebilsin); yalnız üst sınır.
+export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(PASSWORD_MAX) });
+export const passwordChangeSchema = z.object({ current: z.string().min(1).max(PASSWORD_MAX), next: password });

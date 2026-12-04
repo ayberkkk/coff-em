@@ -17,7 +17,7 @@ export function BadgesSection({ entries, now }: { entries: Entry[]; now?: Date }
   return (
     <Card as="section" className="flex flex-col gap-gutter-md">
       <div className="flex items-baseline justify-between gap-gutter-sm">
-        <h2 id="badges-h" className="font-display text-[22px] font-normal leading-7 text-primary">
+        <h2 id="badges-h" className="font-display text-[24px] font-semibold italic leading-7 text-primary">
           Rozetler
         </h2>
         <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">

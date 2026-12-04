@@ -3,6 +3,8 @@ import { regions } from '../../content';
 import type { Region, TasteVector } from '../../content/types';
 import { cx } from '../../components/ui';
 import { RegionMap } from '../../art/RegionMap';
+import { KeyPhoto } from '../../components/Photo';
+import type { ImageKey } from '../../content/images';
 
 const axes: { key: keyof TasteVector; label: string }[] = [
   { key: 'acidity', label: 'Asidite' },
@@ -63,6 +65,8 @@ function RegionCard({ region, active }: { region: Region; active: boolean }) {
         </div>
         <RegionMap regions={regions} highlight={region.id} compact className="art-plate w-28 shrink-0 overflow-hidden rounded-sm" />
       </header>
+      <KeyPhoto k={`region:${region.id}` as ImageKey} alt={`${region.name}: kahve bölgesinden bir görüntü`} ratio="16/9"
+        label={region.name} className="frame tilt-l mx-1 rounded-lg" />
       <p className="font-body text-body-md text-on-surface">{region.summary}</p>
 
       {/* paket etiketi bilgi bloğu */}

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { SpotArt } from '../../art/SpotArt';
+import { FillCup } from '../../components/FillCup';
 import type { Entry, TasteVector } from '../../content/types';
 import { computeTasteProfile, MIN_TASTED_ENTRIES, summarizeProfile } from '../../engine';
 import { ButtonLink, Card } from '../../components/ui';
@@ -53,31 +53,25 @@ export function TasteSection({ entries }: { entries: Entry[] }) {
     const left = MIN_TASTED_ENTRIES - tasted;
     return (
       <Card as="section" className="flex flex-col gap-gutter-md p-gutter-lg">
-        <h2 className="font-display text-[22px] font-normal leading-7 text-primary">Zevk profilin</h2>
-        <SpotArt name="taste-waiting" className="art-plate mx-auto w-44 rounded-lg p-gutter-xs " />
-        <p className="font-title text-title-md text-pretty text-primary">
-          {left} kayıt sonra zevkini çıkarmaya başlıyorum.
+        <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Zevk profilin</h2>
+        <FillCup
+          value={tasted / MIN_TASTED_ENTRIES}
+          now={tasted}
+          max={MIN_TASTED_ENTRIES}
+          label="Zevk profili için tadı işaretli kayıt"
+          className="mx-auto"
+        >
+          <span className="font-mono text-[32px] font-bold leading-9 tabular-nums text-primary">
+            {tasted}/{MIN_TASTED_ENTRIES}
+          </span>
+          <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">tadı işaretli kayıt</span>
+        </FillCup>
+        <p className="text-center font-title text-title-md text-pretty text-primary">
+          {tasted === 0 ? `${left} kayıt sonra zevkini çıkarmaya başlıyorum.` : `${left} kayıt daha, zevkin çıkıyor.`}
         </p>
         <p className="font-body text-body-md text-on-surface-variant">
           Kahve eklerken tat çubuklarını (asidite, gövde, tatlılık, acılık) doldurman yeter; gerisini ben hallederim.
         </p>
-        <div className="flex flex-col gap-gutter-xs">
-          <div
-            className="flex gap-gutter-xs"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={MIN_TASTED_ENTRIES}
-            aria-valuenow={tasted}
-            aria-label="Tat bilgili kayıtlar"
-          >
-            {Array.from({ length: MIN_TASTED_ENTRIES }, (_, i) => (
-              <span key={i} className={`h-2 flex-1 rounded-full ${i < tasted ? 'bg-secondary' : 'bg-surface-container-high'}`} />
-            ))}
-          </div>
-          <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
-            {tasted}/{MIN_TASTED_ENTRIES} tadı işaretli kayıt
-          </span>
-        </div>
         <ButtonLink to="/gunluk/yeni" variant="tonal" block>
           Kahve ekle
         </ButtonLink>
@@ -89,7 +83,7 @@ export function TasteSection({ entries }: { entries: Entry[] }) {
   return (
     <Card as="section" className="flex flex-col gap-gutter-md p-gutter-lg">
       <div className="flex items-center justify-between gap-gutter-sm">
-        <h2 className="font-display text-[22px] font-normal leading-7 text-primary">Zevk profilin</h2>
+        <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Zevk profilin</h2>
         <span className="font-label text-label-sm text-on-surface-variant">{profile.tastedCount} kayıttan</span>
       </div>
       <div className="flex items-center justify-between gap-gutter-md">

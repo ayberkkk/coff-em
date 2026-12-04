@@ -29,32 +29,32 @@ export function Shelf({ label, children, className, trackClassName, as = 'ul' }:
     setEdges({ l: t.scrollLeft > 2, r: t.scrollLeft < max - 2 });
   }, []);
 
+  // Seçili kartı görünür yap (ilk kez genişlik kazanınca: kapalı bir dialog içindeyse açılınca)
+  const centered = useRef(false);
+  const centerSelected = useCallback(() => {
+    const t = ref.current;
+    if (!t || centered.current || t.clientWidth === 0) return;
+    centered.current = true;
+    const sel = t.querySelector<HTMLElement>('[aria-pressed="true"], [aria-current="true"]');
+    if (!sel) return;
+    const li = (sel.parentElement && sel.parentElement !== t ? sel.parentElement : sel) as HTMLElement;
+    t.scrollLeft = Math.max(0, li.offsetLeft - (t.clientWidth - li.offsetWidth) / 2);
+  }, []);
+
   // Uç durumları: kaydırma, boyut değişimi
   useEffect(() => {
     const t = ref.current;
     if (!t) return;
+    centerSelected();
     update();
     t.addEventListener('scroll', update, { passive: true });
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { centerSelected(); update(); }) : null;
     ro?.observe(t);
     return () => {
       t.removeEventListener('scroll', update);
       ro?.disconnect();
     };
-  }, [update]);
-
-  // Seçili kartı açılışta görünür yap (sayfayı dikeyde kaydırmadan)
-  useEffect(() => {
-    const t = ref.current;
-    const sel = t?.querySelector<HTMLElement>('[aria-pressed="true"], [aria-current="true"]');
-    if (!t || !sel) return;
-    const li = (sel.parentElement && sel.parentElement !== t ? sel.parentElement : sel) as HTMLElement;
-    const left = li.offsetLeft - (t.clientWidth - li.offsetWidth) / 2;
-    t.scrollLeft = Math.max(0, left);
-    update();
-    // yalnızca ilk boyamada
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [update, centerSelected]);
 
   // Tekerlek: dikey hareketi yataya çevir, ama uçta sayfaya bırak
   useEffect(() => {

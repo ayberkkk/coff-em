@@ -6,7 +6,7 @@ import type { KeyboardEvent } from 'react';
  * Eşdikdörtgen (equirectangular) izdüşüm: x = boylam + 180, y = 90 − enlem (1 birim = 1°).
  * Kıtalar indirilmiş bir harita değil; aşağıdaki 5°'lik elle yazılmış kara maskesinden
  * üretilen noktalar. Dönenceler (≈23,5°K – 23,5°G) arası "kahve kuşağı" yumuşak bir bant.
- * Renkler tema CSS değişkenlerinden gelir (DrinkArt/SpotArt ile aynı aile).
+ * Renkler tema CSS değişkenlerinden gelir (BadgeArt ile aynı aile).
  */
 
 const INK = 'var(--art-ink, #2A1C14)';

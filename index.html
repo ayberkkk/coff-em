@@ -12,8 +12,8 @@
          canonical, og:url, og:image, twitter:image, JSON-LD url ve public/robots.txt + public/sitemap.xml güncellenmeli. -->
     <link rel="canonical" href="https://coffem.wutify.com/" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#F3EFE8" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#15100D" />
+    <meta name="color-scheme" content="dark" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -32,7 +32,7 @@
     <meta property="og:image" content="https://coffem.wutify.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Krem zemin üzerinde italik Coff'em yazısı, buharı tüten bir fincan ve “Cebindeki kişisel kahveci” sloganı" />
+    <meta property="og:image:alt" content="Koyu zeminde italik “Bugün ne içsen? 15 saniyede karar ver.” başlığı, Coff'em ana ekranını gösteren bir telefon ve “Bugünün önerisi: Flat White” fotoğraf kartı" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -62,6 +62,13 @@
       }
     </script>
 
+    <!-- Hareket açıksa kaydırma animasyonları için sınıf. JS yoksa / yüklenemezse içerik görünür kalır. -->
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('motion');
+        setTimeout(function () { if (!window.__coffem) document.documentElement.classList.remove('motion'); }, 3000);
+      }
+    </script>
     <script type="module" src="/landing/main.ts"></script>
   </head>
   <body>
@@ -94,13 +101,14 @@
       <symbol id="i-download" viewBox="0 -960 960 960"><path d="M469-327q-5-2-10-7L308-485q-9-9.27-8.5-21.64.5-12.36 9.11-21.36 9.39-9 21.89-9t21.5 9l98 99v-341q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v341l99-99q8.8-9 20.9-8.5 12.1.5 21.49 9.5 8.61 9 8.61 21.5t-9 21.5L501-334q-5 5-10.13 7-5.14 2-11 2-5.87 0-10.87-2ZM220-160q-24 0-42-18t-18-42v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113h520v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113q0 24-18 42t-42 18H220Z"/></symbol>
     </svg>
 
-    <header class="site-header">
+    <header class="site-header" data-header>
       <div class="container site-header__inner">
-        <a class="brand" href="#top" aria-label="Coff'em ana sayfa">
+        <a class="brand" href="#top" aria-label="Coff'em, sayfanın başına dön">
           <span class="brand__word">Coff'em</span>
           <span class="brand__by">by wutify</span>
         </a>
         <nav class="site-nav" aria-label="Ana menü">
+          <a href="#nasil">Nasıl çalışır?</a>
           <a href="#ozellikler">Özellikler</a>
           <a href="#gizlilik">Gizlilik</a>
           <a href="#kurulum">Telefona ekle</a>
@@ -114,134 +122,216 @@
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="container hero__grid">
           <div class="hero__copy">
-            <p class="eyebrow">
+            <p class="eyebrow enter" style="--i: 0">
               <svg class="ico" aria-hidden="true"><use href="#i-coffee" /></svg>
-              Hesapsız · İnternetsiz çalışır · Ücretsiz
+              Cebindeki kişisel kahveci
             </p>
-            <h1 id="hero-title" class="hero__title">
-              Cebindeki <em>kişisel</em> <span class="nowrap">kahveci</span>
+            <h1 id="hero-title" class="hero__title enter" style="--i: 1">
+              Bugün ne içsen? <em>15 saniyede</em> karar ver.
             </h1>
-            <p class="hero__lead">
-              Kahveden anlamasan bile “bugün ne içsem?” sorusuna 15 saniyede cevap bul, evde adım adım
-              demle ve içtiklerini kendi zevk günlüğüne kaydet. Barista jargonu yok, sadece iyi kahve var.
+            <p class="hero__lead enter" style="--i: 2">
+              Ruh haline ve elindeki ekipmana göre kahve öner, evde adım adım demlet, içtiklerini zevk günlüğüne
+              yazsın. Barista jargonu yok, sadece iyi kahve var.
             </p>
-            <div class="hero__ctas">
+            <div class="hero__ctas enter" style="--i: 3">
               <a class="btn btn--primary btn--lg" href="/app/">
                 <svg class="ico" aria-hidden="true"><use href="#i-local_cafe-fill" /></svg>
                 Uygulamayı aç
               </a>
-              <a class="btn btn--ghost btn--lg" href="#kurulum" data-scroll-install>
-                <svg class="ico" aria-hidden="true"><use href="#i-add_box" /></svg>
-                Telefonuna ekle
+              <a class="btn btn--ghost btn--lg" href="#nasil">
+                Nasıl çalışır?
+                <svg class="ico btn__arrow" aria-hidden="true"><use href="#i-arrow_forward" /></svg>
               </a>
             </div>
-            <p class="hero__note">App Store yok, Play Store yok. Tarayıcından aç, ana ekranına ekle.</p>
+            <ul class="hero__badges enter" style="--i: 4" aria-label="Öne çıkanlar">
+              <li>Ücretsiz</li>
+              <li>Hesap isteğe bağlı</li>
+              <li>Reklam yok</li>
+              <li>İnternetsiz çalışır</li>
+            </ul>
           </div>
 
-          <div class="hero__art">
+          <div class="hero__art enter" style="--i: 2">
+            <div class="hero__blob" aria-hidden="true"></div>
 
-            <figure class="phone-figure phone-figure--hero">
-              <div class="phone phone--tilt-l" aria-hidden="true">
-                <div class="phone__screen">
-                  <div class="ms-status"><span>9:41</span><span class="ms-status__icons"><i></i><i></i><i></i></span></div>
-                  <div class="ms-top">
-                    <div class="ms-brand"><span class="ms-word">Coff'em</span><span class="ms-by">by wutify</span></div>
-                    <span class="ms-pill ms-pill--soft"><svg class="ico"><use href="#i-coffee" /></svg><b class="mono">126 mg</b></span>
-                  </div>
-                  <div class="ms-body">
-                    <div>
-                      <p class="ms-display">Günaydın!</p>
-                      <p class="ms-muted">Bugün fincanında ne olsun?</p>
-                    </div>
-                    <div class="ms-hero">
-                      <div class="ms-hero__row">
+            <div class="parallax" data-parallax="0.06">
+              <div class="float">
+                <figure class="phone-figure phone-figure--hero">
+                  <div class="phone phone--tilt-r" aria-hidden="true">
+                    <div class="phone__screen">
+                      <div class="ms-status"><span>9:41</span><span class="ms-status__icons"><i></i><i></i><i></i></span></div>
+                      <div class="ms-top">
+                        <div class="ms-brand"><span class="ms-word">Coff'em</span><span class="ms-by">by wutify</span></div>
+                        <span class="ms-pill ms-pill--soft"><svg class="ico"><use href="#i-coffee" /></svg><b class="mono">126 mg</b></span>
+                      </div>
+                      <div class="ms-body">
                         <div>
-                          <p class="ms-hero__label">Cebindeki kişisel kahveci</p>
-                          <p class="ms-hero__title">Kararsız mısın?</p>
+                          <p class="ms-display">Günaydın!</p>
+                          <p class="ms-muted">Bugün fincanında ne olsun?</p>
                         </div>
-                        <span class="ms-hero__icon"><svg class="ico"><use href="#i-local_cafe-fill" /></svg></span>
+                        <div class="ms-hero">
+                          <div class="ms-hero__row">
+                            <div>
+                              <p class="ms-hero__label">Cebindeki kişisel kahveci</p>
+                              <p class="ms-hero__title">Kararsız mısın?</p>
+                            </div>
+                            <span class="ms-hero__icon"><svg class="ico"><use href="#i-local_cafe-fill" /></svg></span>
+                          </div>
+                          <span class="ms-hero__btn">Bugün ne içsek? <span>→</span></span>
+                        </div>
+                        <div class="ms-card ms-caf">
+                          <div class="ms-row">
+                            <span class="ms-strong">Bugün <b class="mono">126 / 400 mg</b></span>
+                            <span class="ms-chip ms-chip--sage">Dengeli</span>
+                          </div>
+                          <div class="ms-bar"><i style="width: 32%"></i></div>
+                        </div>
+                        <div class="ms-row">
+                          <span class="ms-h">Son kaydın</span><span class="ms-link">Tümünü gör</span>
+                        </div>
+                        <div class="ms-card ms-entry">
+                          <img class="cup-top" src="/photos/recipes/v60/hero.webp" alt="" width="1000" height="1250" decoding="async" />
+                          <div class="ms-entry__txt">
+                            <p class="ms-strong">Sabah V60'ı</p>
+                            <p class="ms-muted">Evde · Etiyopya</p>
+                          </div>
+                          <span class="ms-rate"><svg class="ico"><use href="#i-star-fill" /></svg><b class="mono">4.0</b></span>
+                        </div>
+                        <div class="ms-row"><span class="ms-h">Hızlı demleme rehberi</span><span class="ms-link">Rehber →</span></div>
+                        <div class="ms-quick">
+                          <span><svg class="ico"><use href="#i-filter_alt" /></svg>V60</span>
+                          <span><svg class="ico"><use href="#i-coffee_maker" /></svg>Cezve</span>
+                          <span><svg class="ico"><use href="#i-local_cafe-fill" /></svg>French Press</span>
+                        </div>
                       </div>
-                      <span class="ms-hero__btn">Bugün ne içsek? <span>→</span></span>
-                    </div>
-                    <div class="ms-card ms-caf">
-                      <div class="ms-row">
-                        <span class="ms-strong">Bugün <b class="mono">126 / 400 mg</b></span>
-                        <span class="ms-chip ms-chip--sage">Dengeli</span>
+                      <div class="ms-nav">
+                        <span class="is-active"><svg class="ico"><use href="#i-home-fill" /></svg>Ana</span>
+                        <span><svg class="ico"><use href="#i-menu_book" /></svg>Rehber</span>
+                        <span class="ms-nav__fab"><i><svg class="ico"><use href="#i-local_cafe-fill" /></svg></i>Ne içsek?</span>
+                        <span><svg class="ico"><use href="#i-book_2" /></svg>Günlük</span>
+                        <span><svg class="ico"><use href="#i-person" /></svg>Ben</span>
                       </div>
-                      <div class="ms-bar"><i style="width: 32%"></i></div>
-                    </div>
-                    <div class="ms-row">
-                      <span class="ms-h">Son kaydın</span><span class="ms-link">Tümünü gör</span>
-                    </div>
-                    <div class="ms-card ms-entry">
-                      <span class="cup-top cup-top--v60"></span>
-                      <div class="ms-entry__txt">
-                        <p class="ms-strong">Sabah V60'ı</p>
-                        <p class="ms-muted">Evde · Etiyopya</p>
-                      </div>
-                      <span class="ms-rate"><svg class="ico"><use href="#i-star-fill" /></svg><b class="mono">4.0</b></span>
-                    </div>
-                    <div class="ms-row"><span class="ms-h">Hızlı demleme rehberi</span><span class="ms-link">Rehber →</span></div>
-                    <div class="ms-quick">
-                      <span><svg class="ico"><use href="#i-filter_alt" /></svg>V60</span>
-                      <span><svg class="ico"><use href="#i-coffee_maker" /></svg>Cezve</span>
-                      <span><svg class="ico"><use href="#i-local_cafe" /></svg>French Press</span>
                     </div>
                   </div>
-                  <div class="ms-nav" data-active="0">
-                    <span class="is-active"><svg class="ico"><use href="#i-home-fill" /></svg>Ana</span>
-                    <span><svg class="ico"><use href="#i-menu_book" /></svg>Rehber</span>
-                    <span class="ms-nav__fab"><i><svg class="ico"><use href="#i-local_cafe-fill" /></svg></i>Ne içsek?</span>
-                    <span><svg class="ico"><use href="#i-book_2" /></svg>Günlük</span>
-                    <span><svg class="ico"><use href="#i-person" /></svg>Ben</span>
-                  </div>
-                </div>
+                  <figcaption class="sr-only">
+                    Coff'em ana sayfa ekranı: “Günaydın!” selamı, “Bugün ne içsek?” düğmeli kart, günlük kafein çubuğu
+                    (126 / 400 mg), son kayıt olarak 4 yıldızlı “Sabah V60'ı” ve hızlı demleme rehberi kısayolları.
+                  </figcaption>
+                </figure>
               </div>
-              <figcaption class="sr-only">
-                Coff'em ana sayfa ekranı: “Günaydın!” selamı, “Bugün ne içsek?” düğmeli koyu kahve kartı,
-                günlük kafein çubuğu (126 / 400 mg), son kayıt olarak 4 yıldızlı “Sabah V60'ı” ve hızlı demleme
-                rehberi kısayolları.
-              </figcaption>
-            </figure>
+            </div>
 
-            <div class="ticket" aria-hidden="true">
-              <span class="ticket__label">Bugünün önerisi</span>
-              <span class="ticket__title">V60 Pour Over</span>
-              <span class="ticket__meta">Keyif modu · 3 dk · <b class="mono">15g / 250ml</b></span>
+            <div class="parallax parallax--card" data-parallax="-0.04">
+              <figure class="pick">
+                <div class="pick__photo">
+                  <img
+                    src="/photos/recipes/flat-white/hero.webp"
+                    alt="Ahşap masada, üstünde yaprak deseni olan beyaz fincanda flat white"
+                    width="1000"
+                    height="1250"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                  <span class="steam" aria-hidden="true"><i></i><i></i><i></i></span>
+                </div>
+                <figcaption class="pick__txt">
+                  <span class="pick__label">Bugünün önerisi</span>
+                  <span class="pick__title">Flat White</span>
+                  <span class="pick__meta mono">5 dk · ~130 mg</span>
+                </figcaption>
+              </figure>
             </div>
           </div>
         </div>
 
         <div class="methods" aria-label="Desteklenen demleme yöntemlerinden bazıları">
-          <ul class="methods__list">
-            <li>Türk kahvesi</li>
-            <li>V60</li>
-            <li>French Press</li>
-            <li>Moka pot</li>
-            <li>AeroPress</li>
-            <li>Soğuk demleme</li>
-            <li>Espresso</li>
-            <li>Flat White</li>
-            <li>Filtre kahve</li>
-          </ul>
+          <div class="methods__track">
+            <ul class="methods__list">
+              <li>Türk kahvesi</li>
+              <li>V60</li>
+              <li>French Press</li>
+              <li>Moka pot</li>
+              <li>AeroPress</li>
+              <li>Soğuk demleme</li>
+              <li>Espresso</li>
+              <li>Flat White</li>
+              <li>Buzlu latte</li>
+            </ul>
+            <ul class="methods__list" aria-hidden="true">
+              <li>Türk kahvesi</li>
+              <li>V60</li>
+              <li>French Press</li>
+              <li>Moka pot</li>
+              <li>AeroPress</li>
+              <li>Soğuk demleme</li>
+              <li>Espresso</li>
+              <li>Flat White</li>
+              <li>Buzlu latte</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ NASIL ÇALIŞIR ============ -->
+      <section class="steps" id="nasil" aria-labelledby="steps-title">
+        <div class="container">
+          <header class="section-head section-head--center reveal">
+            <p class="kicker">Üç adım, bir fincan</p>
+            <h2 id="steps-title" class="section-title">Nasıl <em>çalışır?</em></h2>
+            <p class="section-lead">Sor, demle, kaydet. Gerisini Coff'em hatırlar.</p>
+          </header>
+
+          <ol class="steps__list">
+            <li class="step reveal" style="--i: 0">
+              <div class="step__photo">
+                <img src="/photos/recipes/cappuccino/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+                <span class="step__n" aria-hidden="true">1</span>
+              </div>
+              <h3 class="step__title"><svg class="ico" aria-hidden="true"><use href="#i-local_cafe-fill" /></svg>Sor</h3>
+              <p>Dört kısa soru: ruh halin, süt tercihin, vaktin, ekipmanın. 15 saniyede sana uygun kahve.</p>
+            </li>
+            <li class="step reveal" style="--i: 1">
+              <div class="step__photo">
+                <img src="/photos/recipes/v60/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+                <span class="step__n" aria-hidden="true">2</span>
+              </div>
+              <h3 class="step__title"><svg class="ico" aria-hidden="true"><use href="#i-timer" /></svg>Demle</h3>
+              <p>Gramajlar, sıcaklık ve zamanlayıcı ekranda. Adım adım takip et, ekran kapanmaz.</p>
+            </li>
+            <li class="step reveal" style="--i: 2">
+              <div class="step__photo">
+                <img src="/photos/recipes/turk-kahvesi/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+                <span class="step__n" aria-hidden="true">3</span>
+              </div>
+              <h3 class="step__title"><svg class="ico" aria-hidden="true"><use href="#i-book_2" /></svg>Kaydet</h3>
+              <p>Puanla, notunu düş. Coff'em zevkini öğrenir, bir sonraki öneri daha isabetli olur.</p>
+            </li>
+          </ol>
+
+          <dl class="stats reveal">
+            <div><dt>Tarif</dt><dd class="mono" data-count="19">19</dd></div>
+            <div><dt>Soru</dt><dd class="mono" data-count="4">4</dd></div>
+            <div><dt>Saniyede öneri</dt><dd class="mono" data-count="15">15</dd></div>
+            <div><dt>Reklam</dt><dd class="mono">0</dd></div>
+          </dl>
         </div>
       </section>
 
       <!-- ============ FEATURES ============ -->
       <section class="features" id="ozellikler" aria-labelledby="features-title">
         <div class="container">
-          <header class="section-head">
+          <header class="section-head reveal">
             <p class="kicker">Üç sade araç</p>
-            <h2 id="features-title" class="section-title">Karmaşık terimler yok, sadece iyi kahve var</h2>
-            <p class="section-lead">Elindeki ekipmana ve o anki ruh haline göre çalışan; seni sınava sokmayan, bir arkadaş gibi konuşan bir kahve asistanı.</p>
+            <h2 id="features-title" class="section-title">Karmaşık terim yok, sadece <em>iyi kahve</em> var</h2>
+            <p class="section-lead">Seni sınava sokmayan, bir arkadaş gibi konuşan bir kahve asistanı.</p>
           </header>
 
           <!-- 01 Ne içsek? -->
-          <article class="feature" aria-labelledby="f1-title">
+          <article class="feature reveal" aria-labelledby="f1-title">
             <div class="feature__copy">
               <span class="feature__num mono" aria-hidden="true">01</span>
-              <h3 id="f1-title" class="feature__title">Ne içsek?</h3>
-              <p class="feature__lead">Dört kısa soru, on beş saniye. Ruh halini, süt tercihini, vaktini ve elindeki ekipmanı seç; Coff'em sana en uygun kahveyi ve iki alternatifini önersin.</p>
+              <h3 id="f1-title" class="feature__title">Ne <em>içsek?</em></h3>
+              <p class="feature__lead">Dört kısa soru, on beş saniye. Coff'em sana en uygun kahveyi ve iki alternatifini önerir.</p>
               <ul class="ticks">
                 <li>Geçmiş puanlarından zevkini öğrenir</li>
                 <li>Akşamsa düşük kafeinli öneriler öne çıkar</li>
@@ -249,110 +339,105 @@
               </ul>
             </div>
             <figure class="feature__media phone-figure">
-              <div class="feature__backdrop feature__backdrop--crema" aria-hidden="true"></div>
-              <div class="phone phone--tilt-r" aria-hidden="true">
-                <div class="phone__screen">
-                  <div class="ms-status"><span>20:14</span><span class="ms-status__icons"><i></i><i></i><i></i></span></div>
-                  <div class="ms-top ms-top--center">
-                    <span class="ms-iconbtn"><svg class="ico"><use href="#i-arrow_back" /></svg></span>
-                    <span class="ms-word">Coff'em</span>
-                    <span class="ms-link">Tekrar seç</span>
-                  </div>
-                  <div class="ms-body">
-                    <p class="ms-banner">Akşam oldu — düşük kafeinli bir şey iyi gider <span class="moon"></span></p>
-                    <div class="ms-card ms-reco">
-                      <p class="ms-hero__label ms-hero__label--caramel">Senin için en iyi eşleşme</p>
-                      <p class="ms-reco__title">Sana önerim: Flat White</p>
-                      <div class="ms-reco__img"><span class="cup-top cup-top--latte cup-top--xl"></span></div>
-                      <div class="ms-tags">
-                        <span class="ms-chip">Uyanmana yardım eder</span>
-                        <span class="ms-chip">Sevdiğin gövdeli profile yakın</span>
+              <div class="parallax" data-parallax="0.05">
+                <div class="phone phone--tilt-r" aria-hidden="true">
+                  <div class="phone__screen">
+                    <div class="ms-status"><span>20:14</span><span class="ms-status__icons"><i></i><i></i><i></i></span></div>
+                    <div class="ms-top ms-top--center">
+                      <span class="ms-iconbtn"><svg class="ico"><use href="#i-arrow_back" /></svg></span>
+                      <span class="ms-word">Coff'em</span>
+                      <span class="ms-link">Tekrar seç</span>
+                    </div>
+                    <div class="ms-body">
+                      <p class="ms-banner">Akşam oldu, düşük kafeinli bir şey iyi gider</p>
+                      <div class="ms-card ms-reco">
+                        <p class="ms-hero__label ms-hero__label--caramel">Senin için en iyi eşleşme</p>
+                        <p class="ms-reco__title">Sana önerim: Flat White</p>
+                        <div class="ms-reco__img"><img class="cup-top cup-top--xl" src="/photos/recipes/flat-white/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" /></div>
+                        <div class="ms-tags">
+                          <span class="ms-chip">Uyanmana yardım eder</span>
+                          <span class="ms-chip">Sevdiğin gövdeli profile yakın</span>
+                        </div>
+                        <p class="ms-meta mono">~130 mg kafein · 5 dk</p>
+                        <span class="ms-cta">Nasıl yapılır →</span>
                       </div>
-                      <p class="ms-meta mono">~130 mg kafein · 5 dk</p>
-                      <span class="ms-cta">Nasıl yapılır →</span>
+                      <p class="ms-h">Ya da bunlar:</p>
+                      <div class="ms-card ms-alt">
+                        <div><p class="ms-strong">V60 Pour Over</p><p class="ms-muted">3 dk · ~155 mg · Berrak ve aromatik</p></div>
+                        <svg class="ico"><use href="#i-arrow_forward" /></svg>
+                      </div>
                     </div>
-                    <p class="ms-h">Ya da bunlar:</p>
-                    <div class="ms-card ms-alt">
-                      <div><p class="ms-strong">V60 Pour Over</p><p class="ms-muted">3 dk · ~155 mg · Berrak ve aromatik</p></div>
-                      <svg class="ico"><use href="#i-arrow_forward" /></svg>
+                    <div class="ms-nav">
+                      <span><svg class="ico"><use href="#i-home-fill" /></svg>Ana</span>
+                      <span><svg class="ico"><use href="#i-menu_book" /></svg>Rehber</span>
+                      <span class="ms-nav__fab is-active"><i><svg class="ico"><use href="#i-local_cafe-fill" /></svg></i>Ne içsek?</span>
+                      <span><svg class="ico"><use href="#i-book_2" /></svg>Günlük</span>
+                      <span><svg class="ico"><use href="#i-person" /></svg>Ben</span>
                     </div>
-                    <div class="ms-card ms-alt">
-                      <div><p class="ms-strong">Türk Kahvesi (Orta)</p><p class="ms-muted">4 dk · ~65 mg · Düşük kafeinli keyif</p></div>
-                      <svg class="ico"><use href="#i-arrow_forward" /></svg>
-                    </div>
-                  </div>
-                  <div class="ms-nav">
-                    <span><svg class="ico"><use href="#i-home-fill" /></svg>Ana</span>
-                    <span><svg class="ico"><use href="#i-menu_book" /></svg>Rehber</span>
-                    <span class="ms-nav__fab is-active"><i><svg class="ico"><use href="#i-local_cafe-fill" /></svg></i>Ne içsek?</span>
-                    <span><svg class="ico"><use href="#i-book_2" /></svg>Günlük</span>
-                    <span><svg class="ico"><use href="#i-person" /></svg>Ben</span>
                   </div>
                 </div>
               </div>
               <figcaption class="sr-only">
                 Öneri ekranı: “Sana önerim: Flat White” başlıklı kart, “Uyanmana yardım eder” ve “Sevdiğin gövdeli
-                profile yakın” gerekçeleri, yaklaşık 130 mg kafein ve 5 dakika bilgisi; altında V60 Pour Over ve Türk
-                kahvesi alternatifleri.
+                profile yakın” gerekçeleri, yaklaşık 130 mg kafein ve 5 dakika bilgisi; altında V60 Pour Over alternatifi.
               </figcaption>
             </figure>
           </article>
 
           <!-- 02 Rehber -->
-          <article class="feature feature--flip" aria-labelledby="f2-title">
+          <article class="feature feature--flip reveal" aria-labelledby="f2-title">
             <div class="feature__copy">
               <span class="feature__num mono" aria-hidden="true">02</span>
-              <h3 id="f2-title" class="feature__title">Rehber</h3>
-              <p class="feature__lead">Cezveden V60'a, Moka pot'tan soğuk demlemeye: net gramajlar, adım adım talimatlar ve sen demlerken ekranı açık tutan dahili zamanlayıcı.</p>
+              <h3 id="f2-title" class="feature__title">Adım adım <em>rehber</em></h3>
+              <p class="feature__lead">Cezveden V60'a, moka pottan soğuk demlemeye: net gramajlar, sade talimatlar ve sen demlerken ekranı açık tutan zamanlayıcı.</p>
               <ul class="ticks">
                 <li>Her adımda ne kadar su, ne kadar bekleme</li>
-                <li>Oranlar ve sıcaklıklar tek bakışta: <span class="mono">15 g / 250 ml · 93°C</span></li>
-                <li>“Bloom ne ki?” diyenlere samimi bir kahve sözlüğü</li>
+                <li>Oran ve sıcaklık tek bakışta: <span class="mono">15 g / 250 ml · 93°C</span></li>
+                <li>“Bloom ne ki?” diyenlere samimi bir sözlük</li>
               </ul>
             </div>
             <figure class="feature__media phone-figure">
-              <div class="feature__backdrop feature__backdrop--latte" aria-hidden="true"></div>
-              <div class="phone phone--tilt-l" aria-hidden="true">
-                <div class="phone__screen ms-brew">
-                  <div class="ms-status"><span>08:02</span><span class="ms-status__icons"><i></i><i></i><i></i></span></div>
-                  <div class="ms-top">
-                    <span class="ms-iconbtn"><svg class="ico"><use href="#i-close" /></svg></span>
-                    <span class="ms-muted ms-small">V60 · Adım 2 / 4</span>
-                    <span class="ms-chip ms-chip--sage"><svg class="ico"><use href="#i-visibility" /></svg>Ekran açık</span>
-                  </div>
-                  <div class="ms-brew__main">
-                    <div class="ring">
-                      <svg viewBox="0 0 120 120">
-                        <circle cx="60" cy="60" r="52" class="ring__track" />
-                        <circle cx="60" cy="60" r="52" class="ring__fill" />
-                      </svg>
-                      <div class="ring__label">
-                        <span class="mono ring__time">0:35</span>
-                        <span class="ms-muted">Bloom</span>
-                      </div>
+              <div class="parallax" data-parallax="0.05">
+                <div class="phone phone--tilt-l" aria-hidden="true">
+                  <div class="phone__screen ms-brew">
+                    <div class="ms-status"><span>08:02</span><span class="ms-status__icons"><i></i><i></i><i></i></span></div>
+                    <div class="ms-top">
+                      <span class="ms-iconbtn"><svg class="ico"><use href="#i-close" /></svg></span>
+                      <span class="ms-muted ms-small">V60 · Adım 2 / 4</span>
+                      <span class="ms-chip ms-chip--sage"><svg class="ico"><use href="#i-visibility" /></svg>Ekran açık</span>
                     </div>
-                    <p class="ms-brew__step">Kahveyi ıslat, 40 ml su dök ve bekle (bloom)</p>
-                    <div class="ms-dots"><i class="done"></i><i class="now"></i><i></i><i></i></div>
-                  </div>
-                  <div class="ms-brew__ctl">
-                    <span class="ms-btn ms-btn--ghost">Geri</span>
-                    <span class="ms-btn">Sonraki adım</span>
+                    <div class="ms-brew__main">
+                      <div class="ms-dots"><i class="done"></i><i class="now"></i><i></i><i></i></div>
+                      <div class="ring">
+                        <img src="/photos/recipes/v60/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+                        <div class="ring__label">
+                          <span class="mono ring__time">0:35</span>
+                          <span class="ring__tag">Bloom</span>
+                        </div>
+                        <span class="ring__bar"><i></i></span>
+                      </div>
+                      <p class="ms-brew__step">Kahveyi ıslat, 40 ml su dök ve bekle (bloom)</p>
+                    </div>
+                    <div class="ms-brew__ctl">
+                      <span class="ms-btn ms-btn--ghost">Geri</span>
+                      <span class="ms-btn">Sonraki adım</span>
+                    </div>
                   </div>
                 </div>
               </div>
               <figcaption class="sr-only">
-                Demleme modu ekranı: V60 Pour Over, 4 adımın 2.'si. Dairesel zamanlayıcı 0:35'i gösteriyor,
-                altında “Kahveyi ıslat, 40 ml su dök ve bekle (bloom)” talimatı, Geri ve Sonraki adım düğmeleri.
+                Demleme modu ekranı: V60, 4 adımın 2.'si. Zamanlayıcı 0:35'i gösteriyor, altında “Kahveyi ıslat, 40 ml su
+                dök ve bekle (bloom)” talimatı, Geri ve Sonraki adım düğmeleri.
               </figcaption>
             </figure>
           </article>
 
           <!-- 03 Günlük -->
-          <article class="feature" aria-labelledby="f3-title">
+          <article class="feature reveal" aria-labelledby="f3-title">
             <div class="feature__copy">
               <span class="feature__num mono" aria-hidden="true">03</span>
-              <h3 id="f3-title" class="feature__title">Günlük</h3>
-              <p class="feature__lead">İçtiğin her fincanı yıldızla, tat notalarını işaretle, fotoğrafını ekle. Birkaç fincan sonra sana özel zevk profilin ortaya çıksın.</p>
+              <h3 id="f3-title" class="feature__title">Zevk <em>günlüğü</em></h3>
+              <p class="feature__lead">İçtiğin her fincanı yıldızla, tat notalarını işaretle. Birkaç fincan sonra sana özel zevk profilin çıkar.</p>
               <ul class="ticks">
                 <li>Favoriler ve “bir daha asla” listesi</li>
                 <li>Günlük kafein takibi, <span class="mono">400 mg</span> sınırına göre</li>
@@ -360,72 +445,101 @@
               </ul>
             </div>
             <figure class="feature__media phone-figure">
-              <div class="feature__backdrop feature__backdrop--sage" aria-hidden="true"></div>
-              <div class="phone phone--tilt-r" aria-hidden="true">
-                <div class="phone__screen">
-                  <div class="ms-status"><span>18:30</span><span class="ms-status__icons"><i></i><i></i><i></i></span></div>
-                  <div class="ms-top">
-                    <div class="ms-brand"><span class="ms-word">Coff'em</span><span class="ms-by">by wutify</span></div>
-                    <span class="ms-pill"><svg class="ico"><use href="#i-add" /></svg>Ekle</span>
-                  </div>
-                  <div class="ms-body">
-                    <p class="ms-display">Günlük</p>
-                    <div class="ms-filters">
-                      <span class="is-active">Hepsi</span><span>Favoriler</span><span>Bir daha asla</span>
+              <div class="parallax" data-parallax="0.05">
+                <div class="phone phone--tilt-r" aria-hidden="true">
+                  <div class="phone__screen">
+                    <div class="ms-status"><span>18:30</span><span class="ms-status__icons"><i></i><i></i><i></i></span></div>
+                    <div class="ms-top">
+                      <div class="ms-brand"><span class="ms-word">Coff'em</span><span class="ms-by">by wutify</span></div>
+                      <span class="ms-pill"><svg class="ico"><use href="#i-add" /></svg>Ekle</span>
                     </div>
-                    <p class="ms-group">Bugün</p>
-                    <div class="ms-card ms-entry">
-                      <span class="cup-top cup-top--v60"></span>
-                      <div class="ms-entry__txt"><p class="ms-strong">Sabah V60'ı</p><p class="ms-muted">Evde · <span class="mono">10:15</span></p></div>
-                      <span class="ms-score mono">4.0 ★</span>
+                    <div class="ms-body">
+                      <p class="ms-display">Günlük</p>
+                      <div class="ms-filters">
+                        <span class="is-active">Hepsi</span><span>Favoriler</span><span>Bir daha asla</span>
+                      </div>
+                      <p class="ms-group">Bugün</p>
+                      <div class="ms-card ms-entry">
+                        <img class="cup-top" src="/photos/recipes/v60/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+                        <div class="ms-entry__txt"><p class="ms-strong">Sabah V60'ı</p><p class="ms-muted">Evde · <span class="mono">10:15</span></p></div>
+                        <span class="ms-score mono">4.0 ★</span>
+                      </div>
+                      <p class="ms-group">Dün</p>
+                      <div class="ms-card ms-entry">
+                        <img class="cup-top" src="/photos/recipes/flat-white/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+                        <div class="ms-entry__txt"><p class="ms-strong">Flat White</p><p class="ms-muted">Petra Kafe · <span class="mono">14:30</span></p></div>
+                        <span class="ms-score mono">5.0 ★</span>
+                      </div>
+                      <div class="ms-card ms-entry">
+                        <img class="cup-top" src="/photos/recipes/turk-kahvesi/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+                        <div class="ms-entry__txt"><p class="ms-strong">Türk Kahvesi</p><p class="ms-muted">Evde · <span class="mono">17:45</span></p></div>
+                        <span class="ms-score mono">4.5 ★</span>
+                      </div>
+                      <div class="ms-card ms-entry">
+                        <img class="cup-top" src="/photos/recipes/soguk-demleme/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+                        <div class="ms-entry__txt"><p class="ms-strong">Soğuk Demleme</p><p class="ms-muted">Evde · <span class="mono">09:05</span></p></div>
+                        <span class="ms-score mono">3.5 ★</span>
+                      </div>
                     </div>
-                    <p class="ms-group">Dün</p>
-                    <div class="ms-card ms-entry">
-                      <span class="cup-top cup-top--latte"></span>
-                      <div class="ms-entry__txt"><p class="ms-strong">Flat White</p><p class="ms-muted">Petra Kafe · <span class="mono">14:30</span></p></div>
-                      <span class="ms-score mono">5.0 ★</span>
+                    <div class="ms-nav">
+                      <span><svg class="ico"><use href="#i-home-fill" /></svg>Ana</span>
+                      <span><svg class="ico"><use href="#i-menu_book" /></svg>Rehber</span>
+                      <span class="ms-nav__fab"><i><svg class="ico"><use href="#i-local_cafe-fill" /></svg></i>Ne içsek?</span>
+                      <span class="is-active"><svg class="ico"><use href="#i-book_2-fill" /></svg>Günlük</span>
+                      <span><svg class="ico"><use href="#i-person" /></svg>Ben</span>
                     </div>
-                    <div class="ms-card ms-entry">
-                      <span class="cup-top cup-top--turk"></span>
-                      <div class="ms-entry__txt"><p class="ms-strong">Türk Kahvesi</p><p class="ms-muted">Evde · <span class="mono">17:45</span></p></div>
-                      <span class="ms-score mono">4.5 ★</span>
-                    </div>
-                  </div>
-                  <div class="ms-nav">
-                    <span><svg class="ico"><use href="#i-home-fill" /></svg>Ana</span>
-                    <span><svg class="ico"><use href="#i-menu_book" /></svg>Rehber</span>
-                    <span class="ms-nav__fab"><i><svg class="ico"><use href="#i-local_cafe-fill" /></svg></i>Ne içsek?</span>
-                    <span class="is-active"><svg class="ico"><use href="#i-book_2-fill" /></svg>Günlük</span>
-                    <span><svg class="ico"><use href="#i-person" /></svg>Ben</span>
                   </div>
                 </div>
               </div>
               <figcaption class="sr-only">
                 Kahve günlüğü ekranı: Hepsi, Favoriler ve Bir daha asla filtreleri; bugün 4 puanlı “Sabah V60'ı”,
-                dün 5 puanlı Flat White ve 4,5 puanlı Türk kahvesi kayıtları.
+                dün 5 puanlı Flat White, 4,5 puanlı Türk kahvesi ve 3,5 puanlı soğuk demleme kayıtları.
               </figcaption>
             </figure>
           </article>
         </div>
       </section>
 
+      <!-- ============ MENÜ (fotoğraflar) ============ -->
+      <section class="menu" id="menu" aria-labelledby="menu-title">
+        <div class="container">
+          <header class="section-head reveal">
+            <p class="kicker">19 tarif, hepsi evde</p>
+            <h2 id="menu-title" class="section-title">Bugün <em>menüde</em> ne var?</h2>
+            <p class="section-lead">Cezveden espressoya, soğuk demlemeden buzlu latteye. Her tarifte gramaj, süre ve kafein yazılı.</p>
+          </header>
+          <ul class="menu__grid">
+            <li class="dish reveal" style="--i: 0"><img src="/photos/recipes/sutlu-turk-kahvesi/hero.webp" alt="Cezveden fincana süt dökülen sütlü Türk kahvesi" width="1000" height="1250" loading="lazy" decoding="async" /><p><b>Sütlü Türk Kahvesi</b><span class="mono">Cezve · 5 dk</span></p></li>
+            <li class="dish reveal" style="--i: 1"><img src="/photos/recipes/buzlu-latte/hero.webp" alt="Buzlu bardağa süt dökülen buzlu latte" width="1000" height="1250" loading="lazy" decoding="async" /><p><b>Buzlu Latte</b><span class="mono">Espresso · 4 dk</span></p></li>
+            <li class="dish reveal" style="--i: 2"><img src="/photos/recipes/moka-pot/hero.webp" alt="Koyu zeminde moka pot ve iki fincan" width="1000" height="1250" loading="lazy" decoding="async" /><p><b>Moka Pot</b><span class="mono">Ocakta · 7 dk</span></p></li>
+            <li class="dish reveal" style="--i: 3"><img src="/photos/recipes/mocha/hero.webp" alt="Krema ve çikolata parçalı mocha" width="1000" height="1250" loading="lazy" decoding="async" /><p><b>Mocha</b><span class="mono">Espresso · 6 dk</span></p></li>
+            <li class="dish reveal" style="--i: 4"><img src="/photos/recipes/french-press/hero.webp" alt="Pistonu bastırılan French press" width="1000" height="1250" loading="lazy" decoding="async" /><p><b>French Press</b><span class="mono">Demlik · 8 dk</span></p></li>
+            <li class="dish reveal" style="--i: 5"><img src="/photos/recipes/soguk-demleme/hero.webp" alt="Buzlu bardakta soğuk demleme kahve ve sürahi" width="1000" height="1250" loading="lazy" decoding="async" /><p><b>Soğuk Demleme</b><span class="mono">Gece boyu demlenir</span></p></li>
+            <li class="dish reveal" style="--i: 6"><img src="/photos/recipes/aeropress/hero.webp" alt="Masada AeroPress ve demlenmiş kahve" width="1000" height="1250" loading="lazy" decoding="async" /><p><b>AeroPress</b><span class="mono">Pres · 4 dk</span></p></li>
+            <li class="dish reveal" style="--i: 7"><img src="/photos/recipes/espresso/hero.webp" alt="Gri taş zeminde kahve çekirdekleri arasında espresso" width="1000" height="1250" loading="lazy" decoding="async" /><p><b>Espresso</b><span class="mono">Makine · 3 dk</span></p></li>
+          </ul>
+        </div>
+      </section>
+
       <!-- ============ PRIVACY ============ -->
       <section class="privacy" id="gizlilik" aria-labelledby="privacy-title">
         <div class="container privacy__inner">
-          <h2 id="privacy-title" class="privacy__title">
-            Giriş yok, reklam yok.<br />
-            Kayıtların cihazında, otomatik yedekli.
-          </h2>
+          <div class="reveal">
+            <p class="kicker kicker--light">Gizlilik</p>
+            <h2 id="privacy-title" class="privacy__title">
+              Giriş yok, reklam yok. Kayıtların <em>cihazında</em> kalır.
+            </h2>
+          </div>
           <ul class="privacy__list">
-            <li>
+            <li class="reveal" style="--i: 0">
               <svg class="ico" aria-hidden="true"><use href="#i-person" /></svg>
-              <span><b>Hesap açmak yok.</b> E-posta, şifre, “bizi takip edin” yok — aç ve kullan.</span>
+              <span><b>Hesap açmak şart değil.</b> Aç ve kullan; istersen hesap oluştur, kayıtların cihaz değişse de kaybolmasın.</span>
             </li>
-            <li>
+            <li class="reveal" style="--i: 1">
               <svg class="ico" aria-hidden="true"><use href="#i-block" /></svg>
               <span><b>Reklam ve izleyici yok.</b> Fincanın senin, verin de senin.</span>
             </li>
-            <li>
+            <li class="reveal" style="--i: 2">
               <svg class="ico" aria-hidden="true"><use href="#i-cloud_done" /></svg>
               <span><b>İnternetsiz de çalışır.</b> Bir kez açtıktan sonra mutfakta çekmese bile hazır.</span>
             </li>
@@ -436,10 +550,10 @@
       <!-- ============ INSTALL ============ -->
       <section class="install" id="kurulum" aria-labelledby="install-title">
         <div class="container">
-          <header class="section-head section-head--center">
-            <p class="kicker">İki dakika sürmez</p>
-            <h2 id="install-title" class="section-title">Telefonuna uygulama gibi ekle</h2>
-            <p class="section-lead">Mağazaya gerek yok. Coff'em'i ana ekranına eklediğinde tam ekran açılır, kendi simgesi olur ve internetsiz de çalışır.</p>
+          <header class="section-head section-head--center reveal">
+            <p class="kicker">Kurulum: ana ekrana ekle</p>
+            <h2 id="install-title" class="section-title">Telefonuna <em>uygulama</em> gibi ekle</h2>
+            <p class="section-lead">Mağazaya gerek yok. Ana ekrana eklediğinde tam ekran açılır, kendi simgesi olur, internetsiz çalışır.</p>
           </header>
 
           <div class="install__auto" id="install-auto" hidden>
@@ -452,7 +566,7 @@
           <p class="install__status" id="install-status" role="status" aria-live="polite"></p>
 
           <div class="install__grid">
-            <article class="howto" data-platform="ios" aria-labelledby="ios-title">
+            <article class="howto reveal" style="--i: 0" data-platform="ios" aria-labelledby="ios-title">
               <span class="howto__yours" aria-hidden="true">Senin telefonun</span>
               <h3 id="ios-title" class="howto__title">iPhone <span>· Safari</span></h3>
               <ol class="howto__steps">
@@ -463,13 +577,13 @@
                 </li>
                 <li>
                   <span class="step-n mono" aria-hidden="true">3</span>
-                  <span>Listeyi kaydır ve <b class="key"><svg class="ico" aria-hidden="true"><use href="#i-add_box" /></svg>Ana Ekrana Ekle</b>’yi seç.</span>
+                  <span><b class="key"><svg class="ico" aria-hidden="true"><use href="#i-add_box" /></svg>Ana Ekrana Ekle</b>’yi seç.</span>
                 </li>
                 <li><span class="step-n mono" aria-hidden="true">4</span><span>Sağ üstten <b>Ekle</b>’ye dokun. Hepsi bu!</span></li>
               </ol>
             </article>
 
-            <article class="howto" data-platform="android" aria-labelledby="android-title">
+            <article class="howto reveal" style="--i: 1" data-platform="android" aria-labelledby="android-title">
               <span class="howto__yours" aria-hidden="true">Senin telefonun</span>
               <h3 id="android-title" class="howto__title">Android <span>· Chrome</span></h3>
               <ol class="howto__steps">
@@ -491,17 +605,16 @@
 
       <!-- ============ CLOSING CTA ============ -->
       <section class="closer" aria-labelledby="closer-title">
-        <div class="container closer__inner">
-          <svg class="closer__cup" viewBox="0 0 160 150" aria-hidden="true">
-            <ellipse cx="80" cy="136" rx="66" ry="9" class="cup-saucer" />
-            <path d="M30 58 h100 v28 a42 42 0 0 1 -42 42 h-16 a42 42 0 0 1 -42 -42 z" class="cup-body" />
-            <path d="M130 66 a18 18 0 0 1 0 36" class="cup-handle" />
-            <ellipse cx="80" cy="58" rx="50" ry="7" class="cup-coffee" />
-          </svg>
-          <h2 id="closer-title" class="closer__title">Bir fincan koy, başlayalım.</h2>
-          <a class="btn btn--crema btn--lg" href="/app/">
+        <div class="container closer__inner reveal">
+          <div class="closer__cup">
+            <img src="/photos/recipes/latte/hero.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async" />
+            <span class="steam steam--lg" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <h2 id="closer-title" class="closer__title">Bir fincan koy, <em>başlayalım.</em></h2>
+          <p class="closer__sub">Ücretsiz, hesapsız. Tarayıcında hemen açılır.</p>
+          <a class="btn btn--primary btn--lg" href="/app/">
             Uygulamayı aç
-            <svg class="ico" aria-hidden="true"><use href="#i-arrow_forward" /></svg>
+            <svg class="ico btn__arrow" aria-hidden="true"><use href="#i-arrow_forward" /></svg>
           </a>
         </div>
       </section>
@@ -515,10 +628,14 @@
         </div>
         <nav class="site-footer__nav" aria-label="Alt bağlantılar">
           <a href="/app/">Uygulama</a>
-          <a href="#ozellikler">Özellikler</a>
+          <a href="#nasil">Nasıl çalışır?</a>
+          <a href="#gizlilik">Gizlilik</a>
           <a href="#kurulum">Telefona ekle</a>
         </nav>
-        <p class="site-footer__by">by <span class="wutify">wutify</span> · Sevgiyle ve bolca kafeinle yapıldı</p>
+        <div class="site-footer__meta">
+          <p>Fotoğraflar: Freepik, Pexels, Unsplash</p>
+          <p>by <span class="wutify">wutify</span> · Sevgiyle ve bolca kafeinle yapıldı</p>
+        </div>
       </div>
     </footer>
   </body>

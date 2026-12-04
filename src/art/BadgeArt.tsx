@@ -1,11 +1,10 @@
-import type { ReactNode } from 'react';
-import type { Badge, BadgeGlyph, BadgeIcon } from '../engine/badges';
-import { CoffeeIcon, COFFEE_ICON_NAMES, type CoffeeIconName } from './CoffeeIcons';
+import type { Badge, BadgeIcon } from '../engine/badges';
+import { icons } from '../components/icons';
 
 /**
- * Rozet madalyası. Açık: crema halka + kiremit kurdele + ortada kahve ikonu.
+ * Rozet madalyası. Açık: crema halka + kiremit kurdele + ortada Material Symbols ikonu.
  * Kilitli: soluk disk, hedefe doğru dolan ilerleme halkası ve küçük kilit.
- * Stil DrinkArt/SpotArt ile aynı: kalın yuvarlak mürekkep kontur, düz dolgular, tema değişkenleri.
+ * Kalın yuvarlak mürekkep kontur, düz dolgular, sabit --art-* renkleri.
  */
 
 const INK = 'var(--art-ink, #2A1C14)';
@@ -24,41 +23,25 @@ const R_OUT = 24;
 const R_IN = 16.5;
 const ICON = 23;
 
-/** CoffeeIcon setinde olmayan rozet sembolleri — aynı 24'lük ızgara ve 1.75 çizgi. */
-const GLYPHS: Record<BadgeGlyph, { tone: ReactNode; line: ReactNode; solid?: ReactNode }> = {
-  moon: {
-    tone: <path d="M14.5 3.8A8.6 8.6 0 1 0 20.3 15.6A7 7 0 0 1 14.5 3.8Z" />,
-    line: <path d="M14.5 3.8A8.6 8.6 0 1 0 20.3 15.6A7 7 0 0 1 14.5 3.8Z" />,
-    solid: (
-      <>
-        <path d="M18.5 4.2L19.1 5.7L20.6 6.3L19.1 6.9L18.5 8.4L17.9 6.9L16.4 6.3L17.9 5.7Z" />
-        <circle cx={21} cy={10.5} r={0.9} />
-      </>
-    ),
-  },
-};
+/** Material Symbols SVG'sinin iç öğeleri (path'ler), viewBox "0 -960 960 960". */
+const inner = new Map<string, string>();
+function iconInner(name: BadgeIcon): string {
+  let out = inner.get(name);
+  if (out === undefined) {
+    const raw = icons[name][1];
+    out = raw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+    inner.set(name, out);
+  }
+  return out;
+}
 
-const isCoffeeIcon = (n: BadgeIcon): n is CoffeeIconName => (COFFEE_ICON_NAMES as readonly string[]).includes(n);
-
-/** İkonu madalyanın ortasına yerleştirir; renk currentColor ile gelir. */
+/** İkonu madalyanın ortasına yerleştirir; renk fill ile gelir. */
 function Emblem({ icon, color, opacity = 1 }: { icon: BadgeIcon; color: string; opacity?: number }) {
   const x = CX - ICON / 2;
   const y = CY - ICON / 2;
-  if (isCoffeeIcon(icon)) {
-    // CoffeeIcon 1em boyutunda: font-size ile ölçeklenir.
-    return (
-      <g transform={`translate(${x} ${y})`} fontSize={ICON} style={{ color }} opacity={opacity}>
-        <CoffeeIcon name={icon} />
-      </g>
-    );
-  }
-  const g = GLYPHS[icon];
   return (
-    <svg x={x} y={y} width={ICON} height={ICON} viewBox="0 0 24 24" style={{ color }} opacity={opacity} overflow="visible">
-      <g fill="currentColor" fillOpacity={0.18}>{g.tone}</g>
-      <g fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">{g.line}</g>
-      {g.solid && <g fill="currentColor">{g.solid}</g>}
-    </svg>
+    <svg x={x} y={y} width={ICON} height={ICON} viewBox="0 -960 960 960" fill={color} opacity={opacity}
+      dangerouslySetInnerHTML={{ __html: iconInner(icon) }} />
   );
 }
 

@@ -38,7 +38,7 @@ Varsayılan koyu fanzin teması; Ben → Görünüm'den Açık / Sistem seçileb
 | Favori | böğürtlen `#F28AA0` (mürekkep metin) | aynı | 7.7:1 |
 | Etkileşimli kenar | `#9A8676` | `#8C7F75` | ≥3:1 |
 
-Fanzin parçaları (`global.css` → `@layer components`): `.kicker`, `.zine-title` (+ `<em>` vurgu), `.sticker`/`.slab` (kalın kenar + sert gölge), `.press` (basınca çöken), `.art-plate`, `.wobble`.
+Fanzin parçaları (`global.css` → `@layer components`): `.kicker`, `.zine-title` (+ `<em>` vurgu), `.sticker`/`.slab` (kalın kenar + sert gölge), `.press` (basınca çöken), `.art-plate`, `.frame` (fotoğraf/çizim çerçevesi), `.wobble`, `.tape`, `.spec-block` (krema tarif bileti). Yatay kart rafı: `src/components/Shelf.tsx` + `.shelf*` (scroll-snap, oklar, tekerlek, sürükle, solma maskesi, ←/→) — Rehber ekipman filtresi, Tarifi değiştir, Hızlı demle. "Ne içsek?" afiş renkleri sabit: `src/features/suggest/quiz.css`.
 
 ## Klasörler
 

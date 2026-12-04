@@ -49,7 +49,7 @@ export function GlossaryPanel() {
 
   return (
     <>
-      <label className="flex min-h-12 items-center gap-gutter-sm rounded-full border border-outline bg-surface-container-lowest px-gutter-md focus-within:border-primary">
+      <label className="flex min-h-12 items-center gap-gutter-sm rounded-full border-2 border-outline bg-surface-container-lowest px-gutter-md focus-within:border-primary">
         <Icon name="search" className="text-xl text-on-surface-variant" />
         <span className="sr-only">Sözlükte ara</span>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
@@ -65,7 +65,7 @@ export function GlossaryPanel() {
       <p className="sr-only" aria-live="polite">{query ? `${results.length} terim bulundu` : ''}</p>
 
       {results.length === 0 ? (
-        <div className="flex flex-col items-center gap-gutter-sm rounded-lg border border-dashed border-outline-variant p-gutter-lg text-center">
+        <div className="flex flex-col items-center gap-gutter-sm rounded-lg border-2 border-dashed border-outline-variant p-gutter-lg text-center">
           <span className="text-4xl" aria-hidden="true">🤔</span>
           <p className="font-body text-body-md text-on-surface-variant">
             “{query.trim()}” için bir şey bulamadık. Başka bir kelime dener misin?
@@ -103,7 +103,7 @@ function TermCard({ term, open, onToggle, onJump }: { term: GlossaryTerm; open: 
             <span className="font-label text-label-sm text-on-surface-variant">İlgili:</span>
             {related.map((r) => (
               <button key={r.id} type="button" onClick={() => onJump(r.id)}
-                className="inline-flex min-h-10 items-center rounded-full border border-outline-variant px-gutter-md font-label text-label-lg text-primary hover:border-primary">
+                className="inline-flex min-h-10 items-center rounded-full border-2 border-outline-variant px-gutter-md font-label text-label-lg text-primary hover:border-primary">
                 {r.term}
               </button>
             ))}

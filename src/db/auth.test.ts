@@ -1,0 +1,104 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CoffemDB, getMeta, setSetting } from './db';
+import { addEntry, listEntries } from './entries';
+import { syncNow, SyncError } from './sync';
+import { authErrorMessage, changePassword, getAccount, login, logout, PendingChangesError, pendingCount, refreshAccount, signup } from './auth';
+import { createFakeServer } from './fakeServer';
+
+const base = { name: 'V60', place: { kind: 'home' as const }, rating: 4 as const, tags: [], caffeineMg: 150, favorite: false, neverAgain: false };
+const PW = 'sabah-iki-fincan';
+
+let server: ReturnType<typeof createFakeServer>;
+const newDb = async () => {
+  const d = new CoffemDB('auth-' + Math.random());
+  await d.open();
+  return d;
+};
+beforeEach(() => {
+  server = createFakeServer();
+});
+const deps = (db: CoffemDB) => ({ db, fetch: server.fetch, baseUrl: '/api' });
+
+describe('hesap (istemci)', () => {
+  it('kayıt mevcut anonim kimliğe bağlanır, veriler yedeklenir', async () => {
+    const a = await newDb();
+    await addEntry(base, a);
+    const acc = await signup({ email: 'Ayse@Example.com', password: PW, displayName: 'Ayşe' }, deps(a));
+    expect(acc.email).toBe('ayse@example.com');
+    expect(await getAccount(deps(a))).toEqual(acc);
+    const userId = await getMeta<string>('userId', a);
+    expect(acc.userId).toBe(userId);
+    expect(server.entries.size).toBe(1); // signup sonrası senkron
+    expect(await pendingCount(deps(a))).toBe(0);
+  });
+
+  it('başka cihazda giriş: anonim kayıtlar hesaba katılır, iki taraf birleşir', async () => {
+    const a = await newDb();
+    await addEntry({ ...base, name: 'Hesaptaki' }, a);
+    await signup({ email: 'ali@example.com', password: PW }, deps(a));
+
+    const b = await newDb();
+    await addEntry({ ...base, name: 'Anonim' }, b);
+    await syncNow(deps(b)); // b anonim olarak kayıtlı
+    const oldKey = await getMeta<string>('deviceKey', b);
+
+    const acc = await login('ALI@example.com', PW, deps(b));
+    expect(acc.email).toBe('ali@example.com');
+    expect(await getMeta<string>('deviceKey', b)).not.toBe(oldKey);
+    expect(server.userOf(oldKey!)).toBeUndefined();
+    expect((await listEntries(b)).map((e) => e.name).sort()).toEqual(['Anonim', 'Hesaptaki']);
+
+    await syncNow(deps(a));
+    expect((await listEntries(a)).map((e) => e.name).sort()).toEqual(['Anonim', 'Hesaptaki']);
+  });
+
+  it('yanlış şifre: genel hata, yerel kimlik değişmez', async () => {
+    const a = await newDb();
+    await signup({ email: 'x@example.com', password: PW }, deps(a));
+    const b = await newDb();
+    await syncNow(deps(b));
+    const key = await getMeta<string>('deviceKey', b);
+    const err = await login('x@example.com', 'yanlis-sifre', deps(b)).catch((e) => e);
+    expect(err).toBeInstanceOf(SyncError);
+    expect(authErrorMessage(err)).toBe('E-posta veya şifre hatalı.');
+    expect(await getMeta<string>('deviceKey', b)).toBe(key);
+  });
+
+  it('me ve şifre değiştirme', async () => {
+    const a = await newDb();
+    await syncNow(deps(a));
+    expect(await refreshAccount(deps(a))).toMatchObject({ email: null });
+    await signup({ email: 'm@example.com', password: PW }, deps(a));
+    await expect(changePassword({ current: 'yanlis', next: 'yepyeni-sifre' }, deps(a))).rejects.toMatchObject({ status: 403 });
+    await changePassword({ current: PW, next: 'yepyeni-sifre' }, deps(a));
+    const b = await newDb();
+    await expect(login('m@example.com', 'yepyeni-sifre', deps(b))).resolves.toMatchObject({ email: 'm@example.com' });
+  });
+
+  it('çıkış: bekleyen değişiklik gönderilemezse durur; force ile yerel veri silinir', async () => {
+    const a = await newDb();
+    await signup({ email: 'c@example.com', password: PW }, deps(a));
+    await addEntry(base, a);
+    await setSetting('caffeineLimitMg', 300, a);
+    server.failOnce(1);
+    const err = await logout(deps(a)).catch((e) => e);
+    expect(err).toBeInstanceOf(PendingChangesError);
+    expect((err as PendingChangesError).pending).toBe(2);
+    expect(await listEntries(a)).toHaveLength(1);
+
+    // İnternet geldi: önce gönderir, sonra temizler
+    await logout(deps(a));
+    expect(server.entries.size).toBe(1);
+    expect(await listEntries(a)).toHaveLength(0);
+    expect(await getMeta('deviceKey', a)).toBeUndefined();
+    expect(await getAccount(deps(a))).toBeUndefined();
+
+    // Sonraki senkron yeni anonim kimlik açar; hesap verisi gelmez
+    await syncNow(deps(a));
+    expect(await listEntries(a)).toHaveLength(0);
+    // Tekrar giriş: kayıt geri gelir
+    await login('c@example.com', PW, deps(a));
+    expect(await listEntries(a)).toHaveLength(1);
+  });
+});

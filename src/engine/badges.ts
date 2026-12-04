@@ -1,10 +1,9 @@
 // Rozetler — günlük kayıtlarından türetilen, saf (yan etkisiz) başarımlar.
 import type { Entry, Equipment, Recipe } from '../content/types';
-import type { CoffeeIconName } from '../art/CoffeeIcons';
+import type { IconName } from '../components/icons';
 
-/** CoffeeIcon setinde olmayan, yalnızca BadgeArt'ın çizdiği semboller. */
-export type BadgeGlyph = 'moon';
-export type BadgeIcon = CoffeeIconName | BadgeGlyph;
+/** Madalyanın ortasındaki Material Symbols ikonu. */
+export type BadgeIcon = IconName;
 
 export type BadgeId =
   | 'ilk-fincan'
@@ -140,7 +139,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'ilk-fincan',
     title: 'İlk fincan',
     description: 'Günlüğüne ilk kahveni yaz. Her hikâye bir fincanla başlar.',
-    icon: 'cup',
+    icon: 'coffee',
     target: 1,
     make: counter(() => true),
   },
@@ -148,7 +147,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'haftalik-rituel',
     title: 'Haftalık ritüel',
     description: '7 gün üst üste en az bir kahve kaydet. Ritüel dediğin böyle olur.',
-    icon: 'heart-cup',
+    icon: 'favorite',
     target: 7,
     make: streak,
   },
@@ -156,7 +155,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'ayin-kahvecisi',
     title: 'Ayın kahvecisi',
     description: 'Aynı ay içinde 30 kahve kaydet. Bu ay da kahvesiz geçmedi!',
-    icon: 'beans-bag',
+    icon: 'shopping_bag',
     target: 30,
     make: perMonth,
   },
@@ -164,7 +163,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'kasif',
     title: 'Kâşif',
     description: '5 farklı içecek dene. Damağın yeni tatlara açık.',
-    icon: 'bean',
+    icon: 'grain',
     target: 5,
     make: distinct((e) => e.drinkId ?? (e.name ? `ad:${norm(e.name)}` : undefined)),
   },
@@ -172,7 +171,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'dunya-turu',
     title: 'Dünya turu',
     description: '3 farklı bölgenin çekirdeğini tat. Fincanla dünyayı geziyorsun.',
-    icon: 'map-pin-bean',
+    icon: 'public',
     target: 3,
     make: distinct((e) => e.regionId),
   },
@@ -188,7 +187,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'kafe-avcisi',
     title: 'Kafe avcısı',
     description: '5 farklı kafede kahve iç. Şehrin kahve haritası sende.',
-    icon: 'takeaway',
+    icon: 'takeout_dining',
     target: 5,
     make: distinct((e) => (e.place.kind === 'cafe' && e.place.name.trim() ? norm(e.place.name) : undefined)),
   },
@@ -196,7 +195,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'cezve-ustasi',
     title: 'Cezve ustası',
     description: 'Cezveyle 5 kahve pişir. Köpüğün dillere destan olsun.',
-    icon: 'cezve',
+    icon: 'emoji_food_beverage',
     target: 5,
     make: withEquipment('cezve'),
   },
@@ -204,7 +203,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'v60-sevdalisi',
     title: 'V60 sevdalısı',
     description: 'V60 ile 5 kez demle. Yavaş dökmenin keyfini çıkar.',
-    icon: 'v60',
+    icon: 'filter_alt',
     target: 5,
     make: withEquipment('v60'),
   },
@@ -212,7 +211,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'moka-meraklisi',
     title: 'Moka meraklısı',
     description: 'Moka potla 5 kahve yap. O fokurtuyu artık tanıyorsun.',
-    icon: 'moka',
+    icon: 'coffee_maker',
     target: 5,
     make: withEquipment('moka'),
   },
@@ -220,7 +219,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'french-press-dostu',
     title: 'French press dostu',
     description: 'French press ile 5 kahve demle. Sabırla bastır, keyifle iç.',
-    icon: 'frenchpress',
+    icon: 'compress',
     target: 5,
     make: withEquipment('frenchpress'),
   },
@@ -228,7 +227,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'elestirmen',
     title: 'Eleştirmen',
     description: '10 kaydına tat notu ekle. Damağın konuşuyor, sen yazıyorsun.',
-    icon: 'floral',
+    icon: 'local_florist',
     target: 10,
     make: counter((e) => !!e.taste || e.tags.length > 0),
   },
@@ -236,7 +235,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'gece-kusu',
     title: 'Gece kuşu',
     description: "Saat 22.00'den sonra bir kahve kaydet. Uykudan önce son fincan!",
-    icon: 'moon',
+    icon: 'bedtime',
     target: 1,
     make: counter((e) => {
       const h = hourOf(e);
@@ -247,7 +246,7 @@ export const BADGE_DEFS: readonly BadgeDef[] = [
     id: 'erken-kalkan',
     title: 'Erken kalkan',
     description: "Sabah 07.00'den önce kahveni iç. Güneşle birlikte uyananlardansın.",
-    icon: 'wake',
+    icon: 'wb_sunny',
     target: 1,
     make: counter((e) => {
       const h = hourOf(e);

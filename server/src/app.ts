@@ -2,11 +2,12 @@ import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { z } from 'zod';
-import type { PairCodeResponse, RegisterResponse, SyncResponse } from '../../shared/sync';
+import type { AccountInfo, LoginResponse, PairCodeResponse, RegisterResponse, SignupResponse, SyncResponse } from '../../shared/sync';
 import type { Sql } from './db';
-import { mergeUsers } from './pair';
+import { absorbUser } from './pair';
+import { dummyHash, hashPassword, verifyPassword } from './password';
 import { RateLimiter, type BucketOptions } from './rate-limit';
-import { pairClaimSchema, syncRequestSchema } from './schemas';
+import { loginSchema, pairClaimSchema, passwordChangeSchema, signupSchema, syncRequestSchema } from './schemas';
 import { newDeviceKey, newPairCode, normalizePairCode, sha256 } from './secrets';
 import { runSync } from './sync';
 
@@ -18,7 +19,18 @@ export interface AppOptions {
   sql: Sql;
   /** true ise istemci IP'si nginx'in koyduğu X-Real-IP'den okunur. */
   trustProxy?: boolean;
-  rateLimits?: { register?: BucketOptions; claim?: BucketOptions };
+  rateLimits?: {
+    register?: BucketOptions;
+    claim?: BucketOptions;
+    /** Hesap açma, IP başına */
+    signup?: BucketOptions;
+    /** Giriş, IP başına */
+    login?: BucketOptions;
+    /** Giriş, e-posta başına (IP değiştiren deneme yanılmaya karşı) */
+    loginEmail?: BucketOptions;
+    /** Şifre değiştirme, kullanıcı başına */
+    password?: BucketOptions;
+  };
   log?: (msg: string) => void;
 }
 
@@ -30,6 +42,12 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, log = cons
   // Varsayılanlar: IP başına kayıt 10 patlama + saatte ~10; claim 10 patlama + dakikada 2.
   const registerLimiter = new RateLimiter(rateLimits.register ?? { capacity: 10, refillPerSec: 10 / 3600 });
   const claimLimiter = new RateLimiter(rateLimits.claim ?? { capacity: 10, refillPerSec: 2 / 60 });
+  // Hesaplar: sıkı. IP başına hesap açma 5 + saatte 5; giriş IP başına 10 + 15 dk'da 10,
+  // e-posta başına 5 + 15 dk'da 5; şifre değiştirme kullanıcı başına 5 + 15 dk'da 5.
+  const signupLimiter = new RateLimiter(rateLimits.signup ?? { capacity: 5, refillPerSec: 5 / 3600 });
+  const loginLimiter = new RateLimiter(rateLimits.login ?? { capacity: 10, refillPerSec: 10 / 900 });
+  const loginEmailLimiter = new RateLimiter(rateLimits.loginEmail ?? { capacity: 5, refillPerSec: 5 / 900 });
+  const passwordLimiter = new RateLimiter(rateLimits.password ?? { capacity: 5, refillPerSec: 5 / 900 });
 
   const clientIp = (c: Context) => {
     if (trustProxy) {
@@ -107,6 +125,93 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, log = cons
     return c.json({ userId, deviceKey } satisfies RegisterResponse, 201);
   });
 
+  const tooMany = (c: Context) => c.json({ error: 'rate_limited' }, 429);
+  const accountOf = async (userId: string) => {
+    const [u] = await sql<{ email: string | null; display_name: string | null }[]>`
+      select email, display_name from users where id = ${userId}`;
+    return u;
+  };
+
+  // --- Hesaplar --- Şifreler asla loglanmaz (log yalnızca yöntem/yol/durum yazar).
+
+  app.post('/auth/signup', limit(signupLimiter), auth, async (c) => {
+    const parsed = signupSchema.safeParse(await readJson(c));
+    if (!parsed.success) return json400(c, 'invalid_body', parsed.error.issues.map(({ path, code }) => ({ path, code })));
+    const { email, password, displayName } = parsed.data;
+    if (!loginEmailLimiter.take(`signup:${email}`)) return tooMany(c);
+    const userId = c.get('userId');
+
+    const current = await accountOf(userId);
+    if (current?.email) return c.json({ error: 'already_has_account' }, 409);
+    const hash = await hashPassword(password);
+    try {
+      const [u] = await sql<{ id: string }[]>`
+        update users set email = ${email}, password_hash = ${hash}, display_name = ${displayName},
+          password_updated_at = now()
+        where id = ${userId} and email is null
+        returning id`;
+      if (!u) return c.json({ error: 'already_has_account' }, 409);
+    } catch (err) {
+      if ((err as { code?: string }).code === '23505') return c.json({ error: 'email_taken' }, 409);
+      throw err;
+    }
+    return c.json({ userId, email, displayName } satisfies SignupResponse, 201);
+  });
+
+  app.post('/auth/login', limit(loginLimiter), async (c) => {
+    const parsed = loginSchema.safeParse(await readJson(c));
+    if (!parsed.success) return json400(c, 'invalid_body', parsed.error.issues.map(({ path, code }) => ({ path, code })));
+    const { email, password } = parsed.data;
+    if (!loginEmailLimiter.take(email)) return tooMany(c);
+
+    const [u] = await sql<{ id: string; password_hash: string; display_name: string | null }[]>`
+      select id, password_hash, display_name from users where email = ${email}`;
+    // Bilinmeyen e-postada da aynı maliyette doğrulama: yanıt süresi hesabı ele vermesin.
+    const ok = await verifyPassword(password, u?.password_hash ?? (await dummyHash()));
+    if (!u || !ok) return c.json({ error: 'invalid_credentials' }, 401);
+
+    // Bearer opsiyonel: anonim kullanıcının verisi hesaba katılır (pair/claim gibi).
+    const oldKey = bearer(c);
+    const oldUser = oldKey ? await userForKey(oldKey) : undefined;
+    if (oldUser && oldUser !== u.id && (await accountOf(oldUser))?.email) return c.json({ error: 'logout_first' }, 409);
+
+    const deviceKey = newDeviceKey();
+    await sql.begin(async (tx) => {
+      if (oldUser && oldKey) {
+        if (oldUser !== u.id) await absorbUser(tx, oldUser, sha256(oldKey), u.id);
+        else await tx`delete from device_keys where key_hash = ${sha256(oldKey)}`;
+      }
+      await tx`insert into device_keys (key_hash, user_id) values (${sha256(deviceKey)}, ${u.id})`;
+    });
+    return c.json({ userId: u.id, deviceKey, email, displayName: u.display_name } satisfies LoginResponse, 200);
+  });
+
+  app.get('/auth/me', auth, async (c) => {
+    const userId = c.get('userId');
+    const u = await accountOf(userId);
+    return c.json({ userId, email: u?.email ?? null, displayName: u?.display_name ?? null } satisfies AccountInfo);
+  });
+
+  app.post('/auth/password', auth, async (c) => {
+    const userId = c.get('userId');
+    if (!passwordLimiter.take(userId)) return tooMany(c);
+    const parsed = passwordChangeSchema.safeParse(await readJson(c));
+    if (!parsed.success) return json400(c, 'invalid_body', parsed.error.issues.map(({ path, code }) => ({ path, code })));
+    const [u] = await sql<{ password_hash: string | null }[]>`select password_hash from users where id = ${userId}`;
+    if (!u?.password_hash) return c.json({ error: 'no_account' }, 409);
+    if (!(await verifyPassword(parsed.data.current, u.password_hash))) return c.json({ error: 'invalid_credentials' }, 403);
+    const hash = await hashPassword(parsed.data.next);
+    await sql`update users set password_hash = ${hash}, password_updated_at = now() where id = ${userId}`;
+    return c.body(null, 204);
+  });
+
+  /** Bu cihazın anahtarını iptal eder; veri hesapta kalır. */
+  app.post('/auth/logout', auth, async (c) => {
+    const key = bearer(c)!;
+    await sql`delete from device_keys where key_hash = ${sha256(key)}`;
+    return c.body(null, 204);
+  });
+
   app.post('/pair/code', auth, async (c) => {
     const userId = c.get('userId');
     const { code, normalized } = newPairCode();
@@ -128,6 +233,9 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, log = cons
     const oldKey = bearer(c);
     const oldUser = oldKey ? await userForKey(oldKey) : undefined;
 
+    // Hesaba bağlı cihaz başka kullanıcıya katılırsa hesap silinirdi: reddet.
+    if (oldUser && (await accountOf(oldUser))?.email) return c.json({ error: 'account_device' }, 409);
+
     const deviceKey = newDeviceKey();
     const userId = await sql.begin(async (tx) => {
       // Tek kullanım: koşullu UPDATE atomiktir, iki eşzamanlı claim'den yalnızca biri satır alır.
@@ -138,12 +246,9 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, log = cons
       if (!pc) return null;
       const target = pc.user_id;
       if (oldUser && oldKey && oldUser !== target) {
-        await mergeUsers(tx, oldUser, target);
         // Sunulan anahtar yenisiyle değişir; eski kullanıcının diğer cihazları hedefe taşınır,
         // böylece onların push'ları da birleşik veriye ulaşır. Sonra boş kalan eski kullanıcı silinir.
-        await tx`delete from device_keys where key_hash = ${sha256(oldKey)}`;
-        await tx`update device_keys set user_id = ${target} where user_id = ${oldUser}`;
-        await tx`delete from users where id = ${oldUser}`;
+        await absorbUser(tx, oldUser, sha256(oldKey), target);
       }
       await tx`insert into device_keys (key_hash, user_id) values (${sha256(deviceKey)}, ${target})`;
       return target;

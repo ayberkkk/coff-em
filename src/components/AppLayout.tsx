@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 import { BottomNav } from './BottomNav';
+import { FlashToast } from '../features/auth/FlashToast';
 
 export interface RouteHandle {
   /** Tam ekran akışlar (demleme modu, soru akışı) alt menüyü gizler */
@@ -15,6 +16,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       {!hideNav && <BottomNav />}
+      <FlashToast aboveNav={!hideNav} />
       <ScrollRestoration />
     </div>
   );

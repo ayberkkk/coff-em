@@ -3,7 +3,8 @@ import { recipes } from '../../content';
 import type { Equipment, Recipe } from '../../content/types';
 import { Tabs, cx } from '../../components/ui';
 import { RecipeHero } from './RecipeArt';
-import { SceneArt, type SceneId } from '../../art/SceneArt';
+import { KeyPhoto } from '../../components/Photo';
+import type { ImageKey } from '../../content/images';
 import { Shelf } from '../../components/Shelf';
 import { Icon } from '../../components/Icon';
 import { GlossaryPanel } from './GlossaryPanel';
@@ -60,10 +61,10 @@ function RecipesPanel() {
       return next;
     }, { replace: true });
 
-  const options: { value: Equipment | null; label: string; count: number; scene: SceneId }[] = [
+  const options: { value: Equipment | null; label: string; count: number; scene: ImageKey }[] = [
     { value: null, label: 'Hepsi', count: recipes.length, scene: 'equipment:kettle' },
     ...availableEquipment.map((e) => ({
-      value: e, label: equipmentLabels[e], count: recipes.filter((r) => r.equipment === e).length, scene: `equipment:${e}` as SceneId,
+      value: e, label: equipmentLabels[e], count: recipes.filter((r) => r.equipment === e).length, scene: `equipment:${e}` as ImageKey,
     })),
   ];
 
@@ -88,7 +89,7 @@ function RecipesPanel() {
                 <button type="button" aria-pressed={on} onClick={() => setEq(on && o.value ? null : o.value)}
                   aria-label={`${o.label}: ${o.count} tarif`}
                   className="shelf-card press">
-                  <span className="art-plate" aria-hidden="true"><SceneArt id={o.scene} size={50} /></span>
+                  <KeyPhoto k={o.scene} alt="" ratio="1/1" className="shelf-card-photo" />
                   <span className="shelf-card-label">{o.label}</span>
                   <span className="shelf-card-count tabular-nums">{o.count} tarif</span>
                 </button>

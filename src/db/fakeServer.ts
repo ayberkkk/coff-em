@@ -9,6 +9,7 @@ export function createFakeServer() {
   const settings = new Map<string, SyncSetting & { userId: string; rev: number }>();
   const beans = new Map<string, SyncBean & { userId: string; rev: number }>();
   const photos = new Map<string, Blob>();
+  const accounts = new Map<string, { email: string; password: string; displayName: string | null }>(); // userId → hesap
   const calls: string[] = [];
   let failNext = 0;
 
@@ -32,6 +33,22 @@ export function createFakeServer() {
       keys.set(deviceKey, userId);
       return json({ userId, deviceKey });
     }
+    if (url === '/auth/login') {
+      const { email, password } = JSON.parse(String(init!.body));
+      const target = [...accounts].find(([, a]) => a.email === String(email).toLowerCase());
+      if (!target || target[1].password !== password) return json({ error: 'invalid_credentials' }, 401);
+      const [userId, acc] = target;
+      const oldUser = auth ? keys.get(auth) : undefined;
+      if (oldUser && oldUser !== userId && accounts.has(oldUser)) return json({ error: 'logout_first' }, 409);
+      if (oldUser && oldUser !== userId) {
+        for (const e of entries.values()) if (e.userId === oldUser) { e.userId = userId; e.rev = ++rev; }
+        for (const b of beans.values()) if (b.userId === oldUser) { b.userId = userId; b.rev = ++rev; }
+      }
+      if (auth) keys.delete(auth);
+      const deviceKey = 'k-' + crypto.randomUUID();
+      keys.set(deviceKey, userId);
+      return json({ userId, deviceKey, email: acc.email, displayName: acc.displayName });
+    }
     if (url === '/pair/claim') {
       const { code } = JSON.parse(String(init!.body));
       const userId = codes.get(code);
@@ -50,6 +67,30 @@ export function createFakeServer() {
       return json({ userId, deviceKey });
     }
     if (!user) return json({ error: 'unauthorized' }, 401);
+    if (url === '/auth/signup') {
+      const { email, password, displayName } = JSON.parse(String(init!.body));
+      const lower = String(email).toLowerCase();
+      if (accounts.has(user)) return json({ error: 'already_has_account' }, 409);
+      if ([...accounts.values()].some((a) => a.email === lower)) return json({ error: 'email_taken' }, 409);
+      accounts.set(user, { email: lower, password, displayName: displayName ?? null });
+      return json({ userId: user, email: lower, displayName: displayName ?? null }, 201);
+    }
+    if (url === '/auth/me') {
+      const a = accounts.get(user);
+      return json({ userId: user, email: a?.email ?? null, displayName: a?.displayName ?? null });
+    }
+    if (url === '/auth/password') {
+      const { current, next } = JSON.parse(String(init!.body));
+      const a = accounts.get(user);
+      if (!a) return json({ error: 'no_account' }, 409);
+      if (a.password !== current) return json({ error: 'invalid_credentials' }, 403);
+      a.password = next;
+      return new Response(null, { status: 204 });
+    }
+    if (url === '/auth/logout') {
+      keys.delete(auth!);
+      return new Response(null, { status: 204 });
+    }
     if (url === '/pair/code') {
       const code = 'COFF-TEST-' + codes.size;
       codes.set(code, user);

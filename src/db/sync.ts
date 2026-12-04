@@ -26,18 +26,19 @@ export interface SyncResult {
   cursor: number;
 }
 
-const META_KEY = 'deviceKey';
-const META_USER = 'userId';
-const META_CURSOR = 'syncCursor';
+export const META_KEY = 'deviceKey';
+export const META_USER = 'userId';
+export const META_CURSOR = 'syncCursor';
 const PUSH_BATCH = 200;
 
 export class SyncError extends Error {
-  constructor(message: string, readonly status?: number) {
+  /** Sunucunun { error } kodu (örn. 'invalid_credentials'), varsa */
+  constructor(message: string, readonly status?: number, readonly code?: string) {
     super(message);
   }
 }
 
-function resolve(deps: SyncDeps) {
+export function resolve(deps: SyncDeps) {
   return {
     d: deps.db ?? defaultDb,
     f: deps.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a)),
@@ -45,13 +46,21 @@ function resolve(deps: SyncDeps) {
   };
 }
 
-async function call<T>(deps: SyncDeps, path: string, init: RequestInit & { key?: string } = {}): Promise<T> {
+export async function call<T>(deps: SyncDeps, path: string, init: RequestInit & { key?: string } = {}): Promise<T> {
   const { f, base } = resolve(deps);
   const headers = new Headers(init.headers);
   if (init.key) headers.set('Authorization', `Bearer ${init.key}`);
   if (init.body && typeof init.body === 'string') headers.set('Content-Type', 'application/json');
   const res = await f(base + path, { ...init, headers });
-  if (!res.ok) throw new SyncError(`${path} → ${res.status}`, res.status);
+  if (!res.ok) {
+    let code: string | undefined;
+    try {
+      code = ((await res.json()) as { error?: unknown }).error as string | undefined;
+    } catch {
+      // gövde JSON değil
+    }
+    throw new SyncError(`${path} → ${res.status}`, res.status, typeof code === 'string' ? code : undefined);
+  }
   if (res.status === 204) return undefined as T;
   const type = res.headers.get('Content-Type') ?? '';
   return (type.includes('json') ? res.json() : res.blob()) as Promise<T>;
@@ -90,16 +99,27 @@ export async function claimPairCode(code: string, deps: SyncDeps = {}): Promise<
     key: oldKey, // sunucu eski anonim hesabın verisini hedefe taşır
     body: JSON.stringify({ code: code.trim().toUpperCase() }),
   });
+  await adoptIdentity(r, deps);
+  return syncNow(deps);
+}
+
+/**
+ * Sunucunun verdiği yeni kimliği (eşleştirme ya da hesaba giriş) bu cihaza yazar: cursor sıfırlanır,
+ * tüm yerel kayıtlar kirli işaretlenir (sonraki senkronda hesaba gönderilir, birleşir).
+ * Önbellekteki hesap bilgisi silinir; useAccount yeniden sorar.
+ */
+export async function adoptIdentity(r: RegisterResponse, deps: SyncDeps = {}) {
+  const { d } = resolve(deps);
   await d.transaction('rw', [d.meta, d.entries, d.beans, d.settings, d.photos], async () => {
     await setMeta(META_KEY, r.deviceKey, d);
     await setMeta(META_USER, r.userId, d);
     await setMeta(META_CURSOR, 0, d);
+    await d.meta.delete('account');
     await d.entries.toCollection().modify({ dirty: 1 });
     await d.beans.toCollection().modify({ dirty: 1 });
     await d.settings.toCollection().modify({ dirty: 1 });
     await d.photos.toCollection().modify({ uploaded: 0 });
   });
-  return syncNow(deps);
 }
 
 function toWire(e: LocalEntry): SyncEntry {

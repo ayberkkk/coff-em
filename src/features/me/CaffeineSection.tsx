@@ -32,7 +32,7 @@ export function CaffeineSection({ entries, today }: { entries: Entry[]; today: D
 
   return (
     <Card as="section" className="flex flex-col gap-gutter-md">
-      <h2 className="font-display text-[22px] font-normal leading-7 text-primary">Bugünkü kafein</h2>
+      <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Bugünkü kafein</h2>
 
       <div className="flex flex-col gap-gutter-xs">
         <div className="flex items-baseline justify-between">
@@ -77,7 +77,7 @@ export function CaffeineSection({ entries, today }: { entries: Entry[]; today: D
           onClick={() => commit(draft - LIMIT_STEP)}
           disabled={draft <= LIMIT_MIN}
           aria-label={`Sınırı ${LIMIT_STEP} mg azalt`}
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-outline text-primary transition duration-state-change hover:bg-surface-container disabled:opacity-40"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-outline text-primary transition duration-state-change hover:bg-surface-container disabled:opacity-40"
         >
           <Icon name="remove" className="text-2xl" />
         </button>
@@ -100,7 +100,7 @@ export function CaffeineSection({ entries, today }: { entries: Entry[]; today: D
           onClick={() => commit(draft + LIMIT_STEP)}
           disabled={draft >= LIMIT_MAX}
           aria-label={`Sınırı ${LIMIT_STEP} mg artır`}
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-outline text-primary transition duration-state-change hover:bg-surface-container disabled:opacity-40"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-outline text-primary transition duration-state-change hover:bg-surface-container disabled:opacity-40"
         >
           <Icon name="add" className="text-2xl" />
         </button>

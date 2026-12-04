@@ -105,6 +105,18 @@ import i_swap_horiz from '@material-symbols/svg-400/outlined/swap_horiz.svg?raw'
 import i_swap_horiz_fill from '@material-symbols/svg-400/outlined/swap_horiz-fill.svg?raw';
 import i_chevron_left from '@material-symbols/svg-400/outlined/chevron_left.svg?raw';
 import i_chevron_left_fill from '@material-symbols/svg-400/outlined/chevron_left-fill.svg?raw';
+import i_shopping_bag from '@material-symbols/svg-400/outlined/shopping_bag.svg?raw';
+import i_shopping_bag_fill from '@material-symbols/svg-400/outlined/shopping_bag-fill.svg?raw';
+import i_grain from '@material-symbols/svg-400/outlined/grain.svg?raw';
+import i_grain_fill from '@material-symbols/svg-400/outlined/grain-fill.svg?raw';
+import i_public from '@material-symbols/svg-400/outlined/public.svg?raw';
+import i_public_fill from '@material-symbols/svg-400/outlined/public-fill.svg?raw';
+import i_takeout_dining from '@material-symbols/svg-400/outlined/takeout_dining.svg?raw';
+import i_takeout_dining_fill from '@material-symbols/svg-400/outlined/takeout_dining-fill.svg?raw';
+import i_emoji_food_beverage from '@material-symbols/svg-400/outlined/emoji_food_beverage.svg?raw';
+import i_emoji_food_beverage_fill from '@material-symbols/svg-400/outlined/emoji_food_beverage-fill.svg?raw';
+import i_local_florist from '@material-symbols/svg-400/outlined/local_florist.svg?raw';
+import i_local_florist_fill from '@material-symbols/svg-400/outlined/local_florist-fill.svg?raw';
 
 export const icons = {
   ac_unit: [i_ac_unit, i_ac_unit_fill],
@@ -159,6 +171,12 @@ export const icons = {
   check_circle: [i_check_circle, i_check_circle_fill],
   swap_horiz: [i_swap_horiz, i_swap_horiz_fill],
   chevron_left: [i_chevron_left, i_chevron_left_fill],
+  shopping_bag: [i_shopping_bag, i_shopping_bag_fill],
+  grain: [i_grain, i_grain_fill],
+  public: [i_public, i_public_fill],
+  takeout_dining: [i_takeout_dining, i_takeout_dining_fill],
+  emoji_food_beverage: [i_emoji_food_beverage, i_emoji_food_beverage_fill],
+  local_florist: [i_local_florist, i_local_florist_fill],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type IconName = keyof typeof icons;

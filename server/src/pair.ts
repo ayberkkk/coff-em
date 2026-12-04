@@ -37,3 +37,15 @@ export async function mergeUsers(tx: Tx, fromUser: string, toUser: string) {
     where o.user_id = ${fromUser} and t.user_id = ${toUser} and t.id = o.id`;
   await tx`update photos set user_id = ${toUser} where user_id = ${fromUser}`;
 }
+
+/**
+ * Anonim kullanıcıyı hedefe katar (eşleştirme claim'i ve hesaba giriş ortak yolu):
+ * veri taşınır, sunulan cihaz anahtarı silinir (istemci yenisini alır), eski kullanıcının
+ * diğer cihaz anahtarları hedefe bağlanır, boş kalan eski kullanıcı silinir.
+ */
+export async function absorbUser(tx: Tx, fromUser: string, presentedKeyHash: Buffer, toUser: string) {
+  await mergeUsers(tx, fromUser, toUser);
+  await tx`delete from device_keys where key_hash = ${presentedKeyHash}`;
+  await tx`update device_keys set user_id = ${toUser} where user_id = ${fromUser}`;
+  await tx`delete from users where id = ${fromUser}`;
+}

@@ -1,15 +1,15 @@
 // Kayıt detayı: /gunluk/:entryId
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { FillCup } from '../../components/FillCup';
 import { Button, ButtonLink, Card, IconButton, ScreenHeader, Stars, cx } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { getDrink, getRecipe } from '../../content';
-import { DrinkArt } from '../../art/DrinkArt';
-import { SceneArt } from '../../art/SceneArt';
+import { KeyPhoto, Photo, drinkPhoto } from '../../components/Photo';
 import type { Entry } from '../../content/types';
 import { deleteEntry, updateEntry } from '../../db/entries';
 import { useEntry } from '../../hooks/useEntries';
-import { EntryNotFound } from './EntryFormScreen';
+import { EntryNotFound, type CupCelebration } from './EntryFormScreen';
 import { flavorLabel, placeLabel, regionName } from './labels';
 import { fullDateLabel, timeLabel } from './list';
 import { SectionTitle, TasteBars } from './parts';
@@ -48,18 +48,12 @@ function EntryDetail({ entry }: { entry: Entry }) {
   return (
     <>
       <ScreenHeader back="/gunluk" kicker="Günlük"
-        right={<IconButton icon="edit" label="Düzenle" onClick={() => nav(`/gunluk/${entry.id}/duzenle`)} />} />
+        right={<IconButton icon="edit" label="Düzenle" onClick={() => nav(`/gunluk/${entry.id}/duzenle`, { state: { fromDetail: true } })} />} />
 
       <article className="flex flex-col gap-gutter-lg pb-section">
-        <div className="aspect-[4/3] overflow-hidden rounded-xl border border-sticker-line ">
-          {photoUrl ? (
-            <img src={photoUrl} alt={entry.name} className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_30%_25%,var(--art-paper),var(--art-latte)_55%,var(--art-land))]">
-              <DrinkArt id={entry.drinkId ?? ''} size={160} />
-            </div>
-          )}
-        </div>
+        <CupBanner />
+        <Photo src={photoUrl ?? drinkPhoto(entry.drinkId)} alt={photoUrl ? entry.name : ''} ratio="4/3" priority
+          className="frame rounded-xl" />
 
         <header className="flex flex-col gap-gutter-xs">
           <h1 className="zine-title text-[34px]">{entry.name}</h1>
@@ -117,7 +111,7 @@ function EntryDetail({ entry }: { entry: Entry }) {
             {recipe && (
               <Row label="Tarif">
                 <Link to={`/rehber/tarif/${recipe.id}`} className="flex items-center gap-gutter-sm underline decoration-outline-variant underline-offset-4 hover:decoration-primary">
-                  <span className="art-plate -my-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><SceneArt id={`equipment:${recipe.equipment}`} size={36} /></span>
+                  <KeyPhoto k={`equipment:${recipe.equipment}`} alt="" ratio="1/1" className="-my-1 w-11 shrink-0 rounded-full border-2 border-sticker-line" />
                   <span className="min-w-0">{recipe.name}</span>
                 </Link>
               </Row>
@@ -130,7 +124,7 @@ function EntryDetail({ entry }: { entry: Entry }) {
 
         <div className="flex flex-col gap-gutter-sm">
           <ButtonLink to={`/gunluk/${entry.id}/paylas`} block>Paylaş</ButtonLink>
-          <ButtonLink to={`/gunluk/${entry.id}/duzenle`} variant="tonal" block>Düzenle</ButtonLink>
+          <ButtonLink to={`/gunluk/${entry.id}/duzenle`} state={{ fromDetail: true }} variant="tonal" block>Düzenle</ButtonLink>
           {confirming ? (
             <DeleteConfirm busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => void onDelete()} />
           ) : (
@@ -142,6 +136,40 @@ function EntryDetail({ entry }: { entry: Entry }) {
         </div>
       </article>
     </>
+  );
+}
+
+/** Kayıttan hemen sonra: "Kupan doluyor: 2/3" (yalnızca bir kez; geçmiş durumu temizlenir). */
+function CupBanner() {
+  const location = useLocation();
+  const nav = useNavigate();
+  const [cup, setCup] = useState<CupCelebration | undefined>(() => (location.state as { cup?: CupCelebration } | null)?.cup);
+  const [level, setLevel] = useState(() => cup?.before ?? 0);
+  useEffect(() => {
+    if (!cup) return;
+    // Yenileyince/geri gelince tekrar çıkmasın
+    nav(`${location.pathname}${location.search}`, { replace: true, state: null });
+    const t = window.setTimeout(() => setLevel(cup.after), 350);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!cup) return null;
+  const full = cup.after >= cup.max;
+  const left = cup.max - cup.after;
+  return (
+    <div role="status" className="sticker relative flex items-center gap-gutter-md rounded-xl bg-surface-container-lowest p-gutter-md pr-12">
+      <FillCup value={level / cup.max} now={level} max={cup.max} size={88} label="Zevk profili kupası" />
+      <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
+        <p className="font-display text-title-lg font-semibold italic text-primary">
+          {full ? 'Kupan doldu!' : <>Kupan doluyor: <span className="font-mono not-italic tabular-nums text-hl">{cup.after}/{cup.max}</span></>}
+        </p>
+        <p className="text-body-md text-on-surface-variant">
+          {full ? 'Zevk profilin hazır; Ben sekmesinde seni bekliyor.' : `${left} tadı işaretli kayıt daha, zevkin çıkıyor.`}
+        </p>
+        {full && <Link to="/ben" className="min-h-11 self-start py-gutter-xs font-label text-label-lg font-bold text-primary underline underline-offset-4">Zevk profilini gör</Link>}
+      </div>
+      <IconButton icon="close" label="Kapat" onClick={() => setCup(undefined)} className="absolute right-1 top-1" />
+    </div>
   );
 }
 
@@ -163,7 +191,7 @@ function DeleteConfirm({ busy, onCancel, onConfirm }: { busy: boolean; onCancel:
   return (
     <div ref={ref} tabIndex={-1} role="alertdialog" aria-labelledby="del-title" aria-describedby="del-desc"
       onKeyDown={(e) => e.key === 'Escape' && onCancel()}
-      className="flex flex-col gap-gutter-sm rounded-xl border border-error/40 bg-error-container p-gutter-md outline-none">
+      className="flex flex-col gap-gutter-sm rounded-xl border-2 border-error/40 bg-error-container p-gutter-md outline-none">
       <p id="del-title" className="font-title text-title-md text-on-error-container">Bu kaydı silelim mi?</p>
       <p id="del-desc" className="text-body-md text-on-error-container">Silince geri getiremeyiz.</p>
       <div className="grid grid-cols-2 gap-gutter-sm">

@@ -1,7 +1,7 @@
 // Kahve ekle (/ben/kahve/yeni) ve düzenle (/ben/kahve/:beanId).
 import { useId, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { SpotArt } from '../../art/SpotArt';
+import { KeyPhoto } from '../../components/Photo';
 import { Button, ButtonLink, Card, Chip, ScreenHeader, cx } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { regions } from '../../content';
@@ -16,7 +16,7 @@ import {
 } from './form';
 
 const inputCls =
-  'w-full min-h-12 rounded-lg border border-outline bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-lg text-on-surface placeholder:text-on-surface-variant/70 focus:outline-2 focus:outline-secondary';
+  'w-full min-h-12 rounded-lg border-2 border-outline bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-lg text-on-surface placeholder:text-on-surface-variant/70 focus:outline-2 focus:outline-secondary';
 
 const ROASTS: RoastLevel[] = ['light', 'medium', 'dark'];
 
@@ -37,7 +37,7 @@ function BeanNotFound() {
     <>
       <ScreenHeader back="/ben" />
       <section className="flex flex-1 flex-col items-center justify-center gap-gutter-md pb-section text-center">
-        <SpotArt name="not-found" className="art-plate w-48 rounded-lg p-gutter-xs " />
+        <KeyPhoto k="misc:bag" alt="" ratio="4/5" className="frame tilt-l w-44 rounded-lg" />
         <h1 className="font-headline text-headline-md text-primary">Bu kahve bulunamadı</h1>
         <p className="text-body-md text-on-surface-variant">Silinmiş olabilir. Kahvelerine dönelim mi?</p>
         <ButtonLink to="/ben">Ben'e dön</ButtonLink>
@@ -102,7 +102,7 @@ function BeanFormView({ initial, editing }: { initial: BeanForm; editing?: Bean 
       <form className="flex flex-col gap-gutter-lg pb-section pt-gutter-sm" noValidate onSubmit={(e) => { e.preventDefault(); void onSave(); }}>
         {/* Paket */}
         <section className="flex flex-col gap-gutter-sm" aria-labelledby={`${uid}-pack`}>
-          <h2 id={`${uid}-pack`} className="font-display text-[22px] font-normal leading-7 text-primary">Paketin üstünde ne yazıyor?</h2>
+          <h2 id={`${uid}-pack`} className="font-display text-[24px] font-semibold italic leading-7 text-primary">Paketin üstünde ne yazıyor?</h2>
           <Field label="Adı" htmlFor={`${uid}-name`}>
             <input id={`${uid}-name`} className={inputCls} value={f.name} maxLength={80} placeholder="Örn. Kenya Nyeri AA" autoComplete="off"
               aria-invalid={!!nameError} aria-describedby={nameError ? `${uid}-name-err` : undefined}
@@ -117,7 +117,7 @@ function BeanFormView({ initial, editing }: { initial: BeanForm; editing?: Bean 
 
         {/* Köken */}
         <section className="flex flex-col gap-gutter-sm" aria-labelledby={`${uid}-origin-h`}>
-          <h2 id={`${uid}-origin-h`} className="font-display text-[22px] font-normal leading-7 text-primary">Nereden geliyor?</h2>
+          <h2 id={`${uid}-origin-h`} className="font-display text-[24px] font-semibold italic leading-7 text-primary">Nereden geliyor?</h2>
           <Field label="Bölge" htmlFor={`${uid}-region`}>
             <select id={`${uid}-region`} className={inputCls} value={f.regionId} onChange={(e) => regionOrRoast(e.target.value, f.roast)}>
               {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
@@ -158,7 +158,7 @@ function BeanFormView({ initial, editing }: { initial: BeanForm; editing?: Bean 
 
         {/* Tat */}
         <Card as="section" className="flex flex-col gap-gutter-md" >
-          <h2 className="font-display text-[22px] font-normal leading-7 text-primary">Tat profili (1–5)</h2>
+          <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Tat profili (1–5)</h2>
           {notice && (
             <p role="status" className="rounded-lg bg-secondary-container px-gutter-md py-gutter-sm font-body text-body-md text-on-secondary-container">
               {notice}
@@ -182,7 +182,7 @@ function BeanFormView({ initial, editing }: { initial: BeanForm; editing?: Bean 
                 {f.notes.map((n) => (
                   <li key={n}>
                     <button type="button" onClick={() => setF(removeNote(f, n))} aria-label={`${n} notasını kaldır`}
-                      className="inline-flex min-h-10 items-center gap-gutter-xs rounded-full border border-outline bg-surface-container-lowest pl-gutter-md pr-gutter-sm font-label text-label-lg text-primary hover:bg-surface-container-low">
+                      className="inline-flex min-h-10 items-center gap-gutter-xs rounded-full border-2 border-outline bg-surface-container-lowest pl-gutter-md pr-gutter-sm font-label text-label-lg text-primary hover:bg-surface-container-low">
                       {n}
                       <Icon name="close" className="text-base text-on-surface-variant" />
                     </button>
@@ -205,7 +205,7 @@ function BeanFormView({ initial, editing }: { initial: BeanForm; editing?: Bean 
         </Card>
 
         {editing && (
-          <label className="flex min-h-12 items-center justify-between gap-gutter-sm rounded-lg border border-outline bg-surface-container-lowest px-gutter-md">
+          <label className="flex min-h-12 items-center justify-between gap-gutter-sm rounded-lg border-2 border-outline bg-surface-container-lowest px-gutter-md">
             <span className="font-label text-label-lg text-primary">Bu paket bitti</span>
             <input type="checkbox" checked={f.finished} onChange={(e) => setF({ ...f, finished: e.target.checked })} className="h-6 w-6 accent-secondary" />
           </label>

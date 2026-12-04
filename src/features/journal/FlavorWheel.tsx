@@ -1,12 +1,9 @@
 import type { KeyboardEvent } from 'react';
 import type { FlavorTag } from '../../content/types';
-import { CoffeeIcon } from '../../art/CoffeeIcons';
-import { FLAVOR_ICON } from '../../art/semantic';
 import {
   FLAVOR_FAMILIES,
   annularSector,
   centerLabel,
-  isBottom,
   polar,
   slices,
   subdivide,
@@ -113,13 +110,8 @@ export function FlavorWheel({ value, onChange, size = 320, className }: FlavorWh
         const s = SLICES[i];
         const on = selected.has(fam.id);
         const d = annularSector(C, C, R_IN, R_OUT, s.a0, s.a1);
-        // İkon ve etiket dikey yığın, dilimin ortasında; ikon her zaman dış kenara yakın.
-        const [mx, my] = polar(C, C, 90, s.mid);
-        const flip = isBottom(s.mid);
-        const ix = mx;
-        const iy = flip ? my + 12 : my - 11;
-        const lx = mx;
-        const ly = flip ? my - 11 : my + 13;
+        // Etiket dilimin ortasında.
+        const [lx, ly] = polar(C, C, 90, s.mid);
         return (
           <g
             key={fam.id}
@@ -140,15 +132,12 @@ export function FlavorWheel({ value, onChange, size = 320, className }: FlavorWh
               strokeWidth={on ? 2.75 : 1.25}
               strokeOpacity={on ? 1 : 0.35}
             />
-            <g transform={`translate(${ix - 12} ${iy - 12})`} style={{ fontSize: 24, color: on ? fam.onHue : fam.hue }}>
-              <CoffeeIcon name={FLAVOR_ICON[fam.id]} duotone={!on} />
-            </g>
             <text
               x={lx}
               y={ly}
               textAnchor="middle"
               dominantBaseline="central"
-              fontSize="11.5"
+              fontSize="13"
               fontWeight={700}
               fill={on ? fam.onHue : INK}
               style={{ fontFamily: 'var(--font-label, system-ui, sans-serif)', pointerEvents: 'none' }}

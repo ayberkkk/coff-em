@@ -87,7 +87,7 @@ export function SyncSection() {
 
   return (
     <Card as="section" className="flex flex-col gap-gutter-md">
-      <h2 className="font-display text-[22px] font-normal leading-7 text-primary">Cihazlar ve senkron</h2>
+      <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Cihazlar ve senkron</h2>
       <p className="font-body text-body-md text-on-surface-variant">
         Kayıtların bu cihazda tutulur ve hesabına otomatik yedeklenir. Telefon değiştirirsen eşleştirme koduyla taşı.
       </p>
@@ -159,7 +159,7 @@ export function SyncSection() {
             spellCheck={false}
             aria-invalid={!!claim.error}
             aria-describedby="pair-hint"
-            className="min-h-12 rounded-lg border border-outline bg-surface-container-lowest px-gutter-md font-mono text-title-md uppercase tracking-wider text-primary placeholder:text-on-surface-variant/50 focus:border-secondary focus:outline-none"
+            className="min-h-12 rounded-lg border-2 border-outline bg-surface-container-lowest px-gutter-md font-mono text-title-md uppercase tracking-wider text-primary placeholder:text-on-surface-variant/50 focus:border-secondary focus:outline-none"
           />
           <p id="pair-hint" className="font-label text-label-sm text-on-surface-variant">
             Bu cihaz o hesaba bağlanır; buradaki kayıtların da kaybolmaz, birleşir.

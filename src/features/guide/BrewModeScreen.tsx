@@ -19,7 +19,9 @@ export function BrewModeScreen() {
 }
 
 const btn =
-  'inline-flex min-h-[56px] items-center justify-center gap-gutter-sm rounded-full border px-gutter-lg font-label text-label-lg font-semibold transition duration-state-change disabled:opacity-40';
+  'press inline-flex min-h-[58px] items-center justify-center gap-gutter-sm rounded-full border-[2.5px] px-gutter-lg font-label text-[17px] font-bold disabled:opacity-40';
+const btnInk = 'border-action-line bg-action text-on-action shadow-[4px_4px_0_var(--color-pop-shadow)]';
+const btnPaper = 'border-sticker-line bg-surface-container-lowest text-primary shadow-[4px_4px_0_var(--color-hard-shadow)]';
 const RUNNING_MSG = 'Sayaç hâlâ çalışıyor. Yine de çıkmak istiyor musun?';
 
 /**
@@ -108,18 +110,18 @@ function BrewMode({ recipe }: { recipe: Recipe }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-10 -mx-page-margin flex flex-col gap-gutter-xs bg-surface px-page-margin pt-gutter-sm">
+      <header className="sticky top-0 z-10 -mx-page-margin flex flex-col gap-gutter-sm border-b-2 border-outline-variant bg-surface/95 px-page-margin pb-gutter-sm pt-gutter-md backdrop-blur">
         <Progress total={total} index={index} />
         <div className="flex items-center gap-gutter-xs">
           <button type="button" onClick={exit} aria-label="Demleme modundan çık"
-            className="-ml-gutter-xs inline-flex min-h-11 items-center gap-1 rounded-full pl-gutter-xs pr-gutter-sm font-label text-label-lg font-semibold text-primary hover:bg-surface-container-low">
+            className="press inline-flex min-h-11 -rotate-2 items-center gap-1 rounded-full border-2 border-sticker-line bg-surface-container-lowest pl-gutter-xs pr-gutter-md font-label text-label-lg font-bold text-primary shadow-[2px_2px_0_var(--color-hard-shadow)]">
             <Icon name="close" className="text-2xl" /> Çık
           </button>
-          <span className="spec-line min-w-0 flex-1 truncate text-center">
+          <span className="kicker min-w-0 flex-1 truncate text-center tabular-nums">
             {finished ? 'Bitti' : <>Adım {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</>}
           </span>
           <button type="button" onClick={() => setSwitching(true)}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full border border-outline-variant px-gutter-sm font-label text-label-sm font-semibold text-primary hover:border-primary">
+            className="press inline-flex min-h-11 rotate-2 items-center gap-1 rounded-full border-2 border-action-line bg-action px-gutter-sm font-label text-label-sm font-bold text-on-action shadow-[2px_2px_0_var(--color-pop-shadow)]">
             <Icon name="swap_horiz" className="text-lg" /> Tarifi değiştir
           </button>
         </div>
@@ -134,12 +136,12 @@ function BrewMode({ recipe }: { recipe: Recipe }) {
             className="flex flex-1 touch-pan-y flex-col gap-gutter-md pt-gutter-sm">
             <div key={index} className="flex flex-1 flex-col gap-gutter-md animate-surface-enter">
               <div className="relative">
-                <StepImage recipe={recipe} index={index} eager playing={timerRunning}
-                  className={cx('w-full', step.seconds ? 'h-[30dvh]' : 'h-[40dvh]')} />
+                <StepImage recipe={recipe} index={index} eager
+                  className={cx('frame w-full rounded-xl', step.seconds ? 'h-[32dvh]' : 'h-[44dvh]')} />
               </div>
               <div className="flex flex-col gap-gutter-sm">
                 <span className="kicker">{recipe.name}</span>
-                <p aria-live="polite" className="max-w-[28ch] text-pretty font-display text-[24px] leading-[1.3] text-primary">
+                <p aria-live="polite" className="max-w-[30ch] text-pretty font-display text-[26px] font-medium leading-[1.3] text-on-surface [font-variation-settings:'SOFT'_50,'WONK'_0]">
                   <span className="sr-only">Adım {index + 1} / {total}: </span>
                   {scaleText(step.text, servings)}
                 </p>
@@ -148,18 +150,18 @@ function BrewMode({ recipe }: { recipe: Recipe }) {
             </div>
           </section>
 
-          <footer className="sticky bottom-0 -mx-page-margin flex flex-col gap-gutter-xs border-t border-outline-variant bg-surface px-page-margin pb-gutter-sm pt-gutter-sm">
+          <footer className="sticky bottom-0 -mx-page-margin flex flex-col gap-gutter-xs border-t-2 border-outline-variant bg-surface/95 px-page-margin pb-gutter-md pt-gutter-md backdrop-blur">
             {wake.supported && wake.active && (
               <p className="text-center font-label text-label-sm text-on-surface-variant">Ekran açık kalacak</p>
             )}
             <div className="grid grid-cols-[1fr_1.4fr] gap-gutter-sm">
               <button type="button" onClick={onBack}
-                className={cx(btn, 'border-outline text-primary hover:border-primary')}>
+                className={cx(btn, btnPaper)}>
                 <Icon name="arrow_back" className="text-xl" />
                 {index === 0 ? 'Tarif' : 'Geri'}
               </button>
               <button type="button" onClick={onNext}
-                className={cx(btn, 'border-action bg-action text-on-action hover:opacity-90', timerDone && 'ring-4 ring-secondary/40')}>
+                className={cx(btn, btnInk, timerDone && 'animate-pulse ring-4 ring-secondary/60')}>
                 {isLast ? 'Bitir' : 'Sonraki'}
                 <Icon name={isLast ? 'check' : 'arrow_forward'} className="text-xl" />
               </button>
@@ -179,8 +181,8 @@ function Progress({ total, index }: { total: number; index: number }) {
     <div className="flex gap-1" role="progressbar" aria-label="Demleme ilerlemesi"
       aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(index + 1, total)}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cx('h-[3px] flex-1 rounded-full transition-colors duration-state-change',
-          i <= index ? 'bg-primary' : 'bg-outline-variant')} />
+        <span key={i} className={cx('h-2 flex-1 rounded-full border-2 transition-colors duration-state-change',
+          i <= index ? 'border-action-line bg-crema' : 'border-outline-variant bg-transparent')} />
       ))}
     </div>
   );
@@ -191,9 +193,9 @@ function StepExtra({ step, onDone, onRunning }: { step: RecipeStep; onDone: () =
   const wait = longWaitLabel(step.text);
   if (wait) {
     return (
-      <p className="flex items-center gap-gutter-sm border-y border-outline-variant py-gutter-sm font-body text-body-md text-on-surface-variant">
-        <Icon name="hourglass_top" className="text-xl text-primary" />
-        <span><span className="font-mono text-primary tabular-nums">{wait}</span> bekleme · sayaç yok, hazır olunca devam et</span>
+      <p className="slab flex items-center gap-gutter-sm rounded-lg bg-surface-container-lowest p-gutter-md font-body text-body-md text-on-surface-variant">
+        <Icon name="hourglass_top" className="text-2xl text-crema" />
+        <span><span className="font-mono font-bold text-primary tabular-nums">{wait}</span> bekleme · sayaç yok, hazır olunca devam et</span>
       </p>
     );
   }
@@ -210,31 +212,31 @@ function StepTimer({ seconds, onDone, onRunning }: { seconds: number; onDone: ()
   const label = { idle: 'Hazır olunca başlat', running: 'Demleniyor…', paused: 'Duraklatıldı', done: 'Süre doldu' }[status];
 
   return (
-    <div className="flex flex-col gap-gutter-sm border-y border-outline-variant py-gutter-md">
+    <div className="flex flex-col gap-gutter-sm rounded-xl border-[2.5px] border-ink bg-crema p-gutter-md text-ink shadow-[5px_5px_0_var(--color-pop-shadow)] [[data-theme=light]_&]:shadow-[5px_5px_0_var(--color-ink)]">
       <div className="flex items-center gap-gutter-md">
         <div className="flex min-w-0 flex-1 flex-col">
           <span role="timer" aria-label={`Kalan süre ${formatSeconds(t.remainingMs / 1000)}`}
-            className="font-mono text-[44px] font-medium leading-none tracking-tight text-primary tabular-nums">
+            className="font-mono text-[46px] font-bold leading-none tracking-tight tabular-nums">
             {formatSeconds(t.remainingMs / 1000)}
           </span>
-          <span className={cx('pt-1 font-label text-label-sm', done ? 'font-semibold text-secondary' : 'text-on-surface-variant')}>{label}</span>
+          <span className={cx('pt-1 font-mono text-[11.5px] font-bold uppercase tracking-[0.12em]', done ? 'text-[#8a2e0e]' : 'text-[#5a3a24]')}>{label}</span>
         </div>
         <button type="button" onClick={t.reset} aria-label="Sayacı sıfırla" disabled={status === 'idle'}
-          className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-outline-variant text-primary disabled:opacity-30">
+          className="press inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-cream text-ink disabled:opacity-40">
           <Icon name="replay" className="text-2xl" />
         </button>
         <button type="button" onClick={t.addTen} aria-label="10 saniye ekle"
-          className="inline-flex h-12 items-center justify-center rounded-full border border-outline-variant px-gutter-sm font-mono text-mono-sm text-primary tabular-nums">
+          className="press inline-flex h-12 items-center justify-center rounded-full border-2 border-ink bg-cream px-gutter-sm font-mono text-mono-sm font-bold text-ink tabular-nums">
           +10 sn
         </button>
         <button type="button" onClick={running ? t.pause : t.start}
           aria-label={running ? 'Duraklat' : done ? 'Yeniden başlat' : status === 'paused' ? 'Devam et' : 'Başlat'}
-          className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-action text-on-action hover:opacity-90">
+          className="press inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink bg-ink text-crema shadow-[3px_3px_0_rgb(30_20_16/0.35)]">
           <Icon name={running ? 'pause' : done ? 'replay' : 'play_arrow'} filled className="text-3xl" />
         </button>
       </div>
-      <div className="h-[3px] w-full overflow-hidden rounded-full bg-outline-variant" aria-hidden="true">
-        <div className={cx('h-full', done ? 'bg-secondary' : 'bg-primary', running && 'transition-[width] duration-200 ease-linear')}
+      <div className="h-3 w-full overflow-hidden rounded-full border-2 border-ink bg-cream" aria-hidden="true">
+        <div className={cx('h-full', done ? 'bg-[#b8461f]' : 'bg-ink', running && 'transition-[width] duration-200 ease-linear')}
           style={{ width: `${Math.min(100, t.progress * 100)}%` }} />
       </div>
       <p className="sr-only" aria-live="assertive">{done ? 'Süre doldu, sonraki adıma geçebilirsin.' : ''}</p>
@@ -245,20 +247,20 @@ function StepTimer({ seconds, onDone, onRunning }: { seconds: number; onDone: ()
 function Finish({ recipe, onAnother, onBack }: { recipe: Recipe; onAnother: () => void; onBack: () => void }) {
   return (
     <section aria-labelledby="afiyet-h" className="flex flex-1 flex-col gap-gutter-lg pt-gutter-md animate-surface-enter">
-      <RecipeHero recipe={recipe} eager badges={false} className="h-[38dvh] w-full" />
+      <RecipeHero recipe={recipe} eager className="frame tilt-l mx-1 h-[36dvh] rounded-xl" />
       <div className="flex flex-col gap-gutter-sm">
         <span className="kicker">{recipe.name} · hazır</span>
-        <h1 id="afiyet-h" className="zine-title">Afiyet olsun.</h1>
+        <h1 id="afiyet-h" className="zine-title">Afiyet <em>olsun.</em></h1>
         <p className="max-w-[34ch] font-body text-body-lg text-on-surface-variant">
           Tadı nasıldı? Günlüğüne yazarsan bir dahakine sana daha iyi kahve önerebiliriz.
         </p>
       </div>
       <div className="mt-auto flex flex-col gap-gutter-sm pb-gutter-md">
         <Link to={`/gunluk/yeni?recipe=${encodeURIComponent(recipe.id)}`}
-          className={cx(btn, 'border-action bg-action text-on-action hover:opacity-90')}>
+          className={cx(btn, btnInk)}>
           <Icon name="edit" className="text-xl" /> Günlüğe kaydet
         </Link>
-        <button type="button" onClick={onAnother} className={cx(btn, 'border-outline text-primary hover:border-primary')}>
+        <button type="button" onClick={onAnother} className={cx(btn, btnPaper)}>
           <Icon name="swap_horiz" className="text-xl" /> Başka bir tarif
         </button>
         <button type="button" onClick={onBack}

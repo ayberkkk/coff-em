@@ -110,10 +110,12 @@ export const SYNC_MSG = {
   badCode: 'Kod geçersiz ya da süresi dolmuş.',
   offline: 'İnternet yok gibi, sonra tekrar dene.',
   generic: 'Bir şeyler ters gitti, birazdan tekrar dene.',
+  accountDevice: 'Bu cihaz hesabına bağlı. Diğer cihazda hesabınla giriş yapman yeterli.',
 } as const;
 
 export function syncErrorMessage(err: unknown, online = true): string {
   if (err instanceof SyncError) {
+    if (err.code === 'account_device') return SYNC_MSG.accountDevice;
     if (err.status === 400 || err.status === 404 || err.status === 410) return SYNC_MSG.badCode;
     return SYNC_MSG.generic;
   }

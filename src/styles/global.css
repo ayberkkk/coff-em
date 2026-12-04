@@ -229,7 +229,7 @@
 }
 
 /*
- * Çizimlerin (src/art) kendi sabit renkleri — temayla DEĞİŞMEZ. Çizimler hep krem bir tabak
+ * Veri görselleri ve rozetlerin (src/art: RegionMap, BadgeArt, FlavorWheel) sabit renkleri — temayla DEĞİŞMEZ. Hep krem bir tabak
  * (.art-plate) üstünde durur; koyu zeminde de okunur.
  */
 :root {
@@ -237,10 +237,8 @@
   --art-ink: #2a1c14;
   --art-accent: #b8461f;
   --art-crema: #f2b45a;
-  --art-latte: #e6ddd2;
   --art-paper: #ffffff;
   --art-tint: #fce6da;
-  --art-sage: #2f6b4b;
   --art-low: #f5f0e9;
   --art-track: #e6ddd2;
   --art-land: #d9cec1;
@@ -342,7 +340,6 @@
     color: var(--art-ink);
     border: 2px solid var(--color-ink);
   }
-  .art-plate-pop { box-shadow: 4px 4px 0 var(--color-crema); }
   .tilt-l { transform: rotate(-2deg); }
   .tilt-r { transform: rotate(2deg); }
   /* bant: üstte yarı saydam krema şerit */
@@ -402,13 +399,69 @@
   }
   .photo { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+  /* fotoğraf kutusu: fotoğraf gelene kadar (ya da hiç yoksa) koyu, çekirdek desenli yer tutucu */
+  .photo-box {
+    background-color: #2a1d16;
+    background-image:
+      radial-gradient(ellipse 5px 3.2px at 50% 50%, rgb(242 180 90 / 0.16) 92%, transparent 100%),
+      radial-gradient(ellipse 3.2px 5px at 50% 50%, rgb(242 180 90 / 0.10) 92%, transparent 100%),
+      linear-gradient(160deg, rgb(255 255 255 / 0.04), rgb(0 0 0 / 0.18));
+    background-size: 26px 26px, 26px 26px, 100% 100%;
+    background-position: 0 0, 13px 13px, 0 0;
+  }
+  [data-theme='light'] .photo-box {
+    background-color: #e9dccb;
+    background-image:
+      radial-gradient(ellipse 5px 3.2px at 50% 50%, rgb(122 43 16 / 0.16) 92%, transparent 100%),
+      radial-gradient(ellipse 3.2px 5px at 50% 50%, rgb(122 43 16 / 0.10) 92%, transparent 100%),
+      linear-gradient(160deg, rgb(255 255 255 / 0.25), rgb(0 0 0 / 0.04));
+  }
+  .photo-box > img { transition: opacity 200ms ease-out; }
+  .photo-ph-label {
+    position: absolute;
+    left: 50%;
+    bottom: 10%;
+    transform: translateX(-50%) rotate(-2deg);
+    max-width: 86%;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--color-crema);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* fotoğraf/çizim çerçevesi: kalın kenar + sert gölge */
   .frame { border: 2.5px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-hard-shadow); }
   :root:not([data-theme='light']) .frame { border-color: var(--color-sticker-line); box-shadow: 4px 4px 0 var(--color-crema); }
 
+  /* dolan kupa (src/components/FillCup.tsx) */
+  .fillcup-liquid { transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .fillcup-wave { animation: fillcup-wave 3.2s linear infinite; }
+  .fillcup-wave-2 { animation-duration: 2.4s; animation-direction: reverse; }
+  @keyframes fillcup-wave { from { transform: translateX(0); } to { transform: translateX(-45px); } }
+  .fillcup-steam { animation: fillcup-steam 2.8s ease-in-out infinite; }
+  .fillcup-steam-2 { animation-delay: 0.6s; }
+  .fillcup-steam-3 { animation-delay: 1.2s; }
+  .fillcup-heart { transform-box: fill-box; transform-origin: center; animation: fillcup-pop 500ms 300ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  @keyframes fillcup-pop { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes fillcup-steam {
+    0% { opacity: 0; transform: translateY(6px); }
+    40% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-8px); }
+  }
+
   /* kaydırılabilir kart rafı (Rehber filtresi, Tarif değiştir, Hızlı demle) */
   .shelf { position: relative; }
   .shelf-track {
+    position: relative;
     display: flex;
     gap: 12px;
     overflow-x: auto;
@@ -422,6 +475,8 @@
   }
   .shelf-track::-webkit-scrollbar { display: none; }
   .shelf-track > * { scroll-snap-align: start; flex-shrink: 0; }
+  .shelf-track > li { display: flex; }
+  .shelf-track > li > * { flex: 1; }
   .shelf[data-fade-l='true'] .shelf-track { --fade-l: 36px; }
   .shelf[data-fade-r='true'] .shelf-track { --fade-r: 36px; }
   .shelf[data-dragging='true'] .shelf-track { scroll-snap-type: none; cursor: grabbing; user-select: none; }
@@ -448,7 +503,8 @@
   @media (pointer: fine), (min-width: 640px) { .shelf-arrow { display: inline-flex; } }
   .shelf-card {
     display: flex;
-    width: 116px;
+    width: 124px;
+    height: 100%;
     flex-direction: column;
     align-items: center;
     gap: 6px;
@@ -470,8 +526,9 @@
     transform: rotate(-2deg);
   }
   [data-theme='light'] .shelf-card[aria-pressed='true'], [data-theme='light'] .shelf-card[aria-current='true'] { box-shadow: 4px 4px 0 var(--color-ink); }
-  .shelf-card .art-plate { display: inline-flex; height: 64px; width: 64px; align-items: center; justify-content: center; border-radius: 9999px; }
-  .shelf-card-label { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 17px; line-height: 20px; }
+  .shelf-card-photo { height: 64px; width: 64px; flex-shrink: 0; border-radius: 9999px; border: 2px solid var(--color-sticker-line); }
+  .shelf-card[aria-pressed='true'] .shelf-card-photo, .shelf-card[aria-current='true'] .shelf-card-photo { border-color: var(--color-ink); }
+  .shelf-card-label { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 16px; line-height: 19px; overflow-wrap: anywhere; }
   .shelf-card-count { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
 }
 

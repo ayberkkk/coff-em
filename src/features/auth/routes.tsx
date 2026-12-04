@@ -1,0 +1,20 @@
+import { Navigate, Outlet, type RouteObject } from 'react-router';
+import { isWelcomed } from '../../db/auth';
+import { WelcomeScreen } from './WelcomeScreen';
+import { SignupScreen } from './SignupScreen';
+import { LoginScreen } from './LoginScreen';
+
+// Sahibi: auth özelliği. Rotalar /app altında, göreli yazılır.
+export const authRoutes: RouteObject[] = [
+  { path: 'hosgeldin', element: <WelcomeScreen />, handle: { hideNav: true } },
+  { path: 'kayit', element: <SignupScreen />, handle: { hideNav: true } },
+  { path: 'giris', element: <LoginScreen />, handle: { hideNav: true } },
+];
+
+/**
+ * Yalnızca kök (/) için: ilk açılışta hoş geldin ekranına yönlendirir. Derin linkler
+ * (/rehber/…, /gunluk/… vb.) asla yönlendirilmez. Hesap açan/giren cihaz da işaretlenir.
+ */
+export function WelcomeGate() {
+  return isWelcomed() ? <Outlet /> : <Navigate to="/hosgeldin" replace />;
+}

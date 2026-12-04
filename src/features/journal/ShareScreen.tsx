@@ -1,12 +1,12 @@
 // Paylaşım kartı: /gunluk/:entryId/paylas
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
-import { Button, ScreenHeader } from '../../components/ui';
+import { Link, useParams } from 'react-router';
+import { Button, ButtonLink, ScreenHeader } from '../../components/ui';
 import type { Entry } from '../../content/types';
 import { useEntry } from '../../hooks/useEntries';
 import { EntryNotFound } from './EntryFormScreen';
-import { canvasToPng, drawShareCard, loadCardFonts, loadDrinkArtImage } from './share-card';
-import { drinkArtSvgString } from '../../art/DrinkArt';
+import { canvasToPng, drawShareCard, loadCardFonts, loadCardImage } from './share-card';
+import { drinkPhoto } from '../../components/Photo';
 import { slugify } from './share-layout';
 import { loadPhotoBlob } from './usePhotoUrl';
 
@@ -27,6 +27,7 @@ function ShareView({ entry }: { entry: Entry }) {
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
   const [sharing, setSharing] = useState(false);
+  const [done, setDone] = useState<'shared' | 'downloaded'>();
   const fileName = `coffem-${slugify(entry.name)}.png`;
 
   // Kartı etkileyen alanlar değişince yeniden çiz
@@ -50,9 +51,9 @@ function ShareView({ entry }: { entry: Entry }) {
       }
       if (!alive) return photo?.close();
       const canvas = document.createElement('canvas');
-      const art = photo ? undefined : await loadDrinkArtImage(drinkArtSvgString(entry.drinkId ?? ''));
+      const drinkImg = photo ? undefined : await loadCardImage(drinkPhoto(entry.drinkId));
       if (!alive) return photo?.close();
-      drawShareCard(canvas, { entry, photo, art });
+      drawShareCard(canvas, { entry, photo: photo ?? drinkImg });
       photo?.close();
       const png = await canvasToPng(canvas);
       if (!alive) return;
@@ -73,6 +74,7 @@ function ShareView({ entry }: { entry: Entry }) {
     document.body.appendChild(a);
     a.click();
     a.remove();
+    setDone('downloaded');
   }
 
   async function onShare() {
@@ -84,6 +86,7 @@ function ShareView({ entry }: { entry: Entry }) {
       setSharing(true);
       try {
         await navigator.share(data);
+        setDone('shared');
         return;
       } catch (e) {
         if (e instanceof DOMException && e.name === 'AbortError') return;
@@ -97,9 +100,9 @@ function ShareView({ entry }: { entry: Entry }) {
 
   return (
     <>
-      <ScreenHeader title="Paylaş" kicker={entry.name} />
+      <ScreenHeader title="Paylaş" kicker={entry.name} back={`/gunluk/${entry.id}`} />
       <div className="flex flex-col gap-gutter-lg pb-section pt-gutter-sm">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low shadow-warm">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border-2 border-outline-variant bg-surface-container-low shadow-warm">
           {card ? (
             <img src={card.url} alt={`${entry.name} için paylaşım kartı önizlemesi, ${entry.rating} yıldız`} className="h-full w-full object-contain" />
           ) : (
@@ -111,8 +114,24 @@ function ShareView({ entry }: { entry: Entry }) {
         </div>
 
         <div className="flex flex-col gap-gutter-sm">
-          <Button block disabled={!card || sharing} onClick={() => void onShare()}>Paylaş</Button>
-          <Button block variant="tonal" disabled={!card} onClick={() => card && download(card)}>İndir</Button>
+          {done ? (
+            <>
+              <p role="status" className="sticker rounded-lg bg-tertiary-container p-gutter-md text-center font-title text-title-md text-on-tertiary-container">
+                {done === 'shared' ? 'Paylaşıldı, afiyet olsun!' : 'Kart indirildi. İndirilenler klasöründe.'}
+              </p>
+              <ButtonLink to={`/gunluk/${entry.id}`} replace block>Kayda dön</ButtonLink>
+              <ButtonLink to="/gunluk" replace block variant="tonal">Günlüğe git</ButtonLink>
+              <button type="button" onClick={() => setDone(undefined)} className="min-h-11 font-label text-label-md text-on-surface-variant underline underline-offset-4">
+                Tekrar paylaş / indir
+              </button>
+            </>
+          ) : (
+            <>
+              <Button block disabled={!card || sharing} onClick={() => void onShare()}>Paylaş</Button>
+              <Button block variant="tonal" disabled={!card} onClick={() => card && download(card)}>İndir</Button>
+              <Link to={`/gunluk/${entry.id}`} replace className="min-h-11 py-2 text-center font-label text-label-md text-on-surface-variant underline underline-offset-4">Vazgeç, kayda dön</Link>
+            </>
+          )}
           {note && <p role="status" className="text-center font-label text-label-sm text-on-surface-variant">{note}</p>}
         </div>
       </div>

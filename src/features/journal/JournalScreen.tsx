@@ -1,8 +1,7 @@
 // Günlük listesi: /gunluk?f=hepsi|favoriler|asla
 import { Link, useSearchParams } from 'react-router';
-import type { ReactNode } from 'react';
-import { SpotArt } from '../../art/SpotArt';
-import { SceneArt } from '../../art/SceneArt';
+import { KeyPhoto } from '../../components/Photo';
+import type { ImageKey } from '../../content/images';
 import { ButtonLink, Chip } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { useEntries } from '../../hooks/useEntries';
@@ -11,10 +10,10 @@ import { FILTERS, applyFilter, groupByDay, parseFilter, timeLabel, type JournalF
 import { placeLabel } from './labels';
 import { EntryThumb } from './parts';
 
-const EMPTY: Record<JournalFilter, { art: ReactNode; title: string; text: string }> = {
-  hepsi: { art: <SpotArt name="empty-journal" className="w-44" />, title: 'Günlüğün henüz boş', text: 'İlk fincanını kaydet; neyi sevdiğini zamanla birlikte keşfedelim.' },
-  favoriler: { art: <SceneArt id="milk:yes" size={128} />, title: 'Henüz favorin yok', text: 'Bayıldığın bir kahveyi kaydederken ya da sonra kaydında "Favori"ye dokun.' },
-  asla: { art: <SceneArt id="mood:light" size={128} />, title: 'Listen tertemiz', text: 'Bir daha içmem dediğin kahveler burada durur. Şimdilik hiç yok, ne güzel!' },
+const EMPTY: Record<JournalFilter, { art: ImageKey; title: string; text: string }> = {
+  hepsi: { art: 'spot:empty-journal', title: 'Günlüğün henüz boş', text: 'İlk fincanını kaydet; neyi sevdiğini zamanla birlikte keşfedelim.' },
+  favoriler: { art: 'mood:sweet', title: 'Henüz favorin yok', text: 'Bayıldığın bir kahveyi kaydederken ya da sonra kaydında "Favori"ye dokun.' },
+  asla: { art: 'mood:light', title: 'Listen tertemiz', text: 'Bir daha içmem dediğin kahveler burada durur. Şimdilik hiç yok, ne güzel!' },
 };
 
 export function JournalScreen() {
@@ -35,11 +34,11 @@ export function JournalScreen() {
     <>
       <header className="flex items-center justify-between gap-gutter-sm pb-gutter-sm pt-gutter-lg">
         <div className="flex items-baseline gap-gutter-xs">
-          <span className="font-display text-headline-md font-bold text-primary">Coff'em</span>
+          <span className="font-display text-[26px] font-bold italic text-primary">Coff'em</span>
           <span className="kicker">by wutify</span>
         </div>
         <Link to="/gunluk/yeni"
-          className="press inline-flex min-h-11 items-center gap-gutter-xs rounded-full border border-sticker-line bg-action px-gutter-md text-on-action ">
+          className="press inline-flex min-h-11 rotate-2 items-center gap-gutter-xs rounded-full border-[2.5px] border-action-line bg-action px-gutter-md text-on-action shadow-[3px_3px_0_var(--color-pop-shadow)]">
           <Icon name="add" className="text-xl" />
           <span className="font-label text-label-lg font-bold">Kayıt ekle</span>
         </Link>
@@ -48,7 +47,7 @@ export function JournalScreen() {
       <div className="flex flex-col gap-gutter-lg pb-section pt-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <span className="kicker">Fincan fincan, gün gün</span>
-          <h1 className="zine-title">Kahve günlüğü</h1>
+          <h1 className="zine-title">Kahve <em>günlüğü</em></h1>
         </div>
 
         <div className="flex flex-wrap gap-gutter-xs" role="group" aria-label="Filtre">
@@ -82,9 +81,9 @@ function EntryRow({ entry }: { entry: Entry }) {
       className="slab press flex items-center gap-gutter-md rounded-lg bg-surface-container-lowest p-gutter-md hover:bg-surface-container-low">
       <EntryThumb entry={entry} className="h-16 w-16 " />
       <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
-        <h3 className="flex items-center gap-gutter-xs font-title text-title-md text-primary">
+        <h3 className="flex items-center gap-gutter-xs font-display text-[19px] font-semibold italic leading-6 text-primary">
           <span className="truncate">{entry.name}</span>
-          {entry.favorite && <span className="tag shrink-0"><Icon name="favorite" filled className="text-sm" />favori</span>}
+          {entry.favorite && <span className="tag shrink-0 -rotate-3 !border-ink !bg-berry !text-ink"><Icon name="favorite" filled className="text-sm" />favori</span>}
           {entry.neverAgain && <span className="shrink-0 rounded-full bg-error-container px-gutter-sm py-0.5 font-label text-label-sm text-on-error-container" aria-label="Bir daha asla">asla</span>}
         </h3>
         <p className="truncate font-body text-body-md text-on-surface-variant">
@@ -102,8 +101,9 @@ function EmptyState({ filter }: { filter: JournalFilter }) {
   const e = EMPTY[filter];
   return (
     <section className="flex flex-col items-center gap-gutter-md rounded-xl border border-dashed border-outline px-gutter-lg py-section text-center">
-      <span aria-hidden="true" className="art-plate flex items-center justify-center rounded-lg p-gutter-sm ">{e.art}</span>
-      <h2 className="font-display text-headline-md text-primary">{e.title}</h2>
+      <KeyPhoto k={e.art} alt="" ratio="1/1"
+        className="w-40 -rotate-3 rounded-full border-[2.5px] border-sticker-line shadow-[4px_4px_0_var(--color-crema)]" />
+      <h2 className="font-display text-headline-md font-semibold italic text-primary">{e.title}</h2>
       <p className="text-body-md text-on-surface-variant">{e.text}</p>
       {filter === 'hepsi'
         ? <ButtonLink to="/gunluk/yeni">İlk kaydını ekle</ButtonLink>
