@@ -141,7 +141,24 @@
 .g-done > .serif { font-family: var(--f-display); font-weight: 760; text-transform: uppercase; letter-spacing: -0.02em; font-size: clamp(30px, 4vw, 52px); line-height: 0.95; }
 .g-done p { max-width: 48ch; color: var(--ink-2); font-size: 15px; }
 
+.g-intro { display: grid; gap: 10px; padding-block: 8px clamp(24px, 4vw, 40px); }
+.g-intro__text { max-width: 68ch; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.55; color: var(--ink); }
+
+.g-mistakes { display: grid; gap: 20px; padding-block: clamp(32px, 5vw, 64px) 32px; }
+.g-mistakes__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.g-mistake { display: grid; gap: 8px; align-content: start; padding: 20px 22px; border-radius: 20px; background: var(--paper); }
+.g-mistake dt { font-size: 20px; line-height: 1.2; color: var(--ink); }
+.g-mistake dd { font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+
 .g-related { padding-bottom: 24px; }
+
+/* ---- Bilgi sayfaları (/hakkinda/, /gizlilik/) ---- */
+.g-prose { display: grid; gap: 18px; max-width: 860px; padding-block: clamp(40px, 6vw, 72px); }
+.g-prose .g-h2 { margin-top: 24px; font-size: clamp(26px, 3.6vw, 44px); }
+.g-prose p, .g-prose li { max-width: 68ch; font-size: 17px; line-height: 1.65; color: var(--ink-2); }
+.g-prose ul { display: grid; gap: 8px; padding-left: 1.2em; list-style: disc; }
+.g-prose a { color: var(--cherry); text-decoration: underline; text-underline-offset: 3px; }
+.g-prose__facts { max-width: none; }
 .g-related__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; margin-top: 14px; }
 .g-related__list a { display: grid; gap: 6px; height: 100%; padding: 18px 20px; border-radius: 20px; background: var(--paper); color: var(--ink); transition: background 200ms, color 200ms; }
 .g-related__list a:hover { background: var(--cherry); color: var(--cream); }

@@ -66,6 +66,7 @@ if ((pathRecipeId && !pathRecipe) || (pathRegionId && !pathRegion)) location.rep
 const isStaticPage = Boolean(pathRecipe || pathRegion || onRegions);
 
 function render(scrollTop = true) {
+  if (root.hasAttribute('data-static')) return; // /hakkinda/, /gizlilik/: içerik derlemede yazıldı
   stopAllTimers();
   const h = decodeURIComponent(location.hash.slice(1));
   const desc = document.querySelector('meta[name="description"]');

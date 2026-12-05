@@ -4,7 +4,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { dirname, resolve } from 'node:path';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 /** Dev/preview: /app/* altındaki derin linkleri app/index.html'e yönlendir (nginx'teki SPA fallback'in karşılığı). */
 function appSpaFallback(): Plugin {
@@ -70,11 +71,30 @@ function prerenderGuide(): Plugin {
         await writeFile(resolve(outDir, 'sitemap.xml'), mod.buildSitemap());
         await writeFile(resolve(outDir, 'llms.txt'), mod.buildLlmsTxt());
         this.info?.(`prerender: ${pages.length} rehber sayfası + sitemap.xml + llms.txt`);
+        await checkCspHashes(outDir, resolve(root, 'deploy/nginx.conf'), (m) => this.warn(m));
       } finally {
         await server.close();
       }
     },
   };
+}
+
+/** Satır içi <script>'lerin hash'i deploy/nginx.conf'taki CSP'de yoksa uyarır (CSP bunları engellerdi). */
+async function checkCspHashes(outDir: string, nginxConf: string, warn: (m: string) => void) {
+  const conf = await readFile(nginxConf, 'utf8').catch(() => '');
+  const missing = new Map<string, string>();
+  const files = (await readdir(outDir, { recursive: true })).filter((f) => f.endsWith('.html'));
+  for (const f of files) {
+    const html = await readFile(resolve(outDir, f), 'utf8');
+    for (const m of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) {
+      // Tarayıcı, hash'i HTML ayrıştırıldıktan sonraki metinden alır: CRLF → LF.
+      const body = m[1].replace(/\r\n?/g, '\n');
+      if (!body.trim()) continue;
+      const h = `sha256-${createHash('sha256').update(body).digest('base64')}`;
+      if (!conf.includes(`'${h}'`)) missing.set(h, f);
+    }
+  }
+  for (const [h, f] of missing) warn(`CSP: ${f} içindeki satır içi betiğin hash'i deploy/nginx.conf'ta yok: '${h}'`);
 }
 
 export default defineConfig({

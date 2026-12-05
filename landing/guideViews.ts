@@ -4,6 +4,7 @@ import { glossary, recipes } from '../src/content';
 import type { Equipment, Recipe } from '../src/content/types';
 import { imageFor, type ImageKey } from '../src/content/images';
 import { recipePhotos } from '../src/content/photos';
+import { recipeNotes } from '../src/content/recipeNotes';
 import { classifyStep } from '../src/art/brewStepClassify';
 import {
   difficultyLabels, equipmentLabels, equipmentOrder, formatSeconds, grindLabels, longWaitLabel,
@@ -145,6 +146,30 @@ export function relatedRecipes(r: Recipe, n = 4): Recipe[] {
   return [...same, ...others].slice(0, n);
 }
 
+/** "Kısaca": tarifin özü, ölçülerin hemen altında (yalnızca ek içeriği olan tariflerde). */
+function introView(r: Recipe): string {
+  const n = recipeNotes[r.id];
+  if (!n) return '';
+  return `
+    <section class="wrap g-intro" aria-labelledby="kisaca-h">
+      <h2 id="kisaca-h" class="cap cap--accent">Kısaca</h2>
+      <p class="g-intro__text">${esc(n.intro)}</p>
+    </section>`;
+}
+
+/** Sık yapılan hatalar: belirti → neden ve çözüm. */
+function mistakesView(r: Recipe): string {
+  const n = recipeNotes[r.id];
+  if (!n?.mistakes.length) return '';
+  return `
+    <section class="wrap g-mistakes" aria-labelledby="hata-h">
+      <h2 id="hata-h" class="serif g-h2">Sık yapılan <em>hatalar</em></h2>
+      <dl class="g-mistakes__list">${n.mistakes.map((m) => `
+        <div class="g-mistake"><dt class="serif">${esc(m.problem)}</dt><dd>${esc(m.fix)}</dd></div>`).join('')}
+      </dl>
+    </section>`;
+}
+
 function relatedView(r: Recipe): string {
   const list = relatedRecipes(r);
   if (!list.length) return '';
@@ -221,7 +246,7 @@ export function recipeView(r: Recipe, servings = 1): string {
       <dl class="g-amounts">${amountsRow(r, servings)}</dl>
       ${showsGrind(r) ? `<p class="g-grindline"><span class="cap">Öğütme</span> ${esc(grindLabels[r.grind])}</p>` : ''}
     </section>
-
+${introView(r)}
     <div class="wrap g-recipe__grid">
       <aside class="g-ingredients" aria-labelledby="malz-h">
         <h2 id="malz-h" class="cap cap--accent">Malzemeler</h2>
@@ -239,6 +264,7 @@ export function recipeView(r: Recipe, servings = 1): string {
       </section>
     </div>
 
+    ${mistakesView(r)}
     ${relatedView(r)}
 
     <nav class="wrap g-pn" aria-label="Diğer tarifler">

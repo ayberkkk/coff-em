@@ -12,6 +12,9 @@ import { esc, hero, listView, recipeDescription, recipeTitle, recipeUrl, recipeV
 import {
   originView, REGIONS_URL, regionDescription, regionImage, regionPageView, regionsDescription, regionsTitle, regionTitle, regionUrl,
 } from './origin';
+import {
+  ABOUT_URL, aboutDescription, aboutTitle, aboutView, INFO_UPDATED, PRIVACY_URL, privacyDescription, privacyTitle, privacyView,
+} from './infoPages';
 
 export const SITE = 'https://coffem.wutify.com';
 
@@ -186,6 +189,33 @@ export function buildGuidePages(template: string): Page[] {
       }),
     });
   }
+
+  // Bilgi sayfaları: menüde "Rehber" seçili görünmesin, guide.ts içerik çizmesin.
+  const infoTemplate = template
+    .replace(/ class="site-nav__link is-current" href="\/rehber\/" aria-current="page"/, ' class="site-nav__link" href="/rehber/"')
+    .replace('<div id="guide-root"', '<div id="guide-root" data-static');
+  const info: [string, string, string, string, string, () => string][] = [
+    [ABOUT_URL, aboutTitle, aboutDescription, "Coff'em hakkında", 'AboutPage', aboutView],
+    [PRIVACY_URL, privacyTitle, privacyDescription, "Coff'em gizlilik", 'WebPage', privacyView],
+  ];
+  for (const [path, title, description, name, type, view] of info) {
+    const url = `${SITE}${path}`;
+    pages.push({
+      file: `${path.slice(1)}index.html`,
+      html: page(infoTemplate, {
+        title, description, url, ogTitle: name,
+        ld: [
+          {
+            '@context': 'https://schema.org', '@type': type, '@id': `${url}#page`, url, name, description,
+            inLanguage: 'tr', isPartOf: SITE_REF, publisher: ORG, dateModified: INFO_UPDATED,
+            ...(type === 'AboutPage' ? { about: ORG } : {}),
+          },
+          crumbs([["Coff'em", `${SITE}/`], [name, url]]),
+        ],
+        content: view(),
+      }).replace('<meta property="og:type" content="article"', '<meta property="og:type" content="website"'),
+    });
+  }
   return pages;
 }
 
@@ -201,6 +231,8 @@ export function buildSitemap(): string {
       const img = regionImage(r);
       return { path: regionUrl(r), lastmod: contentDates(r.id).modified, images: img ? [img] : [] };
     }),
+    { path: ABOUT_URL, lastmod: INFO_UPDATED, images: [] },
+    { path: PRIVACY_URL, lastmod: INFO_UPDATED, images: [] },
   ];
   const entry = (u: (typeof urls)[number]) =>
     `  <url><loc>${SITE}${u.path}</loc><lastmod>${u.lastmod}</lastmod>${u.images
@@ -231,6 +263,11 @@ ${recipes.map((r) => line(r.name, recipeUrl(r), `${equipmentLabels[r.equipment]}
 ## Kahve bölgeleri
 
 ${regions.map((r) => line(`${r.name} kahvesi`, regionUrl(r), `${r.continent}. ${r.summary}`)).join('\n')}
+
+## Hakkında
+
+${line("Coff'em hakkında", ABOUT_URL, 'ne yapıyoruz, tarifler nasıl hazırlanıyor, kim yapıyor')}
+${line('Gizlilik', PRIVACY_URL, 'hangi veriyi tutuyoruz ve nasıl sildirilir (analitik, reklam ve çerez yok)')}
 
 ## Uygulama
 
