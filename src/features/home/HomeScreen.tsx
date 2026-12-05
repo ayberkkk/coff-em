@@ -135,7 +135,7 @@ export function HomeScreen() {
 
         <section aria-label="Ruh haline göre" className="flex flex-col gap-gutter-md">
           <SectionHeader title="Ruh haline göre" right={<Link to="/oner" className="inline-flex min-h-11 items-center text-accent hover:text-accent-hi">Tümü</Link>} />
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {MOOD_TILES.map((m) => (
               <li key={m.mood}>
                 <Link to={`/oner?mood=${m.mood}`} aria-label={`${m.title}: ${m.hint}. Sorularla öneri al`}
@@ -192,7 +192,7 @@ function TodayHero({ pick, now }: { pick: Suggestion | null | undefined; now: Da
       )}
 
       <header className="over-abs home-hero-top left-page-margin right-page-margin flex items-center justify-between">
-        <span className="font-display text-[26px] leading-none tracking-[0.01em] text-on-surface">Coff&apos;em</span>
+        <span className="font-display text-[26px] leading-none tracking-[0.01em] text-on-surface lg:invisible">Coff&apos;em</span>
         <Link to="/ben" aria-label="Profil"
           className="press flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-on-surface/35 bg-ground/30 text-on-surface backdrop-blur-md">
           {initial ? <span className="font-display text-[20px] leading-none">{initial}</span> : <Icon name="person" className="text-[22px]" />}

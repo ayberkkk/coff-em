@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import type { ReactNode } from 'react';
 
 // İnce çizgili (1.6) ikonlar — v2 tasarımındaki sekme çubuğundan.
@@ -31,7 +31,7 @@ const items: { to: string; label: string; short: string; icon: keyof typeof ICON
 export function BottomNav() {
   return (
     <nav aria-label="Ana gezinme"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md px-4 pb-[calc(20px+env(safe-area-inset-bottom))]">
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md px-4 lg:hidden pb-[calc(20px+env(safe-area-inset-bottom))]">
       <div className="glass pointer-events-auto grid h-[70px] grid-cols-5 items-center rounded-[35px] px-1">
         {items.map((it) =>
           it.center ? (
@@ -59,6 +59,36 @@ export function BottomNav() {
           ),
         )}
       </div>
+    </nav>
+  );
+}
+
+/**
+ * Geniş ekran (lg+): soldaki sabit yan menü. Alt sekme çubuğuyla aynı hedefler; "Kahve ekle" öne çıkan düğme.
+ * Telefonda gizli (orada BottomNav var).
+ */
+export function SideNav() {
+  return (
+    <nav aria-label="Ana gezinme"
+      className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-1 border-r border-hairline px-5 py-8 lg:flex">
+      <Link to="/" className="serif mb-8 px-4 text-[32px] leading-none text-on-surface">Coff&apos;em</Link>
+      {items.filter((it) => it.center).map((it) => (
+        <NavLink key={it.to} to={it.to}
+          className="press mb-5 flex h-12 items-center gap-3 rounded-full bg-accent px-5 text-[15px] font-semibold text-on-accent shadow-glow transition-colors hover:bg-accent-hi">
+          {ICONS[it.icon]}
+          {it.label}
+        </NavLink>
+      ))}
+      {items.filter((it) => !it.center).map((it) => (
+        <NavLink key={it.to} to={it.to} end={it.end}
+          className={({ isActive }) =>
+            `flex h-12 items-center gap-3 rounded-full px-4 text-[15px] transition-colors duration-state-change ${
+              isActive ? 'bg-on-surface/10 font-semibold text-on-surface' : 'font-medium text-muted hover:bg-on-surface/5 hover:text-on-surface'}`}>
+          {ICONS[it.icon]}
+          {it.label}
+        </NavLink>
+      ))}
+      <a href="/" className="mt-auto px-4 text-[13px] text-muted transition-colors hover:text-on-surface">← coffem.wutify.com</a>
     </nav>
   );
 }

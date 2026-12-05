@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router';
-import { BottomNav } from './BottomNav';
+import { BottomNav, SideNav } from './BottomNav';
 import { FlashToast } from '../features/auth/FlashToast';
 
 export interface RouteHandle {
@@ -28,14 +28,18 @@ export function AppLayout() {
   }, [pathname]);
 
   return (
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-surface">
-      <main ref={mainRef}
-        className={`relative flex flex-1 flex-col px-page-margin pt-[env(safe-area-inset-top)] ${hideNav ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(var(--spacing-nav-clear)+env(safe-area-inset-bottom))]'}`}>
-        <Outlet />
-      </main>
-      {!hideNav && <BottomNav />}
-      <FlashToast aboveNav={!hideNav} />
-      <ScrollRestoration />
+    // Telefon: ortada tek sütun + alt sekme çubuğu. Geniş ekran (lg+): solda yan menü, sağda daha geniş içerik.
+    <div className="lg:flex lg:min-h-dvh lg:bg-surface">
+      {!hideNav && <SideNav />}
+      <div className={`app-col relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-surface ${hideNav ? 'lg:max-w-2xl' : 'lg:max-w-3xl lg:px-6'}`}>
+        <main ref={mainRef}
+          className={`relative flex flex-1 flex-col px-page-margin pt-[env(safe-area-inset-top)] ${hideNav ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(var(--spacing-nav-clear)+env(safe-area-inset-bottom))] lg:pb-16'}`}>
+          <Outlet />
+        </main>
+        {!hideNav && <BottomNav />}
+        <FlashToast aboveNav={!hideNav} />
+        <ScrollRestoration />
+      </div>
     </div>
   );
 }
