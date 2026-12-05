@@ -64,3 +64,5 @@
 }
 @keyframes wmc-pop { from { opacity: 0; scale: 0.85; } }
 @media (max-width: 600px) { .wm__card { width: 178px; padding: 10px 12px; } .wmc__name { font-size: 16px; } .wmc__bars { gap: 3px; } }
+.wmc__notes span { display: inline-flex; align-items: center; gap: 4px; }
+.wmc__notes span svg { display: block; width: 12px; height: 12px; flex: none; }

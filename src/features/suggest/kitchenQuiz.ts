@@ -2,35 +2,36 @@
 // Web (landing/suggest.ts) ve uygulama (QuizScreen) aynı soruları ve aynı çeviriyi kullanır.
 import type { PantryItem } from '../../content/pantry';
 import type { Equipment } from '../../content/types';
+import type { LineIconName } from '../../components/lineIcons';
 
 export type CoffeeHave = 'hazir-kahve' | 'turk-kahvesi' | 'filtre-kahve' | 'yok';
 export type ExtraHave = 'dondurma' | 'kakao' | 'bal-tarcin' | 'krema' | 'tonik' | 'yok';
 
-export interface TileOption<T> { value: T; label: string; hint: string; emoji: string }
+export interface TileOption<T> { value: T; label: string; hint: string; icon: LineIconName }
 
 export const GEAR_OPTIONS: TileOption<Equipment>[] = [
-  { value: 'none', label: 'Hiçbiri', hint: 'Kupa, kaşık, ocak yeter', emoji: '☕' },
-  { value: 'cezve', label: 'Cezve', hint: 'Türk kahvesi', emoji: '🫖' },
-  { value: 'frenchpress', label: 'French press', hint: 'Bas, bekle, iç', emoji: '🧋' },
-  { value: 'moka', label: 'Moka pot', hint: 'Ocakta yoğun kahve', emoji: '🌋' },
-  { value: 'v60', label: 'V60 / filtre', hint: 'Damla damla', emoji: '💧' },
-  { value: 'espresso', label: 'Espresso makinesi', hint: 'Evde kafe', emoji: '⚙️' },
+  { value: 'none', label: 'Hiçbiri', hint: 'Kupa, kaşık, ocak yeter', icon: 'utensils' },
+  { value: 'cezve', label: 'Cezve', hint: 'Türk kahvesi', icon: 'flame' },
+  { value: 'frenchpress', label: 'French press', hint: 'Bas, bekle, iç', icon: 'beaker' },
+  { value: 'moka', label: 'Moka pot', hint: 'Ocakta yoğun kahve', icon: 'cooking-pot' },
+  { value: 'v60', label: 'V60 / filtre', hint: 'Damla damla', icon: 'filter' },
+  { value: 'espresso', label: 'Espresso makinesi', hint: 'Evde kafe', icon: 'coffee' },
 ];
 
 export const COFFEE_OPTIONS: TileOption<CoffeeHave>[] = [
-  { value: 'hazir-kahve', label: 'Hazır kahve', hint: 'Granül, suda eriyen', emoji: '🫙' },
-  { value: 'turk-kahvesi', label: 'Türk kahvesi', hint: 'Un gibi ince', emoji: '☕' },
-  { value: 'filtre-kahve', label: 'Filtre / çekirdek', hint: 'Öğütülmüş ya da çekirdek', emoji: '🫘' },
-  { value: 'yok', label: 'Hiç kahvem yok', hint: 'Dışarıdan alırım', emoji: '🛍️' },
+  { value: 'hazir-kahve', label: 'Hazır kahve', hint: 'Granül, suda eriyen', icon: 'package' },
+  { value: 'turk-kahvesi', label: 'Türk kahvesi', hint: 'Un gibi ince', icon: 'coffee' },
+  { value: 'filtre-kahve', label: 'Filtre / çekirdek', hint: 'Öğütülmüş ya da çekirdek', icon: 'bean' },
+  { value: 'yok', label: 'Hiç kahvem yok', hint: 'Dışarıdan alırım', icon: 'shopping-bag' },
 ];
 
 export const EXTRA_OPTIONS: TileOption<ExtraHave>[] = [
-  { value: 'dondurma', label: 'Dondurma', hint: 'Affogato olur', emoji: '🍨' },
-  { value: 'kakao', label: 'Kakao / çikolata', hint: 'Mocha olur', emoji: '🍫' },
-  { value: 'bal-tarcin', label: 'Bal, tarçın', hint: 'Kış kupası', emoji: '🍯' },
-  { value: 'krema', label: 'Krem şanti', hint: 'Viyana kahvesi', emoji: '🍦' },
-  { value: 'tonik', label: 'Tonik', hint: 'Kahve tonik', emoji: '🫧' },
-  { value: 'yok', label: 'Hiçbiri', hint: 'Sade gidelim', emoji: '🙂' },
+  { value: 'dondurma', label: 'Dondurma', hint: 'Affogato olur', icon: 'ice-cream-bowl' },
+  { value: 'kakao', label: 'Kakao / çikolata', hint: 'Mocha olur', icon: 'cookie' },
+  { value: 'bal-tarcin', label: 'Bal, tarçın', hint: 'Kış kupası', icon: 'droplets' },
+  { value: 'krema', label: 'Krem şanti', hint: 'Viyana kahvesi', icon: 'ice-cream-cone' },
+  { value: 'tonik', label: 'Tonik', hint: 'Kahve tonik', icon: 'glass-water' },
+  { value: 'yok', label: 'Hiçbiri', hint: 'Sade gidelim', icon: 'circle-slash' },
 ];
 
 /** Neredeyse her evde olanlar: ayrıca sormuyoruz. */

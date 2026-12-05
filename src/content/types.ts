@@ -62,7 +62,6 @@ export interface Drink {
   availableOutside: boolean;
   /** Ritüel/keyif değeri yüksek mi (Türk kahvesi, V60 gibi) */
   ritual?: boolean;
-  emoji?: string;
 }
 
 export interface GlossaryTerm {

@@ -1,3 +1,4 @@
+import type { LineIconName } from '../components/lineIcons';
 // "Mutfağında ne var?" — kullanıcının evindeki kahve, malzeme ve mutfak aletleri.
 // Öneriler ve tarif listesi bununla süzülür: yalnızca gerçekten yapabileceklerini gösteririz.
 import type { Recipe } from './types';
@@ -15,7 +16,7 @@ export type PantryItem =
 export interface PantryOption {
   value: PantryItem;
   label: string;
-  emoji: string;
+  icon: LineIconName;
   /** Kahve bilmeyen biri için kısa açıklama */
   hint?: string;
 }
@@ -31,50 +32,50 @@ export const PANTRY_GROUPS: PantryGroup[] = [
     id: 'kahve',
     title: 'Hangi kahve var?',
     items: [
-      { value: 'hazir-kahve', label: 'Hazır kahve', emoji: '🫙', hint: 'Granül, suda eriyen (Nescafé gibi)' },
-      { value: 'turk-kahvesi', label: 'Türk kahvesi', emoji: '☕', hint: 'Un gibi ince, cezvede pişen' },
-      { value: 'filtre-kahve', label: 'Filtre / çekirdek kahve', emoji: '🫘', hint: 'Öğütülmüş filtre kahve ya da çekirdek' },
-      { value: 'dibek', label: 'Dibek kahvesi', emoji: '🥄' },
-      { value: 'menengic', label: 'Menengiç', emoji: '🌰', hint: 'Kafeinsiz, fıstıksı' },
+      { value: 'hazir-kahve', label: 'Hazır kahve', icon: 'package', hint: 'Granül, suda eriyen (Nescafé gibi)' },
+      { value: 'turk-kahvesi', label: 'Türk kahvesi', icon: 'coffee', hint: 'Un gibi ince, cezvede pişen' },
+      { value: 'filtre-kahve', label: 'Filtre / çekirdek kahve', icon: 'bean', hint: 'Öğütülmüş filtre kahve ya da çekirdek' },
+      { value: 'dibek', label: 'Dibek kahvesi', icon: 'wheat' },
+      { value: 'menengic', label: 'Menengiç', icon: 'nut', hint: 'Kafeinsiz, fıstıksı' },
     ],
   },
   {
     id: 'sut',
     title: 'Süt ve tatlılar',
     items: [
-      { value: 'sut', label: 'Süt', emoji: '🥛' },
-      { value: 'seker', label: 'Şeker', emoji: '🧂' },
-      { value: 'bal', label: 'Bal', emoji: '🍯' },
-      { value: 'kakao', label: 'Kakao / çikolata', emoji: '🍫' },
-      { value: 'karamel', label: 'Karamel sos / şurup', emoji: '🍮' },
-      { value: 'yogunlastirilmis-sut', label: 'Yoğunlaştırılmış süt', emoji: '🥫' },
-      { value: 'krema', label: 'Krem şanti / krema', emoji: '🍦' },
-      { value: 'dondurma', label: 'Vanilyalı dondurma', emoji: '🍨' },
+      { value: 'sut', label: 'Süt', icon: 'milk' },
+      { value: 'seker', label: 'Şeker', icon: 'candy' },
+      { value: 'bal', label: 'Bal', icon: 'droplets' },
+      { value: 'kakao', label: 'Kakao / çikolata', icon: 'cookie' },
+      { value: 'karamel', label: 'Karamel sos / şurup', icon: 'droplet' },
+      { value: 'yogunlastirilmis-sut', label: 'Yoğunlaştırılmış süt', icon: 'cylinder' },
+      { value: 'krema', label: 'Krem şanti / krema', icon: 'ice-cream-cone' },
+      { value: 'dondurma', label: 'Vanilyalı dondurma', icon: 'ice-cream-bowl' },
     ],
   },
   {
     id: 'diger',
     title: 'Dolapta başka',
     items: [
-      { value: 'buz', label: 'Buz', emoji: '🧊' },
-      { value: 'tonik', label: 'Tonik', emoji: '🫧' },
-      { value: 'muz', label: 'Muz', emoji: '🍌' },
-      { value: 'tarcin', label: 'Tarçın', emoji: '🪵' },
-      { value: 'kakule', label: 'Kakule', emoji: '🌿' },
+      { value: 'buz', label: 'Buz', icon: 'snowflake' },
+      { value: 'tonik', label: 'Tonik', icon: 'glass-water' },
+      { value: 'muz', label: 'Muz', icon: 'banana' },
+      { value: 'tarcin', label: 'Tarçın', icon: 'sprout' },
+      { value: 'kakule', label: 'Kakule', icon: 'leaf' },
     ],
   },
   {
     id: 'alet',
     title: 'Mutfak aletleri',
     items: [
-      { value: 'kavanoz', label: 'Kapaklı kavanoz', emoji: '🫙', hint: 'Frappe, soğuk demleme' },
-      { value: 'blender', label: 'Blender', emoji: '🌀', hint: 'Shake, buzlu kahve' },
-      { value: 'mikser', label: 'Mikser / çırpma teli', emoji: '🥄', hint: 'Dalgona köpüğü' },
-      { value: 'sut-kopurtucu', label: 'Süt köpürtücü', emoji: '🫧', hint: 'Latte, cappuccino köpüğü' },
-      { value: 'degirmen', label: 'Kahve değirmeni', emoji: '⚙️', hint: 'Çekirdeği taze çek' },
-      { value: 'kettle', label: 'Kettle / su ısıtıcı', emoji: '♨️', hint: 'İnce ağızlıysa V60 için ideal' },
-      { value: 'mikrodalga', label: 'Mikrodalga', emoji: '📦', hint: 'Sütü ısıt, köpüğü sabitle' },
-      { value: 'tarti', label: 'Mutfak tartısı', emoji: '⚖️', hint: 'Gramı tutturmak için' },
+      { value: 'kavanoz', label: 'Kapaklı kavanoz', icon: 'amphora', hint: 'Frappe, soğuk demleme' },
+      { value: 'blender', label: 'Blender', icon: 'blend', hint: 'Shake, buzlu kahve' },
+      { value: 'mikser', label: 'Mikser / çırpma teli', icon: 'cup-soda', hint: 'Dalgona köpüğü' },
+      { value: 'sut-kopurtucu', label: 'Süt köpürtücü', icon: 'milk', hint: 'Latte, cappuccino köpüğü' },
+      { value: 'degirmen', label: 'Kahve değirmeni', icon: 'bean', hint: 'Çekirdeği taze çek' },
+      { value: 'kettle', label: 'Kettle / su ısıtıcı', icon: 'flame', hint: 'İnce ağızlıysa V60 için ideal' },
+      { value: 'mikrodalga', label: 'Mikrodalga', icon: 'microwave', hint: 'Sütü ısıt, köpüğü sabitle' },
+      { value: 'tarti', label: 'Mutfak tartısı', icon: 'scale', hint: 'Gramı tutturmak için' },
     ],
   },
 ];

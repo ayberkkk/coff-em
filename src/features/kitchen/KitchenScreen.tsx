@@ -12,6 +12,7 @@ import { makeableRecipes, KITCHEN_LATER_KEY } from './kitchen';
 import { BrewerChips } from './BrewerChips';
 import '../suggest/quiz.css';
 import './kitchen.css';
+import { LineIcon } from '../../components/LineIcon';
 
 const STEPS = 3;
 const OWNED_ORDER: OwnedEquipment[] = ['cezve', 'v60', 'frenchpress', 'moka', 'aeropress', 'espresso'];
@@ -135,7 +136,7 @@ export function KitchenScreen() {
                     const on = pantry.includes(it.value);
                     return (
                       <button key={it.value} type="button" aria-pressed={on} onClick={() => togglePantry(it.value)} className="kt-chip press">
-                        <span className="kt-chip__emoji" aria-hidden="true">{it.emoji}</span>
+                        <LineIcon name={it.icon} className="kt-chip__emoji" />
                         <span className="kt-chip__text">
                           <span className="kt-chip__label">{it.label}</span>
                           {it.hint && <span className="kt-chip__hint">{it.hint}</span>}

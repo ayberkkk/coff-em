@@ -6,7 +6,7 @@ import type { Region } from '../src/content/types';
 import { imageFor, type ImageKey } from '../src/content/images';
 import { mountWorldMap, type WorldMapHandle } from '../src/art/worldMap';
 import {
-  emojiFor, journey, journeyIcon, lerpPoints, miniCard, pointsAttr, processInfo, radarPoints, tasteAxes,
+  noteIconSvg, journey, journeyIcon, lerpPoints, miniCard, pointsAttr, processInfo, radarPoints, tasteAxes,
 } from '../src/features/guide/lib/origin';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -64,7 +64,7 @@ function radarSvg(r: Region): string {
   </svg>`;
 }
 
-const notes = (r: Region) => r.typicalNotes.map((n, i) => `<li class="o-note" style="--i:${i}"><b aria-hidden="true">${emojiFor(n)}</b>${esc(n)}</li>`).join('');
+const notes = (r: Region) => r.typicalNotes.map((n, i) => `<li class="o-note" style="--i:${i}"><b aria-hidden="true">${noteIconSvg(n)}</b>${esc(n)}</li>`).join('');
 const radarLabel = (r: Region) => `Tat profili: ${tasteAxes.map((a) => `${a.label} ${r.profile[a.key]}/5`).join(', ')}`;
 
 function compassText(r: Region): string {

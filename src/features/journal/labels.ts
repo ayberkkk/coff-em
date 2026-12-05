@@ -1,6 +1,6 @@
 // Günlük için Türkçe etiketler ve küçük, saf yardımcılar.
 import type { Entry, FlavorTag, TasteVector } from '../../content/types';
-import { getDrink, regions } from '../../content';
+import { regions } from '../../content';
 
 export const FLAVOR_TAGS: { id: FlavorTag; label: string }[] = [
   { id: 'chocolatey', label: 'Çikolatamsı' },
@@ -49,9 +49,6 @@ export function regionName(id: string | undefined): string | undefined {
   return id ? regions.find((r) => r.id === id)?.name : undefined;
 }
 
-export function entryEmoji(entry: Pick<Entry, 'drinkId'>): string {
-  return (entry.drinkId && getDrink(entry.drinkId)?.emoji) || '☕';
-}
 
 /** Tat ekseninin 1–5 değeri için kısa, serif yazılan kelime ("Hafif", "Dolgun", "Belirgin"). */
 const TASTE_WORDS: Record<keyof TasteVector, readonly string[]> = {

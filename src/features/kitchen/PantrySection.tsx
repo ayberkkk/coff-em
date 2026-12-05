@@ -6,6 +6,7 @@ import { saveEquipment, savePantry, useEquipment, usePantry, type OwnedEquipment
 import { BrewerChips } from './BrewerChips';
 import { makeableRecipes } from './kitchen';
 import './kitchen.css';
+import { LineIcon } from '../../components/LineIcon';
 
 /** Ben → Mutfağım: malzemeleri yerinde aç/kapa; kaç tarifin açıldığını göster. */
 export function PantrySection() {
@@ -40,7 +41,7 @@ export function PantrySection() {
             {g.id === 'alet' && <BrewerChips small selected={owned} onToggle={toggleBrewer} />}
             {g.items.map((it) => (
               <button key={it.value} type="button" aria-pressed={pantry.includes(it.value)} onClick={() => toggle(it.value)} className="kt-chip kt-chip--sm press">
-                <span className="kt-chip__emoji" aria-hidden="true">{it.emoji}</span>
+                <LineIcon name={it.icon} className="kt-chip__emoji" />
                 <span className="kt-chip__label">{it.label}</span>
               </button>
             ))}

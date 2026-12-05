@@ -161,12 +161,12 @@
   background: var(--color-raised); color: var(--color-on-surface); text-align: left;
   transition: border-color 200ms, background-color 200ms, transform 200ms;
 }
-.qz-tile__emoji { margin-bottom: auto; font-size: 40px; line-height: 1; transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1); }
+.qz-tile__emoji { margin-bottom: auto; display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: var(--color-raised-3, rgb(245 239 230 / 0.08)); color: var(--color-accent); font-size: 26px; line-height: 1; transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1); }
 .qz-tile__label { font-family: var(--font-display); font-size: 20px; line-height: 24px; }
 .qz-tile__hint { font-size: 12px; line-height: 16px; color: var(--color-text-2); }
 .qz-tile:hover { border-color: var(--color-muted); }
 .qz-tile[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); }
-.qz-tile[aria-pressed='true'] .qz-tile__emoji { transform: scale(1.18) rotate(-6deg); }
+.qz-tile[aria-pressed='true'] .qz-tile__emoji { transform: scale(1.08); background: var(--color-accent); color: var(--color-on-accent); }
 .qz-tile[aria-disabled='true'] { cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   .qz-tile { animation: qz-tile-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
@@ -180,3 +180,5 @@
 }
 .qz-kitchen b { color: var(--color-on-surface); font-weight: 600; }
 .qz-kitchen__edit { margin-left: auto; color: var(--color-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.qz-kitchen__ico { display: inline-grid; place-items: center; font-size: 18px; color: var(--color-accent); }
+.qz-kitchen__ico svg { display: block; }

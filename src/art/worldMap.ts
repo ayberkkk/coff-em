@@ -197,7 +197,7 @@ export async function mountWorldMap(host: HTMLElement, opts: WorldMapOptions): P
       <g class="map-route__runner"><animateMotion dur="2.6s" begin="0.9s" repeatCount="indefinite" path="${d}" rotate="auto" />
         <g data-px=""><ellipse rx="6" ry="4.2" class="wm__bean" /><path d="M-4.6 0Q0 -2 4.6 0" class="wm__crease" /></g></g>
       <g data-px="translate(${home.x} ${home.y})"><circle r="12" class="map-home__pulse wm__home-pulse" /><circle r="5" class="wm__home" />
-        <text y="-11" text-anchor="middle" class="wm__home-label">Fincanın ☕</text></g>
+        <text y="-11" text-anchor="middle" class="wm__home-label">Fincanın</text></g>
     </g>`;
     apply();
   };

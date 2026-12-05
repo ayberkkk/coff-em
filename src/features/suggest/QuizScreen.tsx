@@ -10,6 +10,7 @@ import { COFFEE_OPTIONS, EXTRA_OPTIONS, GEAR_OPTIONS, gearList, pantryFrom, type
 import { savePantry, saveEquipment, useEquipment, usePantry, type OwnedEquipment } from '../../hooks/useBeans';
 import type { PantryItem } from '../../content/pantry';
 import './quiz.css';
+import { LineIcon } from '../../components/LineIcon';
 
 /** Seçimden sonra sonraki soruya geçiş gecikmesi (ms): seçim işareti görünsün. */
 const STAMP_MS = 280;
@@ -189,7 +190,7 @@ function Quiz({ askKitchen, owned, pantry }: { askKitchen: boolean; owned: Owned
             hint={evening ? 'Akşam oldu; düşük kafeinli öneriler öne çıkacak.' : undefined}>
             {!kitchenMode && (
               <button type="button" onClick={() => openKitchen(0)} className="qz-kitchen press">
-                <span aria-hidden="true">🧺</span>
+                <LineIcon name="shopping-basket" className="qz-kitchen__ico" />
                 <span>Mutfağın: <b>{owned.length ? `${owned.length} ekipman` : 'ekipmansız'}</b> · {pantryCount} malzeme</span>
                 <span className="qz-kitchen__edit">Düzenle</span>
               </button>
@@ -261,7 +262,7 @@ function Tiles<T extends string>({ options, selected, busy, onPick }: { options:
       {options.map((o, i) => (
         <button key={o.value} type="button" aria-pressed={selected === o.value} aria-disabled={busy || undefined}
           onClick={busy ? undefined : () => onPick(o.value)} className="qz-tile press" style={{ ['--i' as string]: i }}>
-          <span className="qz-tile__emoji" aria-hidden="true">{o.emoji}</span>
+          <LineIcon name={o.icon} className="qz-tile__emoji" />
           <span className="qz-tile__label">{o.label}</span>
           <span className="qz-tile__hint">{o.hint}</span>
         </button>

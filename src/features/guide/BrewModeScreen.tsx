@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { LineIcon } from '../../components/LineIcon';
 import { getRecipe } from '../../content';
 import type { Recipe, RecipeStep } from '../../content/types';
 import { classifyStep } from '../../art/brewStepClassify';
@@ -262,12 +263,12 @@ function Stats({ recipe, servings }: { recipe: Recipe; servings: number }) {
       {liquid && (
         <div className="brew-chip">
           <dt className="sr-only">{liquid.label}</dt>
-          <dd><span aria-hidden="true">💧 </span>{liquid.value}<span className="text-muted">{liquid.unit}</span></dd>
+          <dd><LineIcon name="droplet" className="mr-1 inline-block align-[-0.1em] text-[0.85em] text-accent" />{liquid.value}<span className="text-muted">{liquid.unit}</span></dd>
         </div>
       )}
       <div className="brew-chip">
         <dt className="sr-only">Isı</dt>
-        <dd><span aria-hidden="true">🌡 </span>{recipe.waterTempC}<span className="text-muted">°C</span></dd>
+        <dd><LineIcon name="thermometer" className="mr-1 inline-block align-[-0.1em] text-[0.85em] text-accent" />{recipe.waterTempC}<span className="text-muted">°C</span></dd>
       </div>
     </dl>
   );

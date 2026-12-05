@@ -96,3 +96,6 @@
 @keyframes o-drop { 0% { translate: 0 -30px; opacity: 0; } 60% { opacity: 1; } }
 @keyframes o-draw { to { stroke-dashoffset: 0; } }
 @keyframes o-fade-in { from { opacity: 0; } }
+/* Tat notası ikonları (Lucide, çizgisel) */
+.o-note b { display: inline-grid; place-items: center; color: var(--o-accent, currentColor); }
+.o-note b svg { display: block; width: 16px; height: 16px; }

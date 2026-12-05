@@ -1,5 +1,6 @@
 // "Kahve nereden gelir?" — uygulama (React) ve web rehberi (vanilla) için ortak, saf içerik + yardımcılar.
 import type { TasteVector } from '../../../content/types';
+import { lineIconSvg, type LineIconName } from '../../../components/lineIcons';
 
 /** Kahvenin kirazdan fincana yolculuğu: ne olduğunu anlatan dört durak. */
 export interface JourneyStop {
@@ -47,16 +48,17 @@ export const processInfo: Record<string, string> = {
 };
 
 /** Tat notalarına küçük görsel ipuçları. */
-const noteEmoji: Record<string, string> = {
-  yasemin: '🌼', bergamot: '🍊', limon: '🍋', 'yaban mersini': '🫐', şeftali: '🍑',
-  karamel: '🍮', 'kırmızı elma': '🍎', kakao: '🍫', fındık: '🌰', 'kırmızı meyve': '🍒',
-  'sütlü çikolata': '🍫', 'yer fıstığı': '🥜', 'frenk üzümü': '🍇', greyfurt: '🍊', domates: '🍅',
-  böğürtlen: '🫐', 'bitter çikolata': '🍫', 'kahverengi şeker': '🍯', portakal: '🍊', baharat: '🌶️',
-  toprak: '🪨', sedir: '🌲', tütün: '🍂',
-  'kuru üzüm': '🍇', hurma: '🌴', 'kara frenk üzümü': '🍇', çay: '🍵', 'kırmızı erik': '🍑', bal: '🍯',
-  hibiskus: '🌺', şarap: '🍷', vanilya: '🌼', 'kavrulmuş fındık': '🌰', 'tropik meyve': '🥭', çiçek: '🌸',
+const noteIcon: Record<string, LineIconName> = {
+  yasemin: 'flower', bergamot: 'citrus', limon: 'citrus', 'yaban mersini': 'grape', şeftali: 'apple',
+  karamel: 'droplet', 'kırmızı elma': 'apple', kakao: 'cookie', fındık: 'nut', 'kırmızı meyve': 'cherry',
+  'sütlü çikolata': 'cookie', 'yer fıstığı': 'nut', 'frenk üzümü': 'grape', greyfurt: 'citrus', domates: 'cherry',
+  böğürtlen: 'grape', 'bitter çikolata': 'cookie', 'kahverengi şeker': 'candy', portakal: 'citrus', baharat: 'flame',
+  toprak: 'mountain', sedir: 'tree-pine', tütün: 'leaf',
+  'kuru üzüm': 'grape', hurma: 'tree-palm', 'kara frenk üzümü': 'grape', çay: 'leaf', 'kırmızı erik': 'cherry', bal: 'droplets',
+  hibiskus: 'flower-2', şarap: 'wine', vanilya: 'flower', 'kavrulmuş fındık': 'nut', 'tropik meyve': 'citrus', çiçek: 'flower-2',
 };
-export const emojiFor = (note: string) => noteEmoji[note.toLocaleLowerCase('tr')] ?? '☕';
+/** Tat notası için çizgisel ikon (SVG dizesi). */
+export const noteIconSvg = (note: string) => lineIconSvg(noteIcon[note.toLocaleLowerCase('tr')] ?? 'coffee');
 
 export const tasteAxes: { key: keyof TasteVector; label: string }[] = [
   { key: 'acidity', label: 'Asidite' },
@@ -112,7 +114,7 @@ export function miniCard(r: { id: string; name: string; continent: string; typic
   }).join('');
   return `<p class="wmc__cap">${escHtml(r.continent)}</p>
     <p class="wmc__name">${escHtml(r.name)}</p>
-    <p class="wmc__notes">${r.typicalNotes.slice(0, 3).map((n) => `<span>${emojiFor(n)} ${escHtml(n)}</span>`).join('')}</p>
+    <p class="wmc__notes">${r.typicalNotes.slice(0, 3).map((n) => `<span>${noteIconSvg(n)}${escHtml(n)}</span>`).join('')}</p>
     <div class="wmc__bars">${bars}</div>
     <button type="button" class="wmc__more" data-card-more="${r.id}">Detaylar →</button>`;
 }

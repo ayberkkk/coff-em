@@ -11,7 +11,7 @@ import { drinkPhoto } from '../../components/Photo';
 import { slugify } from './share-layout';
 import { loadPhotoBlob } from './usePhotoUrl';
 
-const SHARE_TEXT = "Coff'em ile kaydettim ☕";
+const SHARE_TEXT = "Coff'em ile kaydettim";
 
 export function ShareScreen() {
   const { entryId } = useParams();

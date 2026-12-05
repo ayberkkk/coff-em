@@ -114,7 +114,7 @@ export function RegionMap({ regions, highlight, className = '', compact = false,
             <g transform={`translate(${home.x} ${home.y})`} className="map-home">
               <circle r={6} fill={ACC} opacity={0.18} className="map-home__pulse" />
               <circle r={2.4} fill={LINE} stroke={ACC} strokeWidth={0.8} />
-              <text x={0} y={-6} textAnchor="middle" fontSize={7} fontWeight={600} fill={LINE} fontFamily="'Inter Variable', system-ui, sans-serif">Fincanın ☕</text>
+              <text x={0} y={-6} textAnchor="middle" fontSize={7} fontWeight={600} fill={LINE} fontFamily="'Inter Variable', system-ui, sans-serif">Fincanın</text>
             </g>
           </g>
         );

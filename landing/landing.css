@@ -567,15 +567,15 @@ button { font: inherit; }
 @media (max-width: 1000px) { .sg-tiles--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .sg-tiles--4, .sg-tiles--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sg-tile { position: relative; display: grid; justify-items: start; align-content: end; gap: 4px; min-height: 170px; padding: 18px; border: 1.5px solid var(--line-2); border-radius: 24px; background: var(--cream); color: var(--ink); text-align: left; cursor: pointer; transition: transform 300ms var(--ease), background-color 250ms, border-color 250ms, color 250ms; }
-.sg-tile__emoji { margin-bottom: auto; font-size: clamp(38px, 4vw, 52px); line-height: 1; transition: transform 400ms var(--ease); }
+.sg-tile__emoji { margin-bottom: auto; display: inline-grid; place-items: center; width: clamp(52px, 5vw, 64px); height: clamp(52px, 5vw, 64px); border-radius: 999px; background: var(--paper, #fffaf2); color: var(--cherry); font-size: clamp(26px, 2.6vw, 32px); line-height: 1; transition: transform 400ms var(--ease); }
 .sg-tile b { font: 400 clamp(20px, 2vw, 26px)/1.05 var(--f-serif); }
 .sg-tile small { font-size: 12.5px; color: var(--muted); }
 .sg-tile .sg-last { left: auto; right: 12px; background: var(--cherry); color: var(--cream); }
 .sg-tile:hover { transform: translateY(-4px); border-color: var(--cherry); }
-.sg-tile:hover .sg-tile__emoji { transform: scale(1.15) rotate(-8deg); }
+.sg-tile:hover .sg-tile__emoji { transform: scale(1.08) rotate(-6deg); }
 .sg-tile[aria-pressed='true'] { background: var(--cherry); border-color: var(--cherry); color: var(--cream); }
 .sg-tile[aria-pressed='true'] small { color: rgb(247 236 219 / 0.75); }
-.sg-tile[aria-pressed='true'] .sg-tile__emoji { transform: scale(1.2); }
+.sg-tile[aria-pressed='true'] .sg-tile__emoji { transform: scale(1.08); background: var(--cream); color: var(--cherry); }
 
 .sg-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
 @media (max-width: 760px) { .sg-times { grid-template-columns: 1fr; } }

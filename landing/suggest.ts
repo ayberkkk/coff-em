@@ -8,6 +8,7 @@ import { recommend } from '../src/engine';
 import {
   COFFEE_OPTIONS, EXTRA_OPTIONS, GEAR_OPTIONS, gearList, pantryFrom, type CoffeeHave, type ExtraHave, type TileOption,
 } from '../src/features/suggest/kitchenQuiz';
+import { lineIconSvg } from '../src/components/lineIcons';
 
 const KEY = 'coffem.web.answers';
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -70,7 +71,7 @@ export function mountSuggest(root: HTMLElement) {
     </button>`;
   const tile = <T,>(k: StepKey, o: TileOption<T>, i: number) => `
     <button type="button" class="sg-tile" style="--i:${i}" aria-pressed="${a[k] === o.value}" data-k="${k}" data-v="${String(o.value)}">
-      <span class="sg-tile__emoji" aria-hidden="true">${o.emoji}</span>
+      <span class="sg-tile__emoji" aria-hidden="true">${lineIconSvg(o.icon)}</span>
       <b>${esc(o.label)}</b><small>${esc(o.hint)}</small>
       ${was(k, o.value) && a[k] === undefined ? '<em class="sg-last">geçen sefer</em>' : ''}
     </button>`;
@@ -114,7 +115,7 @@ export function mountSuggest(root: HTMLElement) {
     const r = main.recipe;
     const cta = r
       ? `<a class="btn btn--cherry" href="${recipeUrl(r)}">Tarife git, adım adım demle <span class="btn__orb">${ARROW}</span></a>`
-      : `<p class="sg-res__outside">Bunu kafeden alabilirsin ☕</p>`;
+      : `<p class="sg-res__outside">Bunu kafeden alabilirsin.</p>`;
     return `<div class="sg-res">
       <figure class="sg-res__photo"><img src="${heroOf(r, main.drink.id)}" alt="${esc(main.drink.name)}" decoding="async" /></figure>
       <div class="sg-res__body">

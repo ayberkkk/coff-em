@@ -7,7 +7,7 @@ import { imageFor } from '../../content/images';
 import { KeyPhoto } from '../../components/Photo';
 import type { ImageKey } from '../../content/images';
 import {
-  emojiFor, journey, journeyIcon, lerpPoints, miniCard, pointsAttr, processInfo, radarPoints, tasteAxes,
+  noteIconSvg, journey, journeyIcon, lerpPoints, miniCard, pointsAttr, processInfo, radarPoints, tasteAxes,
 } from './lib/origin';
 import './guide.css';
 import './origin.css';
@@ -196,7 +196,7 @@ function RegionDetail({ region }: { region: Region }) {
           <Radar profile={region.profile} className="w-[46%] max-w-[180px] shrink-0" />
           <ul className="o-notes is-live flex-1">
             {region.typicalNotes.map((n, i) => (
-              <li key={n} className="o-note" style={{ ['--i' as string]: i }}><b aria-hidden="true">{emojiFor(n)}</b>{n}</li>
+              <li key={n} className="o-note" style={{ ['--i' as string]: i }}><b aria-hidden="true" dangerouslySetInnerHTML={{ __html: noteIconSvg(n) }} />{n}</li>
             ))}
           </ul>
         </div>
