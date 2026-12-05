@@ -1,0 +1,66 @@
+/* Oynanabilir dünya haritası. Renkler değişkenle (web: vişne, uygulama: Espresso Noir). */
+.wm { position: relative; overflow: hidden; border-radius: var(--wm-radius, 28px); background: var(--wm-sea, #2a0509); user-select: none; -webkit-user-select: none; }
+.wm__svg { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline: none; }
+.wm.is-zoomed .wm__svg { touch-action: none; }
+.wm.is-dragging .wm__svg { cursor: grabbing; }
+.wm__sea { fill: var(--wm-sea, #2a0509); }
+.wm__belt { fill: var(--wm-belt, rgb(247 236 219 / 0.05)); }
+.wm__tropic { fill: none; stroke: var(--wm-accent, #c99f78); stroke-opacity: 0.45; stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
+.wm__land path { fill: var(--wm-land, rgb(247 236 219 / 0.13)); stroke: var(--wm-border, rgb(42 5 9 / 0.9)); stroke-width: 0.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.wm__land .wm__c { fill: var(--wm-coffee, #c99f78); cursor: pointer; transition: fill 250ms; }
+.wm__land .wm__c:hover { fill: var(--wm-coffee-hi, #e4c09a); }
+.wm__land .wm__c.is-on { fill: var(--wm-on, #f7ecdb); }
+.wm__trail { fill: none; stroke: var(--wm-ink, #f7ecdb); stroke-opacity: 0.4; stroke-width: calc(var(--wm-u, 0.3) * 1.4); stroke-dasharray: calc(var(--wm-u, 0.3) * 3) calc(var(--wm-u, 0.3) * 6); }
+.wm__line { fill: none; stroke: var(--wm-ink, #f7ecdb); stroke-width: calc(var(--wm-u, 0.3) * 2.6); stroke-linecap: round; }
+.wm__bean { fill: #8a5a36; stroke: var(--wm-ink, #f7ecdb); stroke-width: 1.2; }
+.wm__crease { fill: none; stroke: var(--wm-ink, #f7ecdb); stroke-width: 1; }
+.wm__home { fill: var(--wm-ink, #f7ecdb); stroke: var(--wm-sea, #2a0509); stroke-width: 1.5; }
+.wm__home-pulse { fill: var(--wm-ink, #f7ecdb); opacity: 0.25; }
+.wm__home-label, .wm__label { font: 600 12px/1 'Inter Variable', system-ui, sans-serif; fill: var(--wm-ink, #f7ecdb); paint-order: stroke; stroke: var(--wm-sea, #2a0509); stroke-width: 3.5px; stroke-linejoin: round; }
+.wm__pin { cursor: pointer; outline: none; }
+.wm__dot { fill: var(--wm-sea, #2a0509); stroke: var(--wm-ink, #f7ecdb); stroke-width: 1.6; transition: fill 250ms; }
+.wm__core { fill: var(--wm-ink, #f7ecdb); }
+.wm .map-pin__wave { fill: none; stroke: var(--wm-ink, #f7ecdb); stroke-width: 1; }
+.wm__label { opacity: 0; transition: opacity 200ms; pointer-events: none; }
+.wm__pin:hover .wm__label, .wm__pin:focus-visible .wm__label, .wm__pin.is-on .wm__label, .wm.is-close .wm__label { opacity: 1; }
+.wm__pin.is-on .wm__dot { fill: var(--wm-accent, #c99f78); }
+.wm__pin.is-on .map-pin { scale: 1.5; transition: scale 400ms cubic-bezier(.34,1.56,.64,1); }
+.wm__pin:focus-visible .wm__dot { stroke-width: 3; }
+
+.wm__ui { position: absolute; left: 14px; top: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; pointer-events: none; }
+.wm__ui > * { pointer-events: auto; }
+.wm__zoom { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--wm-ui, rgb(247 236 219 / 0.95)); box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); }
+.wm__zoom button { width: 40px; height: 40px; border: 0; background: transparent; color: var(--wm-ui-ink, #5c0a16); font: 600 20px/1 'Inter Variable', system-ui, sans-serif; cursor: pointer; }
+.wm__zoom button + button { border-top: 1px solid rgb(0 0 0 / 0.08); }
+.wm__zoom button:hover { background: rgb(0 0 0 / 0.06); }
+.wm__hint { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; margin: 0; padding: 7px 14px; border-radius: 999px; background: rgb(0 0 0 / 0.4); color: var(--wm-ink, #f7ecdb); font: 500 12px/1 'Inter Variable', system-ui, sans-serif; pointer-events: none; transition: opacity 400ms; white-space: nowrap; }
+.wm.is-active .wm__hint { opacity: 0; }
+.wm.is-hinting .wm__hint { opacity: 1; }
+.wm-views { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+.wm-views::-webkit-scrollbar { display: none; }
+.wm-views button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--wm-views-line, rgb(127 127 127 / 0.35)); background: transparent; color: var(--wm-views-ink, currentColor); font: 500 13px/1 'Inter Variable', system-ui, sans-serif; cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
+.wm-views button:hover { border-color: var(--wm-accent, #c99f78); }
+.wm-views button:active { background: rgb(127 127 127 / 0.15); }
+
+/* Küçük bölge kartı */
+.wm__card { position: absolute; left: 0; top: 0; z-index: 5; width: 210px; padding: 12px 14px 12px; border-radius: 18px; background: var(--wm-card, #fffaf2); color: var(--wm-card-ink, #2b1b17); box-shadow: 0 18px 40px rgb(0 0 0 / 0.35); font: 400 13px/1.35 'Inter Variable', system-ui, sans-serif; will-change: transform; }
+.wm__card[hidden] { display: none; }
+.wm__card::after { content: ''; position: absolute; left: var(--ax, 50%); bottom: -6px; width: 12px; height: 12px; translate: -50% 0; rotate: 45deg; background: inherit; border-radius: 2px; }
+.wm__card.is-below::after { bottom: auto; top: -6px; }
+.wm__card.is-away { opacity: 0; pointer-events: none; }
+.wm__card-x { position: absolute; right: 6px; top: 4px; width: 26px; height: 26px; border: 0; background: none; color: inherit; opacity: 0.5; font-size: 18px; cursor: pointer; }
+.wmc__cap { margin: 0; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
+.wmc__name { margin: 2px 0 6px; font: 800 18px/1.05 var(--wm-display, 'Unbounded Variable', system-ui, sans-serif); text-transform: uppercase; }
+.wmc__notes { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+.wmc__notes span { padding: 3px 7px; border-radius: 99px; background: var(--wm-card-chip, #f1e2cb); font-size: 11.5px; }
+.wmc__bars { display: grid; gap: 4px; margin-bottom: 8px; }
+.wmc__bar { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 6px; }
+.wmc__bar em { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.65; }
+.wmc__bar i { height: 5px; border-radius: 9px; background: linear-gradient(90deg, var(--wm-card-accent, #5c0a16) calc(var(--v) * 100%), var(--wm-card-track, rgb(0 0 0 / 0.1)) 0); }
+.wmc__more { border: 0; padding: 0; background: none; color: var(--wm-card-accent, #5c0a16); font: 600 13px/1 'Inter Variable', system-ui, sans-serif; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .wm__card { transition: opacity 200ms; }
+  .wm__card.is-pop { animation: wmc-pop 380ms cubic-bezier(.34,1.56,.64,1); }
+}
+@keyframes wmc-pop { from { opacity: 0; scale: 0.85; } }
+@media (max-width: 600px) { .wm__card { width: 178px; padding: 10px 12px; } .wmc__name { font-size: 16px; } .wmc__bars { gap: 3px; } }

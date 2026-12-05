@@ -228,11 +228,19 @@ export function validateNewPassword(v: string): string | undefined {
 /** "from" state'i: yalnızca uygulama içi, giriş akışı dışı yollar. */
 export function safeReturnPath(from: unknown): string {
   if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//')) return '/';
-  if (/^\/(giris|kayit|hosgeldin)(\/|$|\?)/.test(from)) return '/';
+  if (/^\/(giris|kayit|hosgeldin|sifre-yenile)(\/|$|\?)/.test(from)) return '/';
   return from;
+}
+
+/** E-postadaki bağlantı: /app/sifre-yenile#token=… (jeton URL parçasında, sunucuya/yönlendirmeye gitmez). */
+export function readResetToken(hash: string): string | undefined {
+  const token = new URLSearchParams(hash.replace(/^#/, '')).get('token')?.trim();
+  return token && /^[A-Za-z0-9_-]{20,200}$/.test(token) ? token : undefined;
 }
 
 export interface AuthLocationState {
   from?: string;
   email?: string;
+  /** Girişte "Şifremi unuttum" penceresi açık gelsin (örn. süresi dolmuş sıfırlama bağlantısından) */
+  forgot?: boolean;
 }

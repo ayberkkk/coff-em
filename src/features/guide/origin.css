@@ -1,0 +1,98 @@
+/* "Kahve nereden gelir?" — uygulama ve web rehberinin ortak animasyonları.
+   Renkler değişkenle: --o-ink (çizgi), --o-accent, --o-cherry, --o-bean, --o-paper. */
+.o-icon { display: block; width: 100%; height: 100%; overflow: visible; }
+.o-icon * { vector-effect: non-scaling-stroke; }
+.o-stem { fill: none; stroke: var(--o-ink); stroke-width: 1.6; stroke-linecap: round; }
+.o-leaf { fill: var(--o-leaf, #6f8a4e); }
+.o-cherry { fill: var(--o-cherry, #b3262e); transform-box: fill-box; transform-origin: center; }
+.o-shine { fill: #fff; opacity: 0.45; }
+.o-bean__body { fill: var(--o-bean, #7a4a2b); stroke: var(--o-ink); stroke-width: 1.2; }
+.o-bean__crease { fill: none; stroke: var(--o-ink); stroke-width: 1.2; stroke-linecap: round; }
+.o-sun circle { fill: var(--o-sun, #e7b04a); }
+.o-sun path { stroke: var(--o-sun, #e7b04a); stroke-width: 1.6; stroke-linecap: round; }
+.o-bed, .o-saucer { stroke: var(--o-ink); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.o-vapor, .o-steam { fill: none; stroke: var(--o-ink); stroke-width: 1.3; stroke-linecap: round; opacity: 0.5; }
+.o-flame path { fill: var(--o-flame, #e07a2e); }
+.o-flame .o-flame__in { fill: var(--o-sun, #f2c45a); }
+.o-cup { fill: var(--o-paper, #fffaf2); stroke: var(--o-ink); stroke-width: 1.6; }
+.o-cup__handle { fill: none; stroke: var(--o-ink); stroke-width: 1.6; }
+.o-coffee { fill: var(--o-bean, #7a4a2b); }
+
+/* Radar (tat pusulası) */
+.o-radar { display: block; width: 100%; height: auto; overflow: visible; }
+.o-radar__grid { fill: none; stroke: var(--o-line); stroke-width: 0.6; }
+.o-radar__axis { stroke: var(--o-line); stroke-width: 0.6; }
+.o-radar__shape { fill: color-mix(in srgb, var(--o-accent) 28%, transparent); stroke: var(--o-accent); stroke-width: 1.4; stroke-linejoin: round; }
+.o-radar__dot { fill: var(--o-accent); }
+.o-radar__label { font: 600 6.5px/1 'Inter Variable', system-ui, sans-serif; fill: var(--o-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Nota çipleri + tat çubukları */
+.o-notes { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.o-note { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px 7px 9px; border-radius: 999px; font-size: 14px; line-height: 1; background: var(--o-chip); color: var(--o-text); }
+.o-note b { font-size: 16px; font-weight: 400; }
+.o-bars { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px 14px; margin: 0; }
+.o-bars dt { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--o-muted); }
+.o-bars dd { margin: 0; }
+.o-bar { position: relative; height: 8px; border-radius: 99px; background: var(--o-line); overflow: hidden; }
+.o-bar > i { position: absolute; inset: 0; border-radius: inherit; background: var(--o-accent); transform-origin: left; transform: scaleX(var(--v)); }
+.o-bars .o-val { font-size: 12px; color: var(--o-muted); font-variant-numeric: tabular-nums; }
+.o-proc { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.o-proc li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: baseline; }
+.o-proc b { font-weight: 600; color: var(--o-text); }
+.o-proc span { grid-column: 2; font-size: 14px; color: var(--o-muted); }
+.o-proc li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--o-accent); grid-row: span 2; align-self: start; margin-top: 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Kiraz kabuğu açılır, iki çekirdek ayrılır */
+  .o-icon--kiraz .o-cherry { animation: o-cherry 4.2s var(--o-ease, ease) infinite; }
+  .o-icon--kiraz .o-shine { animation: o-fade 4.2s ease infinite; }
+  .o-icon--kiraz .o-bean--l { animation: o-split-l 4.2s var(--o-ease, ease) infinite; }
+  .o-icon--kiraz .o-bean--r { animation: o-split-r 4.2s var(--o-ease, ease) infinite; }
+  /* Güneş döner, çekirdekler kurur (buhar) */
+  .o-sun { animation: o-spin 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .o-vapor { stroke-dasharray: 10; animation: o-rise 2.4s ease-in-out infinite; }
+  .o-dry { animation: o-bob 3s ease-in-out infinite; }
+  /* Kavurma: yeşilden kahverengiye, alev titrer */
+  .o-roast .o-bean__body { animation: o-roast 5s ease-in-out infinite; }
+  .o-roast { animation: o-jiggle 5s ease-in-out infinite; transform-origin: center; }
+  .o-flame { animation: o-flicker 0.9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  /* Fincan: buhar yükselir */
+  .o-steam { stroke-dasharray: 22; animation: o-steam 2.8s ease-in-out infinite; }
+
+  .is-in .o-note, .o-notes.is-live .o-note { animation: o-pop 520ms cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  .o-bar > i { transform: scaleX(0); transition: transform 1100ms cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--i, 0) * 110ms + 150ms); }
+  .is-in .o-bar > i { transform: scaleX(var(--v)); }
+  .o-stop { opacity: 0; transform: translateY(22px); transition: opacity 600ms, transform 800ms cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--i, 0) * 120ms); }
+  .is-in .o-stop, .o-stop.is-in { opacity: 1; transform: none; }
+  .o-swap { animation: o-swap 520ms cubic-bezier(.22,1,.36,1) both; }
+
+  /* Harita */
+  .map-pin { transform-box: fill-box; transform-origin: center; animation: o-pin-in 700ms cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 110ms + 200ms); }
+  .map-pin__wave { transform-box: fill-box; transform-origin: center; animation: o-wave 2.6s ease-out infinite; animation-delay: calc(var(--i, 0) * 400ms); }
+  .map-drop { animation: o-drop 650ms cubic-bezier(.34,1.56,.64,1) both; }
+  .map-route__draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: o-draw 1100ms cubic-bezier(.65,0,.35,1) 150ms forwards; }
+  .map-home__pulse { transform-box: fill-box; transform-origin: center; animation: o-wave 2.2s ease-out infinite; }
+  .map-route__runner { animation: o-fade-in 300ms 900ms both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-route__runner { display: none; }
+  .o-bar > i { transform: scaleX(var(--v)); }
+}
+@keyframes o-cherry { 0%, 25% { transform: scale(1); opacity: 1; } 45%, 80% { transform: scale(1.35); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes o-fade { 0%, 25% { opacity: .45; } 40%, 85% { opacity: 0; } 100% { opacity: .45; } }
+@keyframes o-split-l { 0%, 30% { translate: 0 0; } 50%, 80% { translate: -7px 2px; } 100% { translate: 0 0; } }
+@keyframes o-split-r { 0%, 30% { translate: 0 0; } 50%, 80% { translate: 7px 2px; } 100% { translate: 0 0; } }
+@keyframes o-spin { to { rotate: 360deg; } }
+@keyframes o-rise { 0% { stroke-dashoffset: 10; opacity: 0; } 40% { opacity: .55; } 100% { stroke-dashoffset: -10; opacity: 0; translate: 0 -6px; } }
+@keyframes o-bob { 50% { translate: 0 -1.5px; } }
+@keyframes o-roast { 0%, 10% { fill: #8fa65a; } 45% { fill: #c79a5b; } 80%, 100% { fill: #5a3420; } }
+@keyframes o-jiggle { 0%, 100% { rotate: 0deg; } 50% { rotate: 6deg; } 52% { rotate: -4deg; } 54% { rotate: 3deg; } }
+@keyframes o-flicker { from { scale: 1 1; } to { scale: 0.88 1.12; } }
+@keyframes o-steam { 0% { stroke-dashoffset: 22; opacity: 0; } 30% { opacity: .6; } 100% { stroke-dashoffset: -22; opacity: 0; } }
+@keyframes o-pop { from { opacity: 0; transform: translateY(8px) scale(.85); } }
+@keyframes o-swap { from { opacity: 0; transform: translateY(10px); } }
+@keyframes o-pin-in { from { opacity: 0; scale: 0; } }
+@keyframes o-wave { 0% { scale: 1; opacity: .8; } 100% { scale: 3.2; opacity: 0; } }
+@keyframes o-drop { 0% { translate: 0 -30px; opacity: 0; } 60% { opacity: 1; } }
+@keyframes o-draw { to { stroke-dashoffset: 0; } }
+@keyframes o-fade-in { from { opacity: 0; } }

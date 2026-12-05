@@ -1,3 +1,4 @@
+import type { PantryItem } from '../content/pantry';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, getSetting, setSetting, type Settings } from '../db/db';
 import { stripBean } from '../db/beans';
@@ -30,5 +31,15 @@ export function useEquipment(): OwnedEquipment[] | undefined {
 
 export async function saveEquipment(list: OwnedEquipment[]) {
   await setSetting('equipment', list);
+  notifyLocalChange();
+}
+
+/** Mutfağındakiler; null = henüz sorulmadı, undefined = yükleniyor. */
+export function usePantry(): PantryItem[] | null | undefined {
+  return useLiveQuery(() => getSetting('pantry'), []);
+}
+
+export async function savePantry(list: PantryItem[]) {
+  await setSetting('pantry', list);
   notifyLocalChange();
 }

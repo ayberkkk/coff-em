@@ -155,6 +155,139 @@ export const PHOTO_CREDITS: PhotoCreditEntry[] = [
     url: 'https://www.pexels.com/photo/a-hot-beverage-with-cinnamon-dusting-5287227/',
     source: 'Pexels',
   },
+  {
+    recipeId: 'dalgona',
+    title: 'Clear drinking glass with white liquid on brown wooden round coaster',
+    author: 'Oana Cristina',
+    url: 'https://unsplash.com/photos/clear-drinking-glass-with-white-liquid-on-brown-wooden-round-coaster-Y13NFX4aEMY',
+    source: 'Unsplash',
+  },
+  {
+    recipeId: 'frappe',
+    title: 'Iced Coffee with Frothy Foam on Wooden Table',
+    author: 'Sóc Năng Động',
+    url: 'https://www.pexels.com/photo/iced-coffee-with-frothy-foam-on-wooden-table-35138945/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'kavanoz-cold-brew',
+    title: 'Cold brew coffee in a mason jar with ice',
+    author: 'Nadia Valko',
+    url: 'https://unsplash.com/photos/cold-brew-coffee-in-a-mason-jar-with-ice-WCmMU38zg1c',
+    source: 'Unsplash',
+  },
+  {
+    recipeId: 'tencerede-kahve',
+    title: 'A kettle sitting on top of a fire pit',
+    author: 'Michael Proctor',
+    url: 'https://unsplash.com/photos/a-kettle-sitting-on-top-of-a-fire-pit-Hw0NzxQWPBQ',
+    source: 'Unsplash',
+  },
+  {
+    recipeId: 'kahveli-muz-shake',
+    title: 'Banana smoothie with a straw and banana on plate',
+    author: 'Gennady Zakharin',
+    url: 'https://unsplash.com/photos/banana-smoothie-with-a-straw-and-banana-on-plate-H_5WGRRZnkQ',
+    source: 'Unsplash',
+  },
+  {
+    recipeId: 'hazir-kahve-mocha',
+    title: 'White ceramic mug on brown wooden table',
+    author: 'Zoe',
+    url: 'https://unsplash.com/photos/white-ceramic-mug-on-brown-wooden-table-gXtvTOs4tzg',
+    source: 'Unsplash',
+  },
+  {
+    recipeId: 'kavanoz-latte',
+    title: 'Refreshing Cold Brew Coffee in Mason Jar',
+    author: 'Tanha Tamanna Syed',
+    url: 'https://www.pexels.com/photo/refreshing-cold-brew-coffee-in-mason-jar-38672465/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'dibek-kahvesi',
+    title: 'Vintage Tea Setting with Floral Print Cup',
+    author: 'betül nur akyürek',
+    url: 'https://www.pexels.com/photo/vintage-tea-setting-with-floral-print-cup-34463053/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'menengic-kahvesi',
+    title: 'Close-up of a Cup of Turkish Coffee Served with Nuts',
+    author: 'Yusuf Kaya',
+    url: 'https://www.pexels.com/photo/close-up-of-a-cup-of-turkish-coffee-served-with-nuts-18179637/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'kakuleli-turk-kahvesi',
+    title: 'Traditional Arabic Coffee Set on Woven Mat',
+    author: 'Saeed Nasser',
+    url: 'https://www.pexels.com/photo/traditional-arabic-coffee-set-on-woven-mat-32148345/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'french-press-latte',
+    title: 'Person Pouring Coffee from a French Press Pot',
+    author: 'Dextar Studio',
+    url: 'https://www.pexels.com/photo/person-pouring-coffee-from-a-french-press-pot-16444384/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'cafe-au-lait',
+    title: 'Close-Up Photograph of a Brown Croissant Beside a Cup of Coffee',
+    author: 'Alesia Talkachova',
+    url: 'https://www.pexels.com/photo/close-up-photograph-of-a-brown-croissant-beside-a-cup-of-coffee-7426478/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'kahve-tonik',
+    title: 'Preparation of an Ice Coffee',
+    author: 'Vitaly Gorbachev',
+    url: 'https://www.pexels.com/photo/preparation-of-an-ice-coffee-12540646/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'balli-tarcinli-kahve',
+    title: 'Photo of a Cup of Coffee Beside a Jar of Honey',
+    author: 'Julissa Pires',
+    url: 'https://www.pexels.com/photo/photo-of-a-cup-of-coffee-beside-a-jar-of-honey-15023080/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'affogato',
+    title: 'Coffee with Ice Creams',
+    author: 'Luis Felipe Pérez',
+    url: 'https://www.pexels.com/photo/coffee-with-ice-creams-19352809/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'vietnam-kahvesi',
+    title: 'Mixed Drinks and Vietnamese Coffee on Table',
+    author: 'Nguyen Duc Toan',
+    url: 'https://www.pexels.com/photo/mixed-drinks-and-vietnamese-coffee-on-table-34889790/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'shakerato',
+    title: 'Elegant Cocktail in Coupe Glass on Bar',
+    author: 'Padli Pradana',
+    url: 'https://www.pexels.com/photo/elegant-cocktail-in-coupe-glass-on-bar-32628049/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'viyana-kahvesi',
+    title: 'Coffee with Cream',
+    author: 'Franco Monsalvo',
+    url: 'https://www.pexels.com/photo/coffee-with-cream-18020336/',
+    source: 'Pexels',
+  },
+  {
+    recipeId: 'buzlu-americano',
+    title: 'A Glass of Iced Americano Coffee',
+    author: 'hellobyesunny',
+    url: 'https://www.pexels.com/photo/a-glass-of-iced-americano-coffee-5741238/',
+    source: 'Pexels',
+  },
 ];
 
 export const RECIPE_PHOTOS: Record<string, RecipePhotos> = Object.fromEntries(
@@ -168,6 +301,12 @@ export const RECIPE_PHOTOS: Record<string, RecipePhotos> = Object.fromEntries(
   ]),
 );
 
+/** Henüz kendi fotoğrafı olmayan tarifler: benzer bir tarifin kapağını ödünç alır (adım fotoğrafları adım türünden gelir). */
+const COVER_FROM: Record<string, string> = {};
+
 export function recipePhotos(recipeId: string): RecipePhotos {
-  return RECIPE_PHOTOS[recipeId] ?? { steps: [] };
+  const own = RECIPE_PHOTOS[recipeId];
+  if (own) return own;
+  const from = COVER_FROM[recipeId];
+  return { steps: [], hero: from ? RECIPE_PHOTOS[from]?.hero : undefined };
 }

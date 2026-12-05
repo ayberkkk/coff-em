@@ -5,6 +5,98 @@
   background: linear-gradient(180deg, rgb(var(--fade-rgb) / 0) 0%, var(--color-ground) 38%);
 }
 
+/* ---------- Demleme modu: kart destesi ---------- */
+/* Odak ekranı: temadan bağımsız koyu (fotoğraflı arka plan üstünde) */
+.brew-root {
+  --color-ground: #0f0d0b; --fade-rgb: 15 13 11;
+  --color-on-surface: #f5efe6; --color-text-2: #cfc3b5; --color-muted: #9c8f82;
+  --color-ivory: #f5efe6; --color-on-ivory: #0f0d0b;
+  --color-accent: #d4ae86; --color-accent-hi: #e8cba8; --color-hl: #d4ae86; --color-secondary: #d4ae86;
+  --color-accent-soft: rgb(212 174 134 / 0.14);
+  --color-raised: #1a1612; --color-raised-2: #1e1915; --color-raised-3: rgb(245 239 230 / 0.07);
+  --color-hairline: #241e19; --color-line: #3a3029;
+  background: #0f0d0b; color: var(--color-on-surface);
+}
+.brew-backdrop { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+.brew-backdrop .photo-box { height: 100%; transform: scale(1.15); filter: blur(28px) saturate(1.2) brightness(0.45); }
+.brew-backdrop::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgb(15 13 11 / 0.35), rgb(15 13 11 / 0.7) 60%, var(--color-ground)); }
+
+/* hikâye çubukları */
+.brew-seg { position: relative; flex: 1; height: 3px; border-radius: 3px; background: rgb(245 239 230 / 0.18); overflow: hidden; }
+.brew-seg::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform 300ms ease-out; }
+.brew-seg.is-done::after { transform: scaleX(1); opacity: 0.75; }
+.brew-seg.is-now::after { transform: scaleX(1); }
+
+/* kart + arkadaki iki kart kenarı */
+.brew-card {
+  z-index: 2;
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--color-raised) 92%, transparent);
+  border: 1px solid rgb(245 239 230 / 0.1);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45), 0 2px 0 rgb(245 239 230 / 0.04) inset;
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: grab;
+}
+.brew-card:active { cursor: grabbing; }
+.brew-deck[data-peek='1'] { margin-bottom: 12px; }
+.brew-deck[data-peek='2'] { margin-bottom: 22px; }
+.brew-ghost { position: absolute; inset: 0; border-radius: 32px; border: 1px solid rgb(245 239 230 / 0.14); background: #241e19; }
+.brew-ghost-1 { transform: translateY(12px) scale(0.95); opacity: 0.9; z-index: 1; }
+.brew-ghost-2 { transform: translateY(22px) scale(0.9); opacity: 0.55; z-index: 0; }
+
+.brew-card.is-fly-left { transform: translateX(-125%) rotate(-14deg); opacity: 0; transition: transform 230ms ease-in, opacity 230ms ease-in; }
+.brew-card.is-fly-right { transform: translateX(125%) rotate(14deg); opacity: 0; transition: transform 230ms ease-in, opacity 230ms ease-in; }
+@media (prefers-reduced-motion: no-preference) {
+  .brew-card.is-in-next { animation: brew-in-next 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .brew-card.is-in-prev { animation: brew-in-prev 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes brew-in-next { from { transform: translateY(14px) scale(0.95); opacity: 0.6; } }
+@keyframes brew-in-prev { from { transform: translateX(-110%) rotate(-10deg); opacity: 0; } }
+
+.brew-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 46px; height: 46px; padding: 0 10px; border-radius: 16px;
+  background: var(--color-accent); color: #0f0d0b;
+  font-family: var(--font-serif); font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.3);
+}
+.brew-chip dd, .brew-chip {
+  display: inline-flex; align-items: baseline; gap: 1px;
+  border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums;
+  color: var(--color-on-surface); background: var(--color-raised-3, rgb(245 239 230 / 0.06));
+}
+.brew-chip dd { padding: 0; background: none; }
+.brew-panel { border-radius: 22px; padding: 16px; background: rgb(0 0 0 / 0.22); border: 1px solid var(--color-hairline); }
+.brew-panel.is-done { border-color: color-mix(in srgb, var(--color-accent) 55%, transparent); }
+
+/* sayaç halkası */
+.brew-ring-track { fill: none; stroke: var(--color-hairline); stroke-width: 6; }
+.brew-ring-fill { fill: none; stroke: var(--color-accent); stroke-width: 6; stroke-linecap: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .brew-ring.is-running { animation: brew-breathe 2.4s ease-in-out infinite; }
+}
+@keyframes brew-breathe { 50% { transform: scale(1.035); } }
+
+/* bitiş: krema taneleri saçılır */
+.brew-burst { position: absolute; left: 50%; top: 34%; width: 0; height: 0; pointer-events: none; }
+.brew-burst span {
+  position: absolute; width: 9px; height: 13px; border-radius: 50%;
+  background: var(--color-accent); opacity: 0;
+  --a: calc(var(--i) * 25.7deg);
+}
+.brew-burst span:nth-child(3n) { background: #f5efe6; width: 6px; height: 6px; }
+.brew-burst span:nth-child(3n+1) { background: #8a5a35; }
+@media (prefers-reduced-motion: no-preference) {
+  .brew-burst span { animation: brew-burst 1100ms cubic-bezier(0.2, 0.8, 0.3, 1) both; animation-delay: calc(var(--i) * 18ms); }
+}
+@keyframes brew-burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-150px) rotate(180deg) scale(1); }
+}
+
 /* İnce krema ilerleme çizgisi */
 .brew-progress { background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 60%, #000), var(--color-accent)); }
 
@@ -24,3 +116,22 @@
 .recipe-specs > div:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--color-hairline); }
 .recipe-specs dd { font-family: var(--font-serif); font-size: 26px; line-height: 1.05; color: var(--color-on-surface); font-variant-numeric: tabular-nums; }
 .recipe-specs dd.prose { font-family: var(--font-sans); font-size: 15px; line-height: 1.35; font-weight: 500; }
+.brew-card .photo-fade-bottom::after { background: linear-gradient(180deg, transparent 45%, var(--color-raised) 100%); }
+
+/* ---------- Bölgeler: ortak origin.css değişkenleri (uygulama teması) ---------- */
+.origin {
+  --o-ink: var(--color-on-surface); --o-accent: var(--color-accent); --o-line: var(--color-line);
+  --o-muted: var(--color-muted); --o-text: var(--color-on-surface); --o-chip: var(--color-raised-2);
+  --o-paper: var(--color-raised); --o-bean: #8a5a36; --o-ease: cubic-bezier(.22,1,.36,1);
+}
+.world-map {
+  --wm-sea: var(--color-ground); --wm-land: color-mix(in srgb, var(--color-on-surface) 10%, transparent);
+  --wm-border: var(--color-ground); --wm-coffee: color-mix(in srgb, var(--color-accent) 70%, transparent);
+  --wm-coffee-hi: var(--color-accent); --wm-on: var(--color-on-surface); --wm-ink: var(--color-on-surface);
+  --wm-accent: var(--color-accent); --wm-ui: var(--color-raised); --wm-ui-ink: var(--color-on-surface);
+  --wm-belt: var(--color-accent-soft); --wm-radius: 0;
+  border-block: 1px solid var(--color-hairline);
+}
+.world-map { --wm-card: var(--color-raised); --wm-card-ink: var(--color-on-surface); --wm-card-chip: var(--color-raised-2); --wm-card-accent: var(--color-accent); }
+.world-map { --wm-card-track: var(--color-line); }
+.world-map + .wm-views { padding-inline: var(--spacing-gutter-md, 16px); color: var(--color-on-surface); --wm-views-line: var(--color-line); }

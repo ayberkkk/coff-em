@@ -54,6 +54,11 @@ const RULES: Rule[] = [
   ['pour', has(/dök|doldur|gezdir|tamamla/)],
   ['add-coffee', has(/kahve\p{L}* [^.]*(koy|ekle)/u)],
   ['pour', has(/koy|ekle/)],
+  // Ev tarifleri (dalgona, frappe, shake…): yukarıdakilerin hiçbiri tutmazsa
+  ['heat', has(/demle(?!n)/)],
+  ['stir', has(/çırp|çalkala|pompala|blender|pürüzsüz|erit/)],
+  ['serve', has(/serp|süsle/)],
+  ['pour', has(/yerleştir/)],
 ];
 
 export function normalizeStepText(text: string): string {

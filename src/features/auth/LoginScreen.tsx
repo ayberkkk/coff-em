@@ -3,13 +3,13 @@ import { useLocation, useNavigate } from 'react-router';
 import { imageFor } from '../../content/images';
 import { authErrorMessage, login } from '../../db/auth';
 import { accountName, useAccount } from '../../hooks/useAccount';
-import { Button, ButtonLink } from '../../components/ui';
+import { ButtonLink } from '../../components/ui';
 import { AuthShell } from './AuthShell';
 import { AlreadySignedIn } from './AlreadySignedIn';
 import { AuthIcon } from './AuthIcon';
 import { ErrorSummary, OfflineNotice, PasswordField, safeReturnPath, SubmitButton, TextField, useOnline, validateEmail, type AuthLocationState } from './fields';
 import { flash } from './flash';
-import { Sheet } from './Sheet';
+import { ForgotPasswordSheet } from './ForgotPasswordSheet';
 
 const IDS = { email: 'li-email', password: 'li-password' } as const;
 
@@ -28,7 +28,7 @@ export function LoginScreen() {
   const [server, setServer] = useState<{ message: string; n: number }>();
   // Kullanıcı yeniden yazmaya başlayınca eski sunucu hatası kalksın.
   const clearServer = () => server && setServer(undefined);
-  const [forgot, setForgot] = useState(false);
+  const [forgot, setForgot] = useState(!!state.forgot);
   const done = useRef(false);
 
   const errors: Record<string, string | undefined> = {
@@ -133,7 +133,6 @@ export function LoginScreen() {
         </SubmitButton>
       </form>
 
-
       <div className="mt-auto flex flex-col gap-gutter-md pt-gutter-md">
         <div className="flex items-center gap-gutter-sm text-[12px] text-muted" aria-hidden>
           <span className="h-px flex-1 bg-hairline" />
@@ -147,30 +146,7 @@ export function LoginScreen() {
         <p className="text-center text-[12px] leading-[18px] text-muted">Hesabın açık başka bir cihazın varsa şifresiz bağlanabilirsin.</p>
       </div>
 
-      <Sheet open={forgot} onClose={() => setForgot(false)} kicker="Şifremi unuttum" title={<>Şimdilik <em>sıfırlama</em> yok</>}>
-        <p className="text-[16px] leading-[25px] text-text-2">
-          E-postayla şifre sıfırlamayı henüz yapamıyoruz. Ama hesabın açık olan başka bir cihazın varsa, eşleştirme koduyla bu cihazı ona bağlayabilirsin:
-        </p>
-        <ol className="hairline-list flex flex-col border-y border-hairline text-[14px] leading-[21px] text-text-2">
-          <li className="flex items-start gap-gutter-md py-gutter-md">
-            <span className="serif-outline w-7 shrink-0 text-[34px] leading-[0.9]" aria-hidden>1</span>
-            <span>Diğer cihazda <b className="font-medium text-on-surface">Ben → Cihazlar ve senkron</b>'dan “Eşleştirme kodu al”.</span>
-          </li>
-          <li className="flex items-start gap-gutter-md py-gutter-md">
-            <span className="serif-outline w-7 shrink-0 text-[34px] leading-[0.9]" aria-hidden>2</span>
-            <span>Bu cihazda aynı yerde “Kodum var”a dokunup kodu yaz. Kayıtların bu cihaza da gelir.</span>
-          </li>
-        </ol>
-        <div className="flex flex-col gap-gutter-sm">
-          <ButtonLink to="/ben#cihazlar" variant="primary" block onClick={() => setForgot(false)}>
-            <AuthIcon name="devices" className="text-xl" />
-            Cihazlar'a git
-          </ButtonLink>
-          <Button variant="ghost" block onClick={() => setForgot(false)}>
-            Tamam, hatırladım
-          </Button>
-        </div>
-      </Sheet>
+      <ForgotPasswordSheet open={forgot} onClose={() => setForgot(false)} initialEmail={email.trim()} />
     </AuthShell>
   );
 }

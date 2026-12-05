@@ -79,6 +79,14 @@ npm run build                 # → dist/
 docker compose up -d --build  # http://localhost:8080  (landing /, uygulama /app, API /api)
 ```
 
+### E-posta (şifre sıfırlama)
+
+"Şifremi unuttum" 30 dk geçerli, tek kullanımlık bir bağlantı e-postalar (`/app/sifre-yenile#token=…`; jeton URL parçasında, sunucuda yalnızca SHA-256 özeti tutulur). Yeni şifre belirlenince hesabın **tüm cihazları çıkış yapar**, bağlantıyı açan cihaz giriş yapmış olur.
+
+- Yerelde `docker compose up -d` **Mailpit**'i de açar: API'nin gönderdiği her e-posta **http://localhost:8025**'te görünür, dışarı hiçbir şey gitmez.
+- `SMTP_URL` hiç yoksa (örn. API'yi compose dışında `cd server && npm run dev` ile çalıştırırken) e-posta gönderilmez; geliştirmede bağlantıyla birlikte API konsoluna yazılır, üretimde yalnızca uyarı loglanır.
+- Ortam değişkenleri (`api` servisi): `SMTP_URL` (varsayılan `smtp://mailpit:1025`), `MAIL_FROM` (`Coff'em <no-reply@coffem.local>`), `APP_URL` (bağlantıların kökü, varsayılan `http://localhost:8080`).
+
 ## Sunucuya kurulum
 
 1. Repoyu sunucuya al, `.env` oluştur (güçlü bir `POSTGRES_PASSWORD`).
@@ -86,9 +94,10 @@ docker compose up -d --build  # http://localhost:8080  (landing /, uygulama /app
 3. `docker-compose.yml` içinde üretim için:
    - `db` servisindeki `ports` bloğunu **sil** (Postgres dışarı açılmasın).
    - `api` servisindeki `ports` bloğunu **sil** — API'ye yalnızca nginx üzerinden erişilmeli (rate limit `X-Real-IP`'ye güveniyor).
-4. `docker compose up -d --build`.
-5. TLS: `deploy/nginx.conf` içindeki `DEĞİŞTİR` işaretli satırları (server_name, root) düzenle ve yorumdaki 443/HTTP→HTTPS bloğunu aç; ya da önünde ayrı bir reverse proxy (Caddy/Traefik/host nginx) varsa `web` servisini ona bağla. PWA kurulumu ve Service Worker için **HTTPS şart**.
-6. Domain: `index.html`, `public/robots.txt`, `public/sitemap.xml` içindeki `TODO(domain)` (`https://coffem.wutify.com/`) yer tutucusunu gerçek alan adıyla değiştir.
+4. E-posta: `.env`'de gerçek bir SMTP ver — `SMTP_URL=smtps://kullanici:sifre@smtp.saglayici.com:465` (ya da `smtp://…:587`), `MAIL_FROM` (SPF/DKIM'i ayarlı bir alan adından, örn. `Coff'em <no-reply@coffem.wutify.com>`), `APP_URL=https://alan-adin`. `docker-compose.yml`'den `mailpit` servisini **sil**.
+5. `docker compose up -d --build`.
+6. TLS: `deploy/nginx.conf` içindeki `DEĞİŞTİR` işaretli satırları (server_name, root) düzenle ve yorumdaki 443/HTTP→HTTPS bloğunu aç; ya da önünde ayrı bir reverse proxy (Caddy/Traefik/host nginx) varsa `web` servisini ona bağla. PWA kurulumu ve Service Worker için **HTTPS şart**.
+7. Domain: `index.html`, `public/robots.txt`, `public/sitemap.xml` içindeki `TODO(domain)` (`https://coffem.wutify.com/`) yer tutucusunu gerçek alan adıyla değiştir.
 
 nginx kendi sunucunda docker dışında çalışacaksa `deploy/nginx.conf`'u doğrudan kullanabilirsin: `root`'u `dist/` yoluna, `/api` upstream'ini API adresine çevir.
 

@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { drinks, recipes } from '../../content';
 import { recommend, type SuggestInput, type Suggestion } from '../../engine';
 import { useEntries } from '../../hooks/useEntries';
+import { usePantry } from '../../hooks/useBeans';
 import { ButtonLink, IconButton, SectionHeader } from '../../components/ui';
 import { parseSuggestQuery } from './query';
 import { KeyPhoto, Photo, drinkPhoto, recipeHeroPhoto } from '../../components/Photo';
@@ -26,9 +27,11 @@ export function ResultScreen() {
   const entries = useEntries();
   const search = params.toString();
   const input = useMemo(() => parseSuggestQuery(new URLSearchParams(search)), [search]);
+  const pantry = usePantry();
+  // Mutfak kayıtlıysa yalnızca malzemesi evde olan tarifler önerilir.
   const result = useMemo(
-    () => (input && entries ? recommend(input, { drinks, recipes, entries, now: new Date() }) : undefined),
-    [input, entries],
+    () => (input && entries && pantry !== undefined ? recommend({ ...input, pantry }, { drinks, recipes, entries, now: new Date() }) : undefined),
+    [input, entries, pantry],
   );
 
   if (!input) return <Navigate to="/oner" replace />;

@@ -6,7 +6,7 @@ import type { Sql } from '../src/db';
 const generous = { capacity: 10_000, refillPerSec: 10_000 };
 
 export function makeApp(sql: Sql, opts: Partial<AppOptions> = {}) {
-  const app = createApp({ sql, log: () => {}, ...opts, rateLimits: { register: generous, claim: generous, signup: generous, login: generous, loginEmail: generous, password: generous, ...opts.rateLimits } });
+  const app = createApp({ sql, log: () => {}, ...opts, rateLimits: { register: generous, claim: generous, signup: generous, login: generous, loginEmail: generous, password: generous, resetRequest: generous, resetRequestEmail: generous, resetConfirm: generous, ...opts.rateLimits } });
 
   const req = (path: string, init: RequestInit & { key?: string; json?: unknown } = {}) => {
     const headers = new Headers(init.headers);

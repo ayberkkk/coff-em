@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { SyncBean, SyncEntry } from '../../shared/sync';
 import type { Equipment } from '../content/types';
+import type { PantryItem } from '../content/pantry';
 
 /** 1 = sunucuya gönderilmeyi bekliyor. (IndexedDB boolean indeksleyemez, bu yüzden sayı.) */
 export type Dirty = 0 | 1;
@@ -57,11 +58,14 @@ export interface Settings {
   caffeineLimitMg: number;
   /** Ekipmanlarım ('none' hariç) */
   equipment: Exclude<Equipment, 'none'>[];
+  /** Mutfağındakiler; null = henüz sorulmadı */
+  pantry: PantryItem[] | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   caffeineLimitMg: 400,
   equipment: [],
+  pantry: null,
 };
 
 export type SettingKey = keyof Settings;

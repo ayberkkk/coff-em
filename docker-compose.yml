@@ -36,6 +36,12 @@ services:
       PORT: "8787"
       # İstemci IP'si (rate limit için) nginx'in X-Real-IP başlığından okunur.
       TRUST_PROXY: "1"
+      # Şifre sıfırlama e-postaları. Varsayılan: yerel Mailpit (http://localhost:8025'te görüntülenir).
+      # Üretimde .env'de gerçek SMTP_URL ver (örn. smtps://kullanici:sifre@smtp.saglayici.com:465).
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      MAIL_FROM: "${MAIL_FROM:-Coff'em <no-reply@coffem.local>}"
+      # E-postadaki bağlantıların kökü (kullanıcının açtığı adres).
+      APP_URL: ${APP_URL:-http://localhost:8080}
     ports:
       - "127.0.0.1:8787:8787"
     healthcheck:
@@ -44,6 +50,14 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
+
+  # Yalnızca yerel geliştirme: giden e-postaları yakalar, hiçbirini dışarı göndermez.
+  # Arayüz: http://localhost:8025 · SMTP: mailpit:1025 (yalnızca compose ağı). Üretimde bu servisi sil.
+  mailpit:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
 
   web:
     image: nginx:alpine

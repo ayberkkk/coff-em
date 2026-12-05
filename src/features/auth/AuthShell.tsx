@@ -33,31 +33,34 @@ export function AuthShell({
 }) {
   const nav = useNavigate();
   return (
-    <div className="auth-scope -mx-page-margin flex flex-1 flex-col">
-      <div className="photo-fade relative -mt-[env(safe-area-inset-top)] h-[calc(230px+env(safe-area-inset-top))] shrink-0 overflow-hidden">
+    <div className="auth-scope auth-full relative -mx-page-margin -mt-[env(safe-area-inset-top)] flex min-h-dvh flex-1 flex-col">
+      {/* ekranı kaplayan fotoğraf; kaydırınca yerinde kalır, alttan zemine koyulaşır */}
+      <div className="auth-full-bg" aria-hidden={false}>
         <div className="auth-hero absolute inset-0">
           <Photo src={photo.src} alt={photo.alt} ratio="none" priority sizes="(max-width: 448px) 100vw, 448px" className="h-full w-full" />
         </div>
-        <div className="over-abs inset-x-page-margin top-[calc(env(safe-area-inset-top)+16px)] flex items-center justify-between">
-          {back ? (
-            <IconButton
-              icon="arrow_back"
-              label="Geri"
-              variant="glass"
-              onClick={() => (typeof back === 'string' ? nav(back) : window.history.length > 1 ? nav(-1) : nav('/'))}
-            />
-          ) : (
-            <span />
-          )}
-          <span className="serif text-[24px] leading-none text-ivory">Coff'em</span>
-        </div>
+        <div className="auth-full-shade absolute inset-0" aria-hidden />
       </div>
 
-      <div className="auth-stagger relative z-[2] -mt-20 flex flex-1 flex-col gap-gutter-md px-page-margin pb-[calc(32px+env(safe-area-inset-bottom))]">
+      <div className="relative z-[2] flex items-center justify-between px-page-margin pt-[calc(env(safe-area-inset-top)+16px)]">
+        {back ? (
+          <IconButton
+            icon="arrow_back"
+            label="Geri"
+            variant="glass"
+            onClick={() => (typeof back === 'string' ? nav(back) : window.history.length > 1 ? nav(-1) : nav('/'))}
+          />
+        ) : (
+          <span />
+        )}
+        <span className="serif text-[24px] leading-none text-ivory">Coff'em</span>
+      </div>
+
+      <div className="auth-stagger relative z-[2] mt-auto flex flex-col gap-gutter-md px-page-margin pt-[min(14dvh,120px)] pb-[calc(28px+env(safe-area-inset-bottom))]">
         <div className="flex flex-col gap-gutter-sm">
           <span className="cap text-accent">{kicker}</span>
-          <h1 className="font-display text-[46px] leading-[0.95] tracking-[-0.01em] text-on-surface">{title}</h1>
-          {lede && <p className="max-w-[36ch] pt-1 text-[15px] leading-[23px] text-text-2">{lede}</p>}
+          <h1 className="font-display text-[48px] leading-[0.95] tracking-[-0.01em] text-ivory">{title}</h1>
+          {lede && <p className="max-w-[36ch] pt-1 text-[15px] leading-[23px] text-ivory/75">{lede}</p>}
         </div>
 
         {mode && (

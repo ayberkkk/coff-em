@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CoffemDB, getMeta, setSetting } from './db';
 import { addEntry, listEntries } from './entries';
 import { syncNow, SyncError } from './sync';
-import { authErrorMessage, changePassword, getAccount, login, logout, PendingChangesError, pendingCount, refreshAccount, signup } from './auth';
+import { authErrorMessage, changePassword, confirmPasswordReset, getAccount, login, logout, PendingChangesError, pendingCount, refreshAccount, requestPasswordReset, signup } from './auth';
 import { createFakeServer } from './fakeServer';
 
 const base = { name: 'V60', place: { kind: 'home' as const }, rating: 4 as const, tags: [], caffeineMg: 150, favorite: false, neverAgain: false };
@@ -100,5 +100,49 @@ describe('hesap (istemci)', () => {
     // Tekrar giriş: kayıt geri gelir
     await login('c@example.com', PW, deps(a));
     expect(await listEntries(a)).toHaveLength(1);
+  });
+
+  it('şifre sıfırlama: bilinmeyen e-posta sessiz; bağlantıyla yeni şifre, diğer cihazlar çıkar, bu cihaz girer', async () => {
+    const a = await newDb();
+    await addEntry({ ...base, name: 'Hesaptaki' }, a);
+    await signup({ email: 'r@example.com', password: PW, displayName: 'Rana' }, deps(a));
+    const aKey = await getMeta<string>('deviceKey', a);
+
+    await expect(requestPasswordReset('yok@example.com', deps(a))).resolves.toBeUndefined();
+    expect(server.resetMails).toHaveLength(0);
+    await requestPasswordReset('R@example.com', deps(a));
+    expect(server.resetMails).toHaveLength(1);
+    const { token } = server.resetMails[0];
+
+    // Bağlantı başka (anonim) bir cihazda açılır
+    const b = await newDb();
+    await addEntry({ ...base, name: 'Anonim' }, b);
+    await syncNow(deps(b));
+    const acc = await confirmPasswordReset(token, 'yepyeni-sifre', deps(b));
+    expect(acc).toMatchObject({ email: 'r@example.com', displayName: 'Rana' });
+    expect(await getAccount(deps(b))).toEqual(acc);
+    expect(server.userOf(aKey!)).toBeUndefined(); // eski cihaz çıkış yaptı
+    expect((await listEntries(b)).map((e) => e.name).sort()).toEqual(['Anonim', 'Hesaptaki']);
+
+    // Jeton tek kullanımlık; Türkçe mesaj
+    const err = await confirmPasswordReset(token, 'baska-sifre-1', deps(await newDb())).catch((e) => e);
+    expect(err).toBeInstanceOf(SyncError);
+    expect(authErrorMessage(err)).toMatch(/süresi dolmuş ya da daha önce kullanılmış/);
+
+    const c = await newDb();
+    await expect(login('r@example.com', PW, deps(c))).rejects.toMatchObject({ status: 401 });
+    await expect(login('r@example.com', 'yepyeni-sifre', deps(c))).resolves.toMatchObject({ email: 'r@example.com' });
+  });
+
+  it('şifre sıfırlama: süresi dolmuş bağlantı reddedilir, yerel kimlik değişmez', async () => {
+    const a = await newDb();
+    await signup({ email: 's@example.com', password: PW }, deps(a));
+    await requestPasswordReset('s@example.com', deps(a));
+    server.expireResets();
+    const b = await newDb();
+    await syncNow(deps(b));
+    const key = await getMeta<string>('deviceKey', b);
+    await expect(confirmPasswordReset(server.resetMails[0].token, 'yepyeni-sifre', deps(b))).rejects.toMatchObject({ code: 'invalid_or_expired_token' });
+    expect(await getMeta<string>('deviceKey', b)).toBe(key);
   });
 });

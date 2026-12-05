@@ -88,6 +88,7 @@ export default defineConfig({
       input: {
         landing: resolve(import.meta.dirname, 'index.html'),
         app: resolve(import.meta.dirname, 'app/index.html'),
+        rehber: resolve(import.meta.dirname, 'rehber/index.html'),
       },
     },
   },

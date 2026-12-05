@@ -1,9 +1,10 @@
 import { PHOTO_CREDITS } from '../../content/photos';
 import { IMAGE_CREDITS, type ImageCredit, type ImageKey } from '../../content/images';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useCaffeineLimit, useEntries } from '../../hooks/useEntries';
-import { useBeans, useEquipment } from '../../hooks/useBeans';
+import { useBeans, useEquipment, usePantry } from '../../hooks/useBeans';
+import { PantrySection } from '../kitchen/PantrySection';
 import { accountName, useAccount } from '../../hooks/useAccount';
 import { caffeineOnDay, localDateKey, monthStats } from '../../engine';
 import { recipes, regions } from '../../content';
@@ -13,7 +14,7 @@ import { useThemePref } from '../../lib/theme';
 import { TasteSection } from './TasteSection';
 import { StatsSection } from './StatsSection';
 import { CaffeineSection } from './CaffeineSection';
-import { SyncSection } from './SyncSection';
+import { PairSheet, type PairMode } from './PairSheet';
 import { EquipmentSection, OWNED_EQUIPMENT } from './EquipmentSection';
 import { BeansSection } from '../beans/BeansSection';
 import { BadgesSection } from './BadgesSection';
@@ -22,6 +23,7 @@ import { Disclosure } from './Disclosure';
 import { currentStreak, distinctCoffees, possessive, regionTally } from './format';
 import { useNow } from './useNow';
 import { AccountCard } from '../auth/AccountCard';
+import { AuthIcon } from '../auth/AuthIcon';
 import './me.css';
 
 const APP_VERSION = '0.1.0';
@@ -41,20 +43,27 @@ export function MeScreen() {
 
   // /ben#cihazlar gibi bağlantılar: ilgili satır açık gelir; içerik yüklenince hedefe kaydır.
   const target = hash ? decodeURIComponent(hash.slice(1)) : '';
+  const [pair, setPair] = useState<PairMode | null>(null);
+  // /ben#cihazlar (giriş ekranındaki "Eşleştirme koduyla bağlan"): kod yazma sayfası açılır.
+  useEffect(() => {
+    if (target !== 'cihazlar') return;
+    setPair(account ? 'give' : 'take');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
   useEffect(() => {
     if (!target) return;
-    const t = setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }), 350);
+    const t = setTimeout(() => document.getElementById(target === 'cihazlar' ? 'hesap' : target)?.scrollIntoView({ block: 'start' }), 350);
     return () => clearTimeout(t);
   }, [target]);
 
   const name = account ? accountName(account) : '';
 
   const goToSettings = () => {
-    const el = document.getElementById('ayarlar');
+    const el = document.getElementById('hesap');
     if (!el) return;
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    document.getElementById('ayarlar-h')?.focus({ preventScroll: true });
+    document.getElementById('hesap-h')?.focus({ preventScroll: true });
   };
   const count = entries?.length ?? 0;
 
@@ -69,12 +78,11 @@ export function MeScreen() {
             {name ? <>{possessive(name)}<br /><em>damağı</em></> : <>Senin<br /><em>damağın</em></>}
           </h1>
         </div>
-        <button type="button" aria-label="Ayarlar" title="Ayarlar" onClick={goToSettings}
-          className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-on-surface hover:border-muted">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
-          </svg>
+        <button type="button" aria-label={account ? `Hesap: ${name}` : 'Hesap ve ayarlar'} title="Hesap" onClick={goToSettings}
+          className={account
+            ? 'auth-avatar acct-avatar press !h-11 !w-11 shrink-0 !text-[20px]'
+            : 'press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-on-surface hover:border-muted'}>
+          {account ? name.slice(0, 1).toLocaleUpperCase('tr') : <AuthIcon name="person" className="text-[22px]" />}
         </button>
       </header>
 
@@ -94,23 +102,24 @@ export function MeScreen() {
         </>
       )}
 
+      <section id="hesap" aria-labelledby="hesap-h" className="flex scroll-mt-6 flex-col gap-gutter-sm">
+        <h2 id="hesap-h" tabIndex={-1} className="cap text-muted outline-none">Hesap</h2>
+        <AccountCard onPair={(m) => setPair(m)} />
+      </section>
+
       <section id="ayarlar" aria-labelledby="ayarlar-h" className="flex scroll-mt-6 flex-col gap-gutter-sm">
         <h2 id="ayarlar-h" tabIndex={-1} className="cap text-muted outline-none">Ayarlar</h2>
         <div className="hairline-list flex flex-col border-y border-hairline">
-          <Disclosure label="Hesap" value={account ? account.email : 'Anonim'} defaultOpen={target === 'hesap'} id="hesap">
-            <AccountCard />
-          </Disclosure>
           <Disclosure label="Görünüm" labelId="gorunum-h" value={THEME_OPTIONS.find((o) => o.value === themePref)?.label}>
             <AppearanceSection pref={themePref} onChange={setThemePref} labelId="gorunum-h" />
-          </Disclosure>
-          <Disclosure id="cihazlar" label="Cihazlar ve senkron" defaultOpen={target === 'cihazlar'}>
-            <SyncSection />
           </Disclosure>
           <Disclosure label="Hakkında" value={`v${APP_VERSION}`}>
             <About />
           </Disclosure>
         </div>
       </section>
+
+      <PairSheet open={pair !== null} initial={pair ?? 'give'} onClose={() => setPair(null)} />
     </div>
   );
 }
@@ -207,6 +216,7 @@ function Notebook({ entries, today }: { entries: Entry[]; today: Date }) {
   const limit = useCaffeineLimit();
   const month = useMemo(() => monthStats(entries, today, recipes), [entries, today]);
   const caffeine = Math.round(caffeineOnDay(entries, today));
+  const pantry = usePantry();
   const activeBeans = beans?.filter((b) => !b.finished).length;
 
   return (
@@ -215,6 +225,9 @@ function Notebook({ entries, today }: { entries: Entry[]; today: Date }) {
       <div className="hairline-list flex flex-col border-y border-hairline">
         <Disclosure label="Ekipmanlarım" labelId="me-equipment" value={owned ? `${owned.length} / ${OWNED_EQUIPMENT.length}` : undefined}>
           <EquipmentSection labelId="me-equipment" />
+        </Disclosure>
+        <Disclosure id="mutfak" label="Mutfağım" value={pantry ? `${pantry.length} malzeme` : 'Sorulmadı'}>
+          <PantrySection />
         </Disclosure>
         <Disclosure label="Kahvelerim" value={activeBeans}>
           <div className="me-beans">

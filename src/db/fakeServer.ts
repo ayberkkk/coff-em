@@ -10,6 +10,8 @@ export function createFakeServer() {
   const beans = new Map<string, SyncBean & { userId: string; rev: number }>();
   const photos = new Map<string, Blob>();
   const accounts = new Map<string, { email: string; password: string; displayName: string | null }>(); // userId → hesap
+  const resets = new Map<string, { userId: string; expiresAt: number; used: boolean }>(); // jeton → istek
+  const resetMails: { to: string; token: string }[] = [];
   const calls: string[] = [];
   let failNext = 0;
 
@@ -40,6 +42,37 @@ export function createFakeServer() {
       const [userId, acc] = target;
       const oldUser = auth ? keys.get(auth) : undefined;
       if (oldUser && oldUser !== userId && accounts.has(oldUser)) return json({ error: 'logout_first' }, 409);
+      if (oldUser && oldUser !== userId) {
+        for (const e of entries.values()) if (e.userId === oldUser) { e.userId = userId; e.rev = ++rev; }
+        for (const b of beans.values()) if (b.userId === oldUser) { b.userId = userId; b.rev = ++rev; }
+      }
+      if (auth) keys.delete(auth);
+      const deviceKey = 'k-' + crypto.randomUUID();
+      keys.set(deviceKey, userId);
+      return json({ userId, deviceKey, email: acc.email, displayName: acc.displayName });
+    }
+    if (url === '/auth/reset/request') {
+      const { email } = JSON.parse(String(init!.body));
+      const target = [...accounts].find(([, a]) => a.email === String(email).toLowerCase());
+      if (target) {
+        for (const r of resets.values()) if (r.userId === target[0]) r.used = true;
+        const token = 't-' + crypto.randomUUID().replaceAll('-', '');
+        resets.set(token, { userId: target[0], expiresAt: Date.now() + 30 * 60_000, used: false });
+        resetMails.push({ to: target[1].email, token });
+      }
+      return new Response(null, { status: 204 });
+    }
+    if (url === '/auth/reset/confirm') {
+      const { token, password } = JSON.parse(String(init!.body));
+      const r = resets.get(token);
+      if (!r || r.used || r.expiresAt < Date.now()) return json({ error: 'invalid_or_expired_token' }, 400);
+      const userId = r.userId;
+      const oldUser = auth ? keys.get(auth) : undefined;
+      if (oldUser && oldUser !== userId && accounts.has(oldUser)) return json({ error: 'logout_first' }, 409);
+      r.used = true;
+      const acc = accounts.get(userId)!;
+      acc.password = password;
+      for (const [k, u] of [...keys]) if (u === userId) keys.delete(k); // her yerden çıkış
       if (oldUser && oldUser !== userId) {
         for (const e of entries.values()) if (e.userId === oldUser) { e.userId = userId; e.rev = ++rev; }
         for (const b of beans.values()) if (b.userId === oldUser) { b.userId = userId; b.rev = ++rev; }
@@ -142,6 +175,9 @@ export function createFakeServer() {
     beans,
     photos,
     calls,
+    /** "Gönderilen" sıfırlama e-postaları */
+    resetMails,
+    expireResets: () => resets.forEach((r) => (r.expiresAt = 0)),
     failOnce: (n = 1) => { failNext = n; },
     /** Başka bir cihazdan doğrudan sunucuya yazılmış gibi */
     serverWrite(userId: string, e: SyncEntry) {

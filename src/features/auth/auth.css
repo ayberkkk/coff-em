@@ -85,6 +85,8 @@
   color: var(--color-muted);
   pointer-events: none;
   transition: color 160ms ease-out;
+  /* girdinin backdrop-filter'ı yığın bağlamı açar; ikon onun üstünde kalsın */
+  z-index: 1;
 }
 .auth-float:focus-within .auth-float-icon { color: var(--color-accent); }
 
@@ -108,7 +110,7 @@
   border-radius: 999px;
   background: var(--color-raised);
 }
-.auth-switch > a {
+.auth-switch > :is(a, button) {
   position: relative;
   z-index: 1;
   display: flex;
@@ -121,8 +123,8 @@
   font-weight: 500;
   transition: color 200ms ease-out;
 }
-.auth-switch > a:hover { color: var(--color-on-surface); }
-.auth-switch > a[aria-current='page'] { color: var(--color-on-ivory); }
+.auth-switch > :is(a, button):hover { color: var(--color-on-surface); }
+.auth-switch > :is(a, button)[aria-current='page'] { color: var(--color-on-ivory); }
 .auth-switch-thumb {
   position: absolute;
   top: 4px;
@@ -157,6 +159,50 @@
 }
 .auth-welcome .photo-box { height: 100%; }
 .auth-welcome-outline { color: var(--color-ivory) !important; border-color: rgb(245 239 230 / 0.35) !important; }
+
+/* Giriş / kayıt: tam ekran fotoğraf zemin (her iki temada koyu, yazı fildişi) */
+.auth-full-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  margin-inline: auto;
+  max-width: 28rem;
+  overflow: hidden;
+  background: #0f0d0b;
+}
+.auth-full-bg .photo-box { height: 100%; }
+.auth-full-shade {
+  background: linear-gradient(180deg, rgb(15 13 11 / 0.5) 0%, rgb(15 13 11 / 0.05) 16%, rgb(15 13 11 / 0.3) 24%, rgb(15 13 11 / 0.86) 42%, rgb(15 13 11 / 0.96) 62%, #0f0d0b 100%);
+}
+/* Fotoğraf üstünde tema ne olursa olsun koyu cam yüzeyler */
+.auth-full {
+  --color-on-surface: #f5efe6;
+  --color-text-2: #cfc3b5;
+  --color-muted: #a89a8a;
+  --color-ivory: #f5efe6;
+  --color-on-ivory: #0f0d0b;
+  --color-accent: #d4ae86;
+  --color-accent-hi: #e8cba8;
+  --color-secondary: #d4ae86;
+  --color-hl: #d4ae86;
+  --color-crema: #d4ae86;
+  --color-kicker: #d4ae86;
+  --color-focus: #d4ae86;
+  --color-accent-soft: rgb(212 174 134 / 0.16);
+  --color-hairline: rgb(245 239 230 / 0.14);
+  --color-line: rgb(245 239 230 / 0.22);
+  --color-raised: rgb(26 22 18 / 0.62);
+  --color-raised-2: rgb(30 25 21 / 0.78);
+  --color-raised-3: rgb(245 239 230 / 0.08);
+  --color-error: #e59a8a;
+  color: var(--color-on-surface);
+}
+.auth-full .auth-input,
+.auth-full .auth-switch {
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+.auth-full .auth-switch { background: rgb(26 22 18 / 0.55); }
 
 /* Göster/gizle düğmesi */
 .auth-eye {
@@ -288,3 +334,21 @@
   .auth-stagger > *, .auth-hero, .auth-hero img, .auth-switch-thumb, .auth-field-error, .auth-toast, .auth-sheet[open] { animation: none !important; }
   .auth-spinner { animation-duration: 1.6s !important; }
 }
+
+/* Tam ekran giriş içindeki alt sayfa opak kalsın */
+.auth-full .auth-sheet { background: #1a1612; }
+
+/* Ben → hesap kartı */
+.acct-avatar {
+  width: 58px; height: 58px; font-size: 28px; border: 0;
+  color: #0f0d0b;
+  background: radial-gradient(circle at 30% 25%, #ecd3b4, var(--color-accent) 60%, #a97c52);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+.acct-invite .photo-box { height: 100%; }
+.acct-invite-shade { background: linear-gradient(180deg, rgb(15 13 11 / 0.1) 0%, rgb(15 13 11 / 0.55) 38%, rgb(15 13 11 / 0.92) 70%, rgb(15 13 11 / 0.97) 100%); }
+.acct-glass { background: rgb(15 13 11 / 0.35); border-color: rgb(245 239 230 / 0.35); color: #f5efe6;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.acct-spin { animation: acct-spin 900ms linear infinite; }
+@keyframes acct-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .acct-spin { animation: none; } }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passwordStrength, safeReturnPath, validateEmail, validateNewPassword } from './fields';
+import { passwordStrength, readResetToken, safeReturnPath, validateEmail, validateNewPassword } from './fields';
 
 describe('auth form yardımcıları', () => {
   it('e-posta doğrulama', () => {
@@ -30,5 +30,15 @@ describe('auth form yardımcıları', () => {
     expect(safeReturnPath('https://evil.com')).toBe('/');
     expect(safeReturnPath('/giris')).toBe('/');
     expect(safeReturnPath(undefined)).toBe('/');
+  });
+
+  it('sıfırlama jetonu URL parçasından okunur', () => {
+    const t = 'A'.repeat(43);
+    expect(readResetToken(`#token=${t}`)).toBe(t);
+    expect(readResetToken(`#x=1&token=${t}`)).toBe(t);
+    expect(readResetToken('')).toBeUndefined();
+    expect(readResetToken('#token=')).toBeUndefined();
+    expect(readResetToken('#token=<script>')).toBeUndefined();
+    expect(safeReturnPath('/sifre-yenile')).toBe('/');
   });
 });

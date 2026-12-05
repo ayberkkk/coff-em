@@ -1,6 +1,7 @@
 // "Ne içsem?" öneri motoru. Saf ve deterministik: katalog, günlük ve "şimdi" parametre olarak gelir.
 import type { Drink, Entry, Equipment, MilkPref, Mood, Recipe, TimePref } from '../content/types';
 import { computeTasteProfile, similarity, type TasteProfile } from './tasteProfile';
+import { hasAllFor, type PantryItem } from '../content/pantry';
 
 export interface SuggestInput {
   mood: Mood;
@@ -8,6 +9,8 @@ export interface SuggestInput {
   time: TimePref;
   /** 'none' (ya da boş liste) = ekipman yok / dışarıdayım */
   equipment: Equipment[];
+  /** Evdeki malzemeler ("Mutfağın"). Verilmezse malzeme süzgeci uygulanmaz. */
+  pantry?: readonly PantryItem[] | null;
 }
 
 export interface Suggestion {
@@ -130,7 +133,7 @@ function buildCandidates(input: SuggestInput, ctx: RecommendContext): Candidate[
   const makeableOf = (d: Drink): Recipe[] =>
     d.recipeIds
       .map((id) => recipesById.get(id))
-      .filter((r): r is Recipe => r != null && (r.equipment === 'none' || owned.has(r.equipment)));
+      .filter((r): r is Recipe => r != null && (r.equipment === 'none' || owned.has(r.equipment)) && hasAllFor(r, input.pantry));
 
   const picked = new Map<string, Candidate>();
 
@@ -139,7 +142,8 @@ function buildCandidates(input: SuggestInput, ctx: RecommendContext): Candidate[
     const makeable = makeableOf(d);
     const within = makeable.filter((r) => r.totalMinutes <= limit);
     if (within.length) picked.set(d.id, { drink: d, recipe: pickRecipe(within, limit) });
-    else if (outsideMode && d.availableOutside) picked.set(d.id, { drink: d }); // dışarıda süre uygulanmaz
+    // dışarıda süre uygulanmaz. Mutfak biliniyorsa (pantry) evde yapılabilenler önce: kafe seçeneği yalnızca gevşetmede.
+    else if (outsideMode && d.availableOutside && !input.pantry) picked.set(d.id, { drink: d });
   }
 
   // 2) Süreyi gevşet

@@ -234,7 +234,7 @@ function Question({ n, topic, title, hint, headingRef, children }: { n: number; 
   );
 }
 
-function OptionCard<T>({ option, selected, busy, wide, onPick }: { option: QuizOption<T>; selected: boolean; busy?: boolean; wide?: boolean; onPick: () => void }) {
+export function OptionCard<T>({ option, selected, busy, wide, onPick }: { option: QuizOption<T>; selected: boolean; busy?: boolean; wide?: boolean; onPick: () => void }) {
   return (
     <button type="button" aria-pressed={selected} onClick={busy ? undefined : onPick} aria-disabled={busy || undefined}
       className={wide ? 'qz-option qz-option-wide photo-fade-bottom' : 'qz-option photo-fade-bottom'}>

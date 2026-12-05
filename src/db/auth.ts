@@ -1,7 +1,7 @@
 // İsteğe bağlı hesap: anonim kullanıcıya e-posta + şifre eklenir (veri aynı kalır).
 // Giriş, eşleştirme gibi davranır: bu cihazın anonim verisi hesaba katılır, cihaz yeni anahtar alır.
 // Çıkış: veri hesapta kalır, bu cihaz temizlenir ve sonraki senkronda yeni bir anonim kimlik alır.
-import type { AccountInfo, LoginResponse, PasswordChangeRequest, SignupRequest } from '../../shared/sync';
+import type { AccountInfo, LoginResponse, PasswordChangeRequest, PasswordResetConfirmRequest, PasswordResetRequest, SignupRequest } from '../../shared/sync';
 import { getMeta, setMeta } from './db';
 import { adoptIdentity, call, ensureIdentity, META_KEY, resolve, SyncError, syncNow, type SyncDeps } from './sync';
 
@@ -51,12 +51,37 @@ export async function login(email: string, password: string, deps: SyncDeps = {}
     key: oldKey,
     body: JSON.stringify({ email, password }),
   });
+  return adoptLogin(r, deps);
+}
+
+/** Giriş yanıtını (giriş ya da şifre yenileme) bu cihaza uygular. */
+async function adoptLogin(r: LoginResponse, deps: SyncDeps): Promise<AccountInfo> {
   await adoptIdentity(r, deps);
   const account: AccountInfo = { userId: r.userId, email: r.email, displayName: r.displayName };
-  await setMeta(META_ACCOUNT, account, d);
+  await setMeta(META_ACCOUNT, account, resolve(deps).d);
   markWelcomed();
   await syncNow(deps).catch(() => undefined);
   return account;
+}
+
+/**
+ * Şifre sıfırlama bağlantısı ister. Sunucu, hesap olsun olmasın aynı yanıtı verir;
+ * arayüz de her zaman "gönderdik" der.
+ */
+export async function requestPasswordReset(email: string, deps: SyncDeps = {}): Promise<void> {
+  const req: PasswordResetRequest = { email };
+  await call<void>(deps, '/auth/reset/request', { method: 'POST', body: JSON.stringify(req) });
+}
+
+/**
+ * E-postadaki jetonla yeni şifre belirler. Hesabın diğer tüm cihazları çıkış yapar; bu cihaz
+ * girişteki gibi hesaba bağlanır (anonim kayıtları hesaba katılır, anahtar yenilenir).
+ */
+export async function confirmPasswordReset(token: string, password: string, deps: SyncDeps = {}): Promise<AccountInfo> {
+  const oldKey = await getMeta<string>(META_KEY, resolve(deps).d);
+  const req: PasswordResetConfirmRequest = { token, password };
+  const r = await call<LoginResponse>(deps, '/auth/reset/confirm', { method: 'POST', key: oldKey, body: JSON.stringify(req) });
+  return adoptLogin(r, deps);
 }
 
 /** Sunucudan güncel hesap bilgisi (anahtar yoksa null). */
@@ -132,6 +157,8 @@ export function authErrorMessage(err: unknown, online = typeof navigator === 'un
         return 'Bu cihaz başka bir hesaba bağlı; önce çıkış yap.';
       case 'rate_limited':
         return 'Çok fazla deneme oldu. Birkaç dakika sonra tekrar dene.';
+      case 'invalid_or_expired_token':
+        return 'Bu bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.';
       case 'invalid_body':
         return 'Bilgileri kontrol edip tekrar dene.';
     }

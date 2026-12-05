@@ -2,6 +2,7 @@
 import type { Entry, Equipment, Mood } from '../../content/types';
 import { dayPart, isSameLocalDay, type SuggestInput } from '../../engine';
 import { EQUIPMENT } from '../suggest/query';
+import type { PantryItem } from '../../content/pantry';
 
 /** Günün saatine göre varsayılan ruh hali: sabah uyan, gün içi keyif, akşam hafif. */
 export function moodFor(now: Date): Mood {
@@ -15,9 +16,16 @@ export function moodFor(now: Date): Mood {
  * Soru sormadan günün önerisi için girdi. Ekipman: kayıtlı → bu cihazda son seçilen → hepsi.
  * Süt serbest; sabah 5 dk, diğer saatlerde acele yok.
  */
-export function todayInput(now: Date, owned: readonly Equipment[] | undefined, lastPicked: readonly Equipment[] | null): SuggestInput {
-  const equipment = owned?.length ? [...owned] : lastPicked?.length ? [...lastPicked] : [...EQUIPMENT];
+export function todayInput(
+  now: Date,
+  owned: readonly Equipment[] | undefined,
+  lastPicked: readonly Equipment[] | null,
+  pantry?: readonly PantryItem[] | null,
+): SuggestInput {
+  // Mutfak soruldaysa (pantry != null) ekipman listesi kesindir: boşsa "ekipmansız".
+  const equipment = owned?.length ? [...owned] : pantry ? ['none' as const] : lastPicked?.length ? [...lastPicked] : [...EQUIPMENT];
   return {
+    pantry,
     mood: moodFor(now),
     milk: 'any',
     time: dayPart(now) === 'morning' ? 5 : 'relaxed',

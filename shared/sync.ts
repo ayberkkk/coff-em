@@ -93,6 +93,23 @@ export interface PasswordChangeRequest {
 }
 // POST /api/auth/logout  (auth) → 204; sunulan cihaz anahtarını siler (veri hesapta kalır).
 
+// POST /api/auth/reset/request  { email } → her zaman 204 (hesap var mı yok mu belli olmaz).
+// Hesap varsa önceki kullanılmamış bağlantılar iptal edilir ve 30 dk geçerli bir bağlantı
+// e-postalanır: {APP_URL}/app/sifre-yenile#token=<jeton>
+export interface PasswordResetRequest {
+  email: string;
+}
+// POST /api/auth/reset/confirm  { token, password }  (Bearer opsiyonel) → 200 LoginResponse
+// Şifre değişir, jeton kullanılmış olur, hesabın TÜM cihaz anahtarları iptal edilir ve bu cihaz
+// girişteki gibi bağlanır (anonim verisi hesaba katılır). Geçersiz/süresi dolmuş/kullanılmış jeton:
+// 400 invalid_or_expired_token. Bearer başka bir hesaba aitse 409 logout_first.
+export interface PasswordResetConfirmRequest {
+  token: string;
+  password: string;
+}
+/** Sıfırlama bağlantısının geçerlilik süresi (dakika) */
+export const PASSWORD_RESET_TTL_MIN = 30;
+
 // POST /api/sync  (auth)
 export interface SyncRequest {
   /** Son başarılı pull'un cursor'u; ilk senkronda 0 */

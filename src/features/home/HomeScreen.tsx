@@ -1,10 +1,11 @@
 import { Fragment, useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { KeyPhoto, Photo, drinkPhoto, recipeHeroPhoto } from '../../components/Photo';
 import type { ImageKey } from '../../content/images';
 import type { Entry, Mood } from '../../content/types';
 import { drinks, getRecipe, recipes } from '../../content';
-import { useEquipment, type OwnedEquipment } from '../../hooks/useBeans';
+import { useEquipment, usePantry, type OwnedEquipment } from '../../hooks/useBeans';
+import { KITCHEN_LATER_KEY, shouldAskKitchen } from '../kitchen/kitchen';
 import { useAccount, accountName } from '../../hooks/useAccount';
 import { caffeineOnDay, caffeineStatus, rankSuggestions, type Suggestion } from '../../engine';
 import { useCaffeineLimit, useEntries } from '../../hooks/useEntries';
@@ -62,8 +63,17 @@ function lastPickedEquipment() {
   }
 }
 
+function kitchenLater() {
+  try {
+    return window.sessionStorage.getItem(KITCHEN_LATER_KEY);
+  } catch {
+    return '1';
+  }
+}
+
 export function HomeScreen() {
   const owned = useEquipment();
+  const pantry = usePantry();
   const quickLinks = quickLinksFor(owned);
   const entries = useEntries();
   const limit = useCaffeineLimit();
@@ -75,14 +85,17 @@ export function HomeScreen() {
   // Günün önerisi: soru sormadan, saate ve ekipmana göre. Ekipman ve günlük yüklenince hesaplanır.
   const hourKey = now.getHours();
   const picks = useMemo<Suggestion[] | undefined>(() => {
-    if (!entries || owned === undefined) return undefined;
+    if (!entries || owned === undefined || pantry === undefined) return undefined;
     const t = new Date();
-    const ranked = rankSuggestions(todayInput(t, owned, lastPickedEquipment()), { drinks, recipes, entries, now: t });
+    const ranked = rankSuggestions(todayInput(t, owned, lastPickedEquipment(), pantry), { drinks, recipes, entries, now: t });
     const strict = ranked.filter((s) => !s.relaxed);
     return (strict.length >= 2 ? strict : ranked).slice(0, MAX_PICKS);
-  }, [entries, owned, hourKey]); // hourKey: saat değişince yeniden hesapla
+  }, [entries, owned, pantry, hourKey]); // hourKey: saat değişince yeniden hesapla
   const [shift, setShift] = useState(0);
   const pick = picks?.length ? picks[shift % picks.length] : picks === undefined ? undefined : null;
+
+  // Mutfak hiç sorulmadıysa (hesap şart değil) önce onu soralım: öneriler buna göre.
+  if (shouldAskKitchen(pantry, kitchenLater())) return <Navigate to="/mutfak" replace state={{ from: '/' }} />;
 
   return (
     <div className="flex flex-col pb-gutter-lg">

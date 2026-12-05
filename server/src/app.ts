@@ -2,13 +2,14 @@ import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { z } from 'zod';
-import type { AccountInfo, LoginResponse, PairCodeResponse, RegisterResponse, SignupResponse, SyncResponse } from '../../shared/sync';
-import type { Sql } from './db';
+import { PASSWORD_RESET_TTL_MIN, type AccountInfo, type LoginResponse, type PairCodeResponse, type RegisterResponse, type SignupResponse, type SyncResponse } from '../../shared/sync';
+import type { Sql, Tx } from './db';
+import { passwordResetEmail, type Mailer } from './mail';
 import { absorbUser } from './pair';
 import { dummyHash, hashPassword, verifyPassword } from './password';
 import { RateLimiter, type BucketOptions } from './rate-limit';
-import { loginSchema, pairClaimSchema, passwordChangeSchema, signupSchema, syncRequestSchema } from './schemas';
-import { newDeviceKey, newPairCode, normalizePairCode, sha256 } from './secrets';
+import { loginSchema, pairClaimSchema, passwordChangeSchema, passwordResetConfirmSchema, passwordResetRequestSchema, signupSchema, syncRequestSchema } from './schemas';
+import { newDeviceKey, newPairCode, newResetToken, normalizePairCode, sha256 } from './secrets';
 import { runSync } from './sync';
 
 export const PAIR_CODE_TTL_MS = 10 * 60 * 1000;
@@ -30,7 +31,22 @@ export interface AppOptions {
     loginEmail?: BucketOptions;
     /** Şifre değiştirme, kullanıcı başına */
     password?: BucketOptions;
+    /** Şifre sıfırlama isteği, IP başına */
+    resetRequest?: BucketOptions;
+    /** Şifre sıfırlama isteği, e-posta başına (posta kutusu bombardımanına karşı) */
+    resetRequestEmail?: BucketOptions;
+    /** Şifre sıfırlama onayı (jeton deneme), IP başına */
+    resetConfirm?: BucketOptions;
   };
+  /** Şifre sıfırlama e-postaları. Yoksa e-posta gönderilmez (yalnızca log). */
+  mailer?: Mailer;
+  /** E-postadaki bağlantıların kökü, örn. https://coffem.example.com */
+  appUrl?: string;
+  /**
+   * Yanıttan sonra arka planda yapılacak iş (sıfırlama e-postası). Varsayılan: çalıştır, hatayı logla.
+   * Testler bekleyebilmek için kendi kuyruğunu verir.
+   */
+  background?: (task: () => Promise<void>) => void;
   log?: (msg: string) => void;
 }
 
@@ -38,7 +54,14 @@ type Env = { Variables: { userId: string } };
 
 const json400 = (c: Context, error: string, issues?: unknown) => c.json({ error, issues }, 400);
 
-export function createApp({ sql, trustProxy = false, rateLimits = {}, log = console.log }: AppOptions) {
+export const PASSWORD_RESET_TTL_MS = PASSWORD_RESET_TTL_MIN * 60 * 1000;
+
+export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, appUrl = 'http://localhost:8080', background, log = console.log }: AppOptions) {
+  const runInBackground =
+    background ??
+    ((task: () => Promise<void>) => {
+      void task().catch((err: Error) => log(`background error: ${err.message}`));
+    });
   // Varsayılanlar: IP başına kayıt 10 patlama + saatte ~10; claim 10 patlama + dakikada 2.
   const registerLimiter = new RateLimiter(rateLimits.register ?? { capacity: 10, refillPerSec: 10 / 3600 });
   const claimLimiter = new RateLimiter(rateLimits.claim ?? { capacity: 10, refillPerSec: 2 / 60 });
@@ -48,6 +71,10 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, log = cons
   const loginLimiter = new RateLimiter(rateLimits.login ?? { capacity: 10, refillPerSec: 10 / 900 });
   const loginEmailLimiter = new RateLimiter(rateLimits.loginEmail ?? { capacity: 5, refillPerSec: 5 / 900 });
   const passwordLimiter = new RateLimiter(rateLimits.password ?? { capacity: 5, refillPerSec: 5 / 900 });
+  // Sıfırlama: istek IP başına 5 + saatte 5, e-posta başına 3 + saatte 3; onay IP başına 10 + 15 dk'da 10.
+  const resetRequestLimiter = new RateLimiter(rateLimits.resetRequest ?? { capacity: 5, refillPerSec: 5 / 3600 });
+  const resetEmailLimiter = new RateLimiter(rateLimits.resetRequestEmail ?? { capacity: 3, refillPerSec: 3 / 3600 });
+  const resetConfirmLimiter = new RateLimiter(rateLimits.resetConfirm ?? { capacity: 10, refillPerSec: 10 / 900 });
 
   const clientIp = (c: Context) => {
     if (trustProxy) {
@@ -132,6 +159,34 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, log = cons
     return u;
   };
 
+  /** Bearer opsiyonel (giriş, şifre sıfırlama): bu cihazın şu anki anahtarı ve kullanıcısı. */
+  const presentedDevice = async (c: Context) => {
+    const key = bearer(c);
+    const userId = key ? await userForKey(key) : undefined;
+    const hasAccount = userId ? !!(await accountOf(userId))?.email : false;
+    return {
+      key,
+      userId,
+      /** Cihaz başka bir hesaba bağlıysa (anonim değilse) katmak o hesabı silerdi. */
+      conflictsWith: (target: string) => !!userId && userId !== target && hasAccount,
+    };
+  };
+
+  /**
+   * Bu cihazı hedef hesaba bağlar ve yeni anahtar döndürür. Anonim kullanıcının verisi hesaba
+   * katılır (pair/claim gibi), sunulan eski anahtar silinir.
+   */
+  const bindDevice = async (tx: Tx, target: string, presented: { key?: string; userId?: string }) => {
+    const { key, userId } = presented;
+    if (userId && key) {
+      if (userId !== target) await absorbUser(tx, userId, sha256(key), target);
+      else await tx`delete from device_keys where key_hash = ${sha256(key)}`;
+    }
+    const deviceKey = newDeviceKey();
+    await tx`insert into device_keys (key_hash, user_id) values (${sha256(deviceKey)}, ${target})`;
+    return deviceKey;
+  };
+
   // --- Hesaplar --- Şifreler asla loglanmaz (log yalnızca yöntem/yol/durum yazar).
 
   app.post('/auth/signup', limit(signupLimiter), auth, async (c) => {
@@ -170,20 +225,79 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, log = cons
     const ok = await verifyPassword(password, u?.password_hash ?? (await dummyHash()));
     if (!u || !ok) return c.json({ error: 'invalid_credentials' }, 401);
 
-    // Bearer opsiyonel: anonim kullanıcının verisi hesaba katılır (pair/claim gibi).
-    const oldKey = bearer(c);
-    const oldUser = oldKey ? await userForKey(oldKey) : undefined;
-    if (oldUser && oldUser !== u.id && (await accountOf(oldUser))?.email) return c.json({ error: 'logout_first' }, 409);
-
-    const deviceKey = newDeviceKey();
-    await sql.begin(async (tx) => {
-      if (oldUser && oldKey) {
-        if (oldUser !== u.id) await absorbUser(tx, oldUser, sha256(oldKey), u.id);
-        else await tx`delete from device_keys where key_hash = ${sha256(oldKey)}`;
-      }
-      await tx`insert into device_keys (key_hash, user_id) values (${sha256(deviceKey)}, ${u.id})`;
-    });
+    const presented = await presentedDevice(c);
+    if (presented.conflictsWith(u.id)) return c.json({ error: 'logout_first' }, 409);
+    const deviceKey = await sql.begin((tx) => bindDevice(tx, u.id, presented));
     return c.json({ userId: u.id, deviceKey, email, displayName: u.display_name } satisfies LoginResponse, 200);
+  });
+
+  // --- Şifre sıfırlama --- Jetonlar ve şifreler asla loglanmaz; yalnızca jetonun SHA-256 özeti saklanır.
+
+  app.post('/auth/reset/request', limit(resetRequestLimiter), async (c) => {
+    const parsed = passwordResetRequestSchema.safeParse(await readJson(c));
+    if (!parsed.success) return json400(c, 'invalid_body', parsed.error.issues.map(({ path, code }) => ({ path, code })));
+    const { email } = parsed.data;
+    if (!resetEmailLimiter.take(email)) return tooMany(c);
+    const ip = clientIp(c);
+    // Hesap olsun olmasın aynı yanıt, aynı anda: asıl iş yanıttan sonra yapılır (süre hesabı ele vermez).
+    runInBackground(async () => {
+      const [u] = await sql<{ id: string; display_name: string | null }[]>`
+        select id, display_name from users where email = ${email} and password_hash is not null`;
+      if (!u) return;
+      const token = newResetToken();
+      await sql.begin(async (tx) => {
+        // Önceki kullanılmamış bağlantılar geçersiz; eskiyen kayıtlar temizlenir.
+        await tx`delete from password_resets where user_id = ${u.id} and used_at is null`;
+        await tx`delete from password_resets where expires_at < now() - interval '7 days'`;
+        await tx`
+          insert into password_resets (user_id, token_hash, expires_at, request_ip)
+          values (${u.id}, ${sha256(token)}, ${new Date(Date.now() + PASSWORD_RESET_TTL_MS)}, ${ip})`;
+      });
+      if (!mailer) {
+        log('warning: mailer yok, sıfırlama e-postası gönderilmedi');
+        return;
+      }
+      const msg = passwordResetEmail({ appUrl, token, name: u.display_name, ttlMinutes: PASSWORD_RESET_TTL_MIN });
+      await mailer.send({ to: email, subject: msg.subject, text: msg.text, html: msg.html });
+    });
+    return c.body(null, 204);
+  });
+
+  app.post('/auth/reset/confirm', limit(resetConfirmLimiter), async (c) => {
+    const parsed = passwordResetConfirmSchema.safeParse(await readJson(c));
+    if (!parsed.success) return json400(c, 'invalid_body', parsed.error.issues.map(({ path, code }) => ({ path, code })));
+    const { token, password } = parsed.data;
+    if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return json400(c, 'invalid_or_expired_token');
+    const tokenHash = sha256(token);
+
+    const [pending] = await sql<{ user_id: string }[]>`
+      select user_id from password_resets
+      where token_hash = ${tokenHash} and used_at is null and expires_at > now()`;
+    if (!pending) return json400(c, 'invalid_or_expired_token');
+    const presented = await presentedDevice(c);
+    if (presented.conflictsWith(pending.user_id)) return c.json({ error: 'logout_first' }, 409);
+
+    const hash = await hashPassword(password);
+    const result = await sql.begin(async (tx) => {
+      // Tek kullanım: koşullu UPDATE atomik; eşzamanlı iki onaydan yalnızca biri satır alır.
+      const [r] = await tx<{ user_id: string }[]>`
+        update password_resets set used_at = now()
+        where token_hash = ${tokenHash} and used_at is null and expires_at > now()
+        returning user_id`;
+      if (!r) return null;
+      const [u] = await tx<{ email: string; display_name: string | null }[]>`
+        update users set password_hash = ${hash}, password_updated_at = now()
+        where id = ${r.user_id} and email is not null
+        returning email, display_name`;
+      if (!u) return null;
+      await tx`delete from password_resets where user_id = ${r.user_id} and used_at is null`;
+      // Her yerden çıkış: hesabın tüm cihaz anahtarları iptal.
+      await tx`delete from device_keys where user_id = ${r.user_id}`;
+      const deviceKey = await bindDevice(tx, r.user_id, presented);
+      return { userId: r.user_id, deviceKey, email: u.email, displayName: u.display_name } satisfies LoginResponse;
+    });
+    if (!result) return json400(c, 'invalid_or_expired_token');
+    return c.json(result, 200);
   });
 
   app.get('/auth/me', auth, async (c) => {

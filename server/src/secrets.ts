@@ -24,3 +24,6 @@ export function normalizePairCode(input: string): string | null {
   for (const ch of s) if (!PAIR_ALPHABET.includes(ch)) return null;
   return s;
 }
+
+/** Şifre sıfırlama jetonu: 32 bayt rastgele → 43 karakter base64url (yalnızca SHA-256 özeti saklanır). */
+export const newResetToken = () => randomBytes(32).toString('base64url');

@@ -12,8 +12,13 @@ import key from '@material-symbols/svg-400/outlined/key.svg?raw';
 import devices from '@material-symbols/svg-400/outlined/devices.svg?raw';
 import close from '@material-symbols/svg-400/outlined/close.svg?raw';
 import person from '@material-symbols/svg-400/outlined/person.svg?raw';
+import markEmailRead from '@material-symbols/svg-400/outlined/mark_email_read.svg?raw';
+import linkOff from '@material-symbols/svg-400/outlined/link_off.svg?raw';
+import sync from '@material-symbols/svg-400/outlined/sync.svg?raw';
+import chevronRight from '@material-symbols/svg-400/outlined/chevron_right.svg?raw';
+import addLink from '@material-symbols/svg-400/outlined/add_link.svg?raw';
 
-const ICONS = { visibility, visibilityOff, mail, lock, logout, wifiOff, cloudDone, cloudOff, error, key, devices, close, person };
+const ICONS = { visibility, visibilityOff, mail, lock, logout, wifiOff, cloudDone, cloudOff, error, key, devices, close, person, markEmailRead, linkOff, sync, chevronRight, addLink };
 export type AuthIconName = keyof typeof ICONS;
 
 const html = Object.fromEntries(

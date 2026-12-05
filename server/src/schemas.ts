@@ -95,3 +95,6 @@ export const signupSchema = z.object({ email: emailSchema, password, displayName
 // Girişte uzunluk alt sınırı yok (eski kurallarla açılmış hesaplar da girebilsin); yalnız üst sınır.
 export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(PASSWORD_MAX) });
 export const passwordChangeSchema = z.object({ current: z.string().min(1).max(PASSWORD_MAX), next: password });
+export const passwordResetRequestSchema = z.object({ email: emailSchema });
+// Jetonun biçimi uygulamada denetlenir (biçimsiz jeton da invalid_or_expired_token alır).
+export const passwordResetConfirmSchema = z.object({ token: z.string().min(1).max(200), password });

@@ -3,12 +3,15 @@ import { isWelcomed } from '../../db/auth';
 import { WelcomeScreen } from './WelcomeScreen';
 import { SignupScreen } from './SignupScreen';
 import { LoginScreen } from './LoginScreen';
+import { ResetPasswordScreen } from './ResetPasswordScreen';
 
 // Sahibi: auth özelliği. Rotalar /app altında, göreli yazılır.
 export const authRoutes: RouteObject[] = [
   { path: 'hosgeldin', element: <WelcomeScreen />, handle: { hideNav: true } },
   { path: 'kayit', element: <SignupScreen />, handle: { hideNav: true } },
   { path: 'giris', element: <LoginScreen />, handle: { hideNav: true } },
+  // E-postadaki şifre yenileme bağlantısı: /app/sifre-yenile#token=…
+  { path: 'sifre-yenile', element: <ResetPasswordScreen />, handle: { hideNav: true } },
 ];
 
 /**
