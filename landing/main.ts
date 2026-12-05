@@ -68,7 +68,7 @@ if (originsHost) {
     });
     originsHost.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('[data-card-more]');
-      if (b) location.href = `/rehber/#bolgeler/${b.dataset.cardMore}`;
+      if (b) location.href = `/rehber/bolge/${b.dataset.cardMore}/`;
     });
   };
   if ('IntersectionObserver' in window) {

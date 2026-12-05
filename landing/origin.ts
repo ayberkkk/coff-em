@@ -13,6 +13,44 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R = 40;
 
+/** Kalıcı (taranabilir) adresler. */
+export const REGIONS_URL = '/rehber/bolgeler/';
+export const regionUrl = (r: Pick<Region, 'id'>) => `/rehber/bolge/${r.id}/`;
+export const regionsTitle = "Kahve nereden gelir? Bölgeler ve tat profilleri | Coff'em";
+export const regionsDescription = () =>
+  `Kahve bir meyvedir: kirazdan fincana yolculuk ve ${regions.map((r) => r.name).join(', ')} kahvelerinin tat profilleri, notaları ve işleme yöntemleri.`;
+export const regionTitle = (r: Region) => `${r.name} kahvesi: tat profili, notalar ve işleme | Coff'em`;
+export const regionDescription = (r: Region) => {
+  const d = `${r.name} kahvesi (${r.continent}): ${r.summary} Tat notaları: ${r.typicalNotes.join(', ')}.`;
+  return d.length > 300 ? `${d.slice(0, 297)}…` : d;
+};
+export const regionImage = (r: Region) => imageFor(`region:${r.id}` as ImageKey);
+
+/** Tek bölge sayfası (/rehber/bolge/<id>/). */
+export function regionPageView(r: Region): string {
+  const i = regions.indexOf(r);
+  const prev = regions[(i - 1 + regions.length) % regions.length];
+  const next = regions[(i + 1) % regions.length];
+  const same = regions.filter((x) => x.continent === r.continent && x.id !== r.id);
+  return `
+  <section class="wrap g-hero o-hero">
+    <p class="cap cap--accent"><a href="/rehber/">Rehber</a> · <a href="${REGIONS_URL}">Kahve bölgeleri</a> · ${esc(r.continent)}</p>
+    <h1 class="serif g-hero__title" data-split>${esc(r.name)} <em>kahvesi</em></h1>
+    <p class="g-hero__lead">${esc(r.summary)}</p>
+  </section>
+  <section class="wrap o-cards o-cards--one" aria-label="${esc(r.name)}">
+    <div class="o-cards__grid">${regionCard(r, 0, false)}</div>
+  </section>
+  ${same.length ? `<section class="wrap o-related" aria-labelledby="ayni-h">
+    <h2 id="ayni-h" class="cap cap--accent">${esc(r.continent)} · diğer bölgeler</h2>
+    <ul class="o-related__list" role="list">${same.map((x) => `<li><a href="${regionUrl(x)}">${esc(x.name)}</a></li>`).join('')}</ul>
+  </section>` : ''}
+  <nav class="wrap g-pn" aria-label="Diğer bölgeler">
+    <a href="${regionUrl(prev)}" class="g-pn__item"><span class="cap">← Önceki</span><span class="serif">${esc(prev.name)}</span></a>
+    <a href="${regionUrl(next)}" class="g-pn__item g-pn__item--next"><span class="cap">Sonraki →</span><span class="serif">${esc(next.name)}</span></a>
+  </nav>`;
+}
+
 /* ---------- Radar ---------- */
 function radarSvg(r: Region): string {
   const lab: [number, number, string][] = [[0, -R - 7, 'middle'], [R + 5, 2, 'start'], [0, R + 11, 'middle'], [-R - 5, 2, 'end']];
@@ -38,7 +76,7 @@ function compassText(r: Region): string {
 }
 
 /* ---------- Kart ---------- */
-function card(r: Region, i: number): string {
+export function regionCard(r: Region, i: number, withLink = true): string {
   const img = imageFor(`region:${r.id}` as ImageKey);
   return `<article class="o-card" id="bolge-${r.id}" tabindex="-1" style="--i:${i % 2}">
     ${img ? `<span class="o-card__photo"><img src="${img}" alt="${esc(r.name)}: kahve bölgesinden bir görüntü" loading="lazy" decoding="async" width="1200" height="675" /></span>` : ''}
@@ -55,6 +93,7 @@ function card(r: Region, i: number): string {
       <p class="cap">Nasıl işlenir?</p>
       <ul class="o-proc" role="list">${r.processes.map((p) => `<li><b>${esc(p)}</b>${processInfo[p] ? `<span>${esc(processInfo[p])}</span>` : ''}</li>`).join('')}</ul>
       ${r.funFact ? `<aside class="o-fact"><p class="cap cap--accent">Biliyor muydun?</p><p>${esc(r.funFact)}</p></aside>` : ''}
+      ${withLink ? `<a class="o-card__link" href="${regionUrl(r)}">${esc(r.name)} sayfası →</a>` : ''}
     </div>
   </article>`;
 }
@@ -66,7 +105,7 @@ export function originView(): string {
   const first = regions[0];
   return `
   <section class="wrap g-hero o-hero">
-    <p class="cap cap--accent"><a href="#">Rehber</a> · Kahve bölgeleri</p>
+    <p class="cap cap--accent"><a href="/rehber/">Rehber</a> · Kahve bölgeleri</p>
     <h1 class="serif g-hero__title" data-split>Kahve nereden <em>gelir?</em></h1>
     <p class="g-hero__lead">Kahve bir meyvenin çekirdeği. Hangi topraktan geldiği, nasıl işlendiği ve kavrulduğu fincandaki tadı belirler. Haritada bir bölge seç, yolculuğunu ve tadını gör.</p>
   </section>
@@ -100,7 +139,7 @@ export function originView(): string {
         <div class="o-compass__radar" data-radar aria-label="${esc(radarLabel(first))}">${radarSvg(first)}</div>
         <p class="cap">Fincanda ne hissedersin?</p>
         <ul class="o-notes is-live" role="list" data-notes>${notes(first)}</ul>
-        <a class="o-compass__more" data-more href="#bolgeler/${first.id}">${esc(first.name)} hakkında daha fazlası ↓</a>
+        <a class="o-compass__more" data-more href="${regionUrl(first)}">${esc(first.name)} hakkında daha fazlası ↓</a>
       </div>
     </div>
     <div class="wrap o-chipgroups" role="tablist" aria-label="Bölge seç">
@@ -113,7 +152,7 @@ export function originView(): string {
   <section class="wrap o-cards" aria-labelledby="bolgeler-h">
     <p class="cap cap--accent">[ ${regions.length} bölge ]</p>
     <h2 id="bolgeler-h" class="serif g-h2" data-split>Bölge bölge <em>kahve</em></h2>
-    <div class="o-cards__grid">${regions.map(card).join('')}</div>
+    <div class="o-cards__grid">${regions.map((r, i) => regionCard(r, i)).join('')}</div>
   </section>`;
 }
 
@@ -162,7 +201,7 @@ export function mountOrigin(root: HTMLElement) {
     root.querySelector('[data-radar]')?.setAttribute('aria-label', radarLabel(r));
     const more = root.querySelector<HTMLAnchorElement>('[data-more]')!;
     more.textContent = `${r.name} hakkında daha fazlası ↓`;
-    more.href = `#bolgeler/${r.id}`;
+    more.href = regionUrl(r);
     morph(radarPoints(r.profile, R));
     fromChip?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
   };

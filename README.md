@@ -101,7 +101,13 @@ Then point a reverse proxy at `127.0.0.1:8090`:
 
 To update: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
 
-To back up: `docker compose -f docker-compose.prod.yml exec db pg_dump -U coffem coffem > backup.sql`.
+Backups: `sh deploy/backup.sh` writes a gzipped dump to `backups/` and keeps 14 days. To run it nightly, add it to cron (`crontab -e`):
+
+```
+30 3 * * * cd /path/to/coff-em && sh deploy/backup.sh >> backups/backup.log 2>&1
+```
+
+Restore instructions are at the top of `deploy/backup.sh`.
 
 ## License
 

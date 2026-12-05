@@ -57,7 +57,7 @@ export function JournalScreen() {
           groups.map((g) => (
             <section key={g.key} className="flex flex-col" aria-label={g.heading}>
               <h2 className="cap border-b border-hairline pb-3 text-muted">{g.heading}</h2>
-              <ul className="hairline-list flex flex-col">
+              <ul className="hairline-list flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-10">
                 {g.entries.map((e) => <li key={e.id}><EntryRow entry={e} /></li>)}
               </ul>
             </section>

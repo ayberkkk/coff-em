@@ -95,12 +95,22 @@ export function MeScreen() {
       ) : (
         <>
           <HeadlineStats entries={entries} today={today} />
+        </>
+      )}
+
+      {/* Telefonda tek akış (contents); geniş ekranda iki sütun */}
+      <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
+      <div className="contents lg:flex lg:flex-col lg:gap-section">
+      {entries !== undefined && (
+        <>
           <TasteSection entries={entries} />
           <RegionTiles entries={entries} />
           <BadgesSection entries={entries} />
-          <Notebook entries={entries} today={today} />
         </>
       )}
+      </div>
+      <div className="contents lg:flex lg:flex-col lg:gap-section">
+      {entries !== undefined && <Notebook entries={entries} today={today} />}
 
       <section id="hesap" aria-labelledby="hesap-h" className="flex scroll-mt-6 flex-col gap-gutter-sm">
         <h2 id="hesap-h" tabIndex={-1} className="cap text-muted outline-none">Hesap</h2>
@@ -118,6 +128,8 @@ export function MeScreen() {
           </Disclosure>
         </div>
       </section>
+      </div>
+      </div>
 
       <PairSheet open={pair !== null} initial={pair ?? 'give'} onClose={() => setPair(null)} />
     </div>

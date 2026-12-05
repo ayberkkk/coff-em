@@ -13,7 +13,7 @@ function appSpaFallback(): Plugin {
     const path = url.split('?')[0];
     if ((path === '/app' || path.startsWith('/app/')) && !path.includes('.', path.lastIndexOf('/'))) {
       req.url = '/app/index.html';
-    } else if (/^\/rehber\/tarif\/[^/.]+\/?$/.test(path)) {
+    } else if (/^\/rehber\/(tarif\/[^/.]+|bolge\/[^/.]+|bolgeler)\/?$/.test(path)) {
       // derlemede bunlar statik sayfa; geliştirmede rehber kabuğu aynı görünümü çizer
       req.url = '/rehber/index.html';
     }
@@ -54,7 +54,11 @@ function prerenderGuide(): Plugin {
         optimizeDeps: { noDiscovery: true, include: [] },
       });
       try {
-        const mod = (await server.ssrLoadModule('/landing/prerender.ts')) as typeof import('./landing/prerender');
+        const mod = (await server.ssrLoadModule('/landing/prerender.ts')) as {
+          // landing/prerender.ts (DOM tipleri kullanan modüllere bağlı; burada yalnızca imza)
+          buildGuidePages(template: string): { file: string; html: string }[];
+          buildSitemap(lastmod: string): string;
+        };
         const template = await readFile(resolve(outDir, 'rehber/index.html'), 'utf8');
         const pages = mod.buildGuidePages(template);
         for (const p of pages) {
@@ -104,7 +108,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webp}'],
         // Tarif fotoğrafları precache'e girmez (PWA kurulumunu şişirmesin); görüldükçe önbelleğe alınır.
         // Fontlar: yalnızca latin + latin-ext (Türkçe) önbelleğe; diğer alt kümeler unicode-range ile gerekirse ağdan.
-        globIgnores: ['rehber/tarif/**', '**/*vietnamese*', '**/*cyrillic*', '**/*greek*', 'photos/**', '**/photos/**'],
+        globIgnores: ['rehber/tarif/**', 'rehber/bolge/**', 'rehber/bolgeler/**', '**/*vietnamese*', '**/*cyrillic*', '**/*greek*', 'photos/**', '**/photos/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/photos/'),

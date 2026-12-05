@@ -294,3 +294,13 @@
 }
 .o-stage .wm-views { padding-top: 14px; --wm-views-line: rgb(247 236 219 / 0.3); }
 @media (min-width: 761px) { .o-stage .o-compass { max-height: calc(100% - 100px); } }
+
+/* Bölge sayfası: tek kart, kart altı bağlantı, aynı kıtadaki diğer bölgeler */
+.o-cards--one .o-cards__grid { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin-inline: auto; }
+.o-card__link { align-self: flex-start; margin-top: 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.o-related { margin-top: clamp(32px, 5vw, 56px); max-width: 760px; }
+.o-related__list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.o-related__list a { display: inline-flex; padding: 10px 16px; border: 1px solid currentColor; border-radius: 999px; font-weight: 500; opacity: 0.85; }
+.o-related__list a:hover { opacity: 1; }
+/* Bölge sayfasının ana kartı ilk ekranda: belirme animasyonu beklemeden görünür */
+.motion .o-cards--one .o-card { opacity: 1; transform: none; }

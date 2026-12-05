@@ -6,3 +6,6 @@ dev-dist
 coverage
 
 .env
+
+# sunucudaki veritabanı yedekleri (deploy/backup.sh)
+backups

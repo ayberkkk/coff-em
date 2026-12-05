@@ -3,13 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Coff'em — Cebindeki kişisel kahveci | by wutify</title>
-    <meta
-      name="description"
-      content="Coff'em, cebindeki kişisel kahveci: “Bugün ne içsem?” sorusuna 15 saniyede cevap, adım adım demleme rehberi ve kişisel kahve günlüğü. Ücretsiz, hesapsız, reklamsız."
-    />
-    <!-- TODO(domain): coffem.wutify.com yer tutucu alan adıdır. Gerçek alan adı belli olunca
-         canonical, og:url, og:image, twitter:image, JSON-LD url ve public/robots.txt + public/sitemap.xml güncellenmeli. -->
+    <title>Coff'em — Evde kahve rehberi: 38 tarif, sana göre öneri</title>
+    <meta name="description" content="Bugün ne içsem? Ekipmanına ve mutfağındakilere göre kahve önerisi, Türk kahvesinden dalgonaya 38 tarif adım adım ve kişisel kahve günlüğü. Ücretsiz, reklamsız." />
     <link rel="canonical" href="https://coffem.wutify.com/" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#4A0812" />
@@ -23,11 +18,8 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:site_name" content="Coff'em" />
-    <meta property="og:title" content="Coff'em — Cebindeki kişisel kahveci" />
-    <meta
-      property="og:description"
-      content="Bugün ne içsen? Kahveni seç, evde adım adım demle, puanla. Giriş yok, reklam yok."
-    />
+    <meta property="og:title" content="Coff'em — Evde kahve rehberi ve sana göre öneri" />
+    <meta property="og:description" content="Ne içeceğine karar ver, evde adım adım demle, kaydet. 38 tarif, 24 kahve bölgesi; ücretsiz ve reklamsız." />
     <meta property="og:url" content="https://coffem.wutify.com/" />
     <meta property="og:image" content="https://coffem.wutify.com/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -36,29 +28,44 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Coff'em — Cebindeki kişisel kahveci" />
-    <meta
-      name="twitter:description"
-      content="Bugün ne içsen? Kahveni seç, evde adım adım demle, puanla. Giriş yok, reklam yok."
-    />
+    <meta name="twitter:title" content="Coff'em — Evde kahve rehberi ve sana göre öneri" />
+    <meta name="twitter:description" content="Ne içeceğine karar ver, evde adım adım demle, kaydet. 38 tarif, 24 kahve bölgesi; ücretsiz ve reklamsız." />
     <meta name="twitter:image" content="https://coffem.wutify.com/og.png" />
 
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Coff'em",
-        "alternateName": "Coff'em — Cebindeki kişisel kahveci",
-        "url": "https://coffem.wutify.com/",
-        "description": "Kişisel kahve asistanı: ne içeceğine 15 saniyede karar ver, adım adım demle, içtiklerini günlüğüne kaydet.",
-        "inLanguage": "tr",
-        "applicationCategory": "LifestyleApplication",
-        "operatingSystem": "Web, iOS, Android",
-        "browserRequirements": "Modern bir web tarayıcısı gerektirir.",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
-        "image": "https://coffem.wutify.com/og.png",
-        "creator": { "@type": "Organization", "name": "wutify" }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://coffem.wutify.com/#wutify",
+            "name": "wutify",
+            "url": "https://wutify.com/"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://coffem.wutify.com/#site",
+            "name": "Coff'em",
+            "url": "https://coffem.wutify.com/",
+            "inLanguage": "tr",
+            "description": "Evde kahve rehberi: 38 tarif adım adım, ekipmanına göre kahve önerisi ve kahve günlüğü.",
+            "publisher": { "@id": "https://coffem.wutify.com/#wutify" }
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Coff'em",
+            "url": "https://coffem.wutify.com/app/",
+            "description": "Ne içeceğine karar ver, evde adım adım demle, içtiklerini günlüğüne kaydet.",
+            "inLanguage": "tr",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web",
+            "browserRequirements": "Modern bir web tarayıcısı gerektirir.",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+            "image": "https://coffem.wutify.com/og.png",
+            "creator": { "@id": "https://coffem.wutify.com/#wutify" }
+          }
+        ]
       }
     </script>
 
@@ -290,11 +297,11 @@
               <h2 id="origins-title" class="h-lg" data-split>Kahve nereden gelir?</h2>
               <p class="script reveal">24 ülke, 24 ayrı tat</p>
             </div>
-            <a class="btn btn--line btn--sm reveal" href="/rehber/#bolgeler">Bölge rehberi</a>
+            <a class="btn btn--line btn--sm reveal" href="/rehber/bolgeler/">Bölge rehberi</a>
           </div>
         </div>
         <div class="origins__map" data-origins-map>
-          <noscript><p class="wrap">Haritayı görmek için JavaScript gerekli. <a href="/rehber/#bolgeler">Bölge rehberine git</a>.</p></noscript>
+          <noscript><p class="wrap">Haritayı görmek için JavaScript gerekli. <a href="/rehber/bolgeler/">Bölge rehberine git</a>.</p></noscript>
         </div>
       </section>
 

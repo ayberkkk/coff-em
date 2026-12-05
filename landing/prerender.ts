@@ -4,10 +4,13 @@
 //                                schema.org Recipe + BreadcrumbList
 //   - /sitemap.xml             → ana sayfa, rehber ve bütün tarifler
 // Tarayıcıda guide.ts aynı görünümleri (guideViews.ts) çizer; içerik birebir aynıdır.
-import { recipes } from '../src/content';
-import type { Recipe } from '../src/content/types';
+import { recipes, regions } from '../src/content';
+import type { Recipe, Region } from '../src/content/types';
 import { equipmentLabels } from '../src/features/guide/lib/recipeMeta';
 import { esc, hero, listView, recipeDescription, recipeTitle, recipeUrl, recipeView } from './guideViews';
+import {
+  originView, REGIONS_URL, regionDescription, regionImage, regionPageView, regionsDescription, regionsTitle, regionTitle, regionUrl,
+} from './origin';
 
 export const SITE = 'https://coffem.wutify.com';
 
@@ -57,6 +60,44 @@ function recipeLd(r: Recipe, url: string, image: string) {
   ];
 }
 
+const crumbs = (items: [string, string][]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+});
+
+/** Şablondan sayfa: başlık, açıklama, canonical, OG ve JSON-LD değişir, #guide-root doldurulur. */
+function page(template: string, o: { title: string; description: string; url: string; image?: string; ogTitle: string; ld: unknown[]; content: string }): string {
+  let html = template
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(o.title)}</title>`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${o.url}$2`);
+  html = setMeta(html, 'name', 'description', o.description);
+  html = setMeta(html, 'property', 'og:type', 'article');
+  html = setMeta(html, 'property', 'og:title', o.ogTitle);
+  html = setMeta(html, 'property', 'og:description', o.description);
+  html = setMeta(html, 'property', 'og:url', o.url);
+  if (o.image) html = setMeta(html, 'property', 'og:image', o.image);
+  html = html.replace('</head>', `    ${o.ld.map(jsonLd).join('\n    ')}\n  </head>`);
+  return fillRoot(html, o.content);
+}
+
+function regionLd(r: Region, url: string, image?: string) {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: `${r.name} kahvesi`,
+      description: regionDescription(r),
+      ...(image ? { image: [image] } : {}),
+      author: { '@type': 'Organization', name: "Coff'em", url: SITE },
+      inLanguage: 'tr',
+      mainEntityOfPage: url,
+      about: { '@type': 'Place', name: r.name },
+    },
+    crumbs([["Coff'em", `${SITE}/`], ['Rehber', `${SITE}/rehber/`], ['Kahve bölgeleri', `${SITE}${REGIONS_URL}`], [r.name, url]]),
+  ];
+}
+
 export interface Page {
   /** dist içindeki yol, örn. rehber/tarif/v60/index.html */
   file: string;
@@ -83,6 +124,28 @@ export function buildGuidePages(template: string): Page[] {
     html = fillRoot(html, recipeView(r));
     pages.push({ file: `rehber/tarif/${r.id}/index.html`, html });
   }
+
+  const regionsUrl = `${SITE}${REGIONS_URL}`;
+  pages.push({
+    file: 'rehber/bolgeler/index.html',
+    html: page(template, {
+      title: regionsTitle, description: regionsDescription(), url: regionsUrl, ogTitle: 'Kahve nereden gelir? Bölgeler ve tat profilleri',
+      ld: [crumbs([["Coff'em", `${SITE}/`], ['Rehber', `${SITE}/rehber/`], ['Kahve bölgeleri', regionsUrl]])],
+      content: originView(),
+    }),
+  });
+  for (const r of regions) {
+    const url = `${SITE}${regionUrl(r)}`;
+    const img = regionImage(r);
+    const image = img ? `${SITE}${img}` : undefined;
+    pages.push({
+      file: `rehber/bolge/${r.id}/index.html`,
+      html: page(template, {
+        title: regionTitle(r), description: regionDescription(r), url, image, ogTitle: `${r.name} kahvesi — tat profili ve notalar`,
+        ld: regionLd(r, url, image), content: regionPageView(r),
+      }),
+    });
+  }
   return pages;
 }
 
@@ -91,6 +154,8 @@ export function buildSitemap(lastmod: string): string {
     ['/', '1.0'],
     ['/rehber/', '0.9'],
     ...recipes.map((r): [string, string] => [recipeUrl(r), '0.8']),
+    [REGIONS_URL, '0.8'],
+    ...regions.map((r): [string, string] => [regionUrl(r), '0.7']),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

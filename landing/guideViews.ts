@@ -79,7 +79,7 @@ export function listView(filter: Equipment | null): string {
   </div>
 
   <section class="wrap o-teaser">
-    <a href="#bolgeler">
+    <a href="/rehber/bolgeler/">
       <span class="o-teaser__art">${journeyIcon('kiraz')}</span>
       <span class="o-teaser__txt"><span class="cap cap--accent">[ Yeni ]</span><strong>Kahve nereden gelir?</strong><span>Kirazdan fincana yolculuk, kahve kuşağı haritası ve bölgelerin tat pusulası.</span></span>
       <span class="o-teaser__go" aria-hidden="true">→</span>

@@ -11,7 +11,9 @@ import { recipes, regions } from '../src/content';
 import type { Equipment, Recipe } from '../src/content/types';
 import { formatSeconds } from '../src/features/guide/lib/recipeMeta';
 import { clampServings } from '../src/features/guide/lib/scale';
-import { mountOrigin, originView, unmountOrigin } from './origin';
+import {
+  mountOrigin, originView, REGIONS_URL, regionDescription, regionPageView, regionsDescription, regionsTitle, regionTitle, regionUrl, unmountOrigin,
+} from './origin';
 import { listView, recipeDescription, recipeTitle, recipeUrl, recipeView, usedEquipment } from './guideViews';
 
 const root = document.getElementById('guide-root')!;
@@ -52,19 +54,26 @@ function splitWords(scope: ParentNode) {
 let currentRecipe: Recipe | null = null;
 let servings = 1;
 
-/** /rehber/tarif/<id>/ — statik (önceden çizilmiş) tarif sayfası. */
-const pathRecipeId = location.pathname.match(/^\/rehber\/tarif\/([^/]+)\/?$/)?.[1];
+/* Kalıcı adresler (derlemede statik sayfa olarak da üretilir, bkz. prerender.ts):
+ *   /rehber/tarif/<id>/  tarif · /rehber/bolgeler/  bölgeler · /rehber/bolge/<id>/  tek bölge */
+const path = location.pathname;
+const pathRecipeId = path.match(/^\/rehber\/tarif\/([^/]+)\/?$/)?.[1];
 const pathRecipe = pathRecipeId ? recipes.find((x) => x.id === decodeURIComponent(pathRecipeId)) : undefined;
-if (pathRecipeId && !pathRecipe) location.replace('/rehber/');
+const pathRegionId = path.match(/^\/rehber\/bolge\/([^/]+)\/?$/)?.[1];
+const pathRegion = pathRegionId ? regions.find((x) => x.id === decodeURIComponent(pathRegionId)) : undefined;
+const onRegions = /^\/rehber\/bolgeler\/?$/.test(path);
+if ((pathRecipeId && !pathRecipe) || (pathRegionId && !pathRegion)) location.replace('/rehber/');
+const isStaticPage = Boolean(pathRecipe || pathRegion || onRegions);
 
 function render(scrollTop = true) {
   stopAllTimers();
   const h = decodeURIComponent(location.hash.slice(1));
   const desc = document.querySelector('meta[name="description"]');
-  // Eski bağlantılar (#tarif/<id>) kalıcı adrese taşınır.
-  if (!pathRecipe && h.startsWith('tarif/') && recipes.some((x) => x.id === h.slice(6))) {
-    location.replace(recipeUrl({ id: h.slice(6) }));
-    return;
+  // Eski hash bağlantıları (#tarif/<id>, #bolgeler, #bolgeler/<id>) kalıcı adreslere taşınır.
+  if (!isStaticPage) {
+    if (h.startsWith('tarif/') && recipes.some((x) => x.id === h.slice(6))) { location.replace(recipeUrl({ id: h.slice(6) })); return; }
+    if (h === 'bolgeler') { location.replace(REGIONS_URL); return; }
+    if (h.startsWith('bolgeler/') && regions.some((x) => x.id === h.slice(9))) { location.replace(regionUrl({ id: h.slice(9) })); return; }
   }
   if (pathRecipe) {
     currentRecipe = pathRecipe;
@@ -77,17 +86,25 @@ function render(scrollTop = true) {
     return;
   }
   unmountOrigin();
-  if (h === 'bolgeler' || h.startsWith('bolgeler/')) {
-    currentRecipe = null;
+  currentRecipe = null;
+  if (pathRegion) {
+    root.innerHTML = regionPageView(pathRegion);
+    document.title = regionTitle(pathRegion);
+    desc?.setAttribute('content', regionDescription(pathRegion));
+    setNav('bolgeler');
+    splitWords(root);
+    observe();
+    return;
+  }
+  if (onRegions) {
     root.innerHTML = originView();
-    document.title = "Kahve nereden gelir? Bölgeler ve tat profilleri | Coff'em";
-    desc?.setAttribute('content', `Kahve bir meyvedir: kirazdan fincana yolculuk ve ${regions.map((r) => r.name).join(', ')} kahvelerinin tat profilleri, notaları ve işleme yöntemleri.`);
+    document.title = regionsTitle;
+    desc?.setAttribute('content', regionsDescription());
     splitWords(root);
     mountOrigin(root);
     observe();
-    const target = h.slice(9) && document.getElementById(`bolge-${h.slice(9)}`);
+    const target = h.startsWith('bolge-') && document.getElementById(h);
     if (target) target.scrollIntoView({ block: 'start' });
-    else if (scrollTop) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     setNav('bolgeler');
     return;
   }
@@ -111,7 +128,7 @@ function setNav(which: 'rehber' | 'bolgeler') {
   });
 }
 
-if (!pathRecipe) window.addEventListener('hashchange', () => render());
+if (!isStaticPage) window.addEventListener('hashchange', () => render());
 
 /* Kişi sayısı (yerinde yeniden çizer, kaydırma korunur) */
 root.addEventListener('click', (e) => {
