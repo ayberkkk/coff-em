@@ -1,8 +1,9 @@
-import { PANTRY_GROUPS, type PantryItem } from '../../content/pantry';
+import { BREWERS, PANTRY_GROUPS, type PantryItem } from '../../content/pantry';
 import { recipes } from '../../content';
 import type { Equipment } from '../../content/types';
 import { ButtonLink } from '../../components/ui';
-import { savePantry, useEquipment, usePantry } from '../../hooks/useBeans';
+import { saveEquipment, savePantry, useEquipment, usePantry, type OwnedEquipment } from '../../hooks/useBeans';
+import { BrewerChips } from './BrewerChips';
 import { makeableRecipes } from './kitchen';
 import './kitchen.css';
 
@@ -23,6 +24,8 @@ export function PantrySection() {
 
   const equipment: Equipment[] = owned.length ? owned : ['none'];
   const count = makeableRecipes(recipes, equipment, pantry).length;
+  const toggleBrewer = (v: OwnedEquipment) =>
+    void saveEquipment(BREWERS.map((b) => b.value).filter((b) => (b === v ? !owned.includes(v) : owned.includes(b))));
   const toggle = (v: PantryItem) => void savePantry(pantry.includes(v) ? pantry.filter((p) => p !== v) : [...pantry, v]);
 
   return (
@@ -34,6 +37,7 @@ export function PantrySection() {
         <fieldset key={g.id} className="kt-group">
           <legend className="cap text-muted">{g.title}</legend>
           <div className="kt-chips">
+            {g.id === 'alet' && <BrewerChips small selected={owned} onToggle={toggleBrewer} />}
             {g.items.map((it) => (
               <button key={it.value} type="button" aria-pressed={pantry.includes(it.value)} onClick={() => toggle(it.value)} className="kt-chip kt-chip--sm press">
                 <span className="kt-chip__emoji" aria-hidden="true">{it.emoji}</span>

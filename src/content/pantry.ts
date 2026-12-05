@@ -10,7 +10,7 @@ export type PantryItem =
   // Diğer
   | 'buz' | 'tonik' | 'muz' | 'tarcin' | 'kakule'
   // Mutfak aletleri
-  | 'kavanoz' | 'blender';
+  | 'kavanoz' | 'blender' | 'mikser' | 'sut-kopurtucu' | 'degirmen' | 'kettle' | 'mikrodalga' | 'tarti';
 
 export interface PantryOption {
   value: PantryItem;
@@ -67,10 +67,26 @@ export const PANTRY_GROUPS: PantryGroup[] = [
     id: 'alet',
     title: 'Mutfak aletleri',
     items: [
-      { value: 'kavanoz', label: 'Kapaklı kavanoz', emoji: '🫙' },
-      { value: 'blender', label: 'Blender', emoji: '🌀' },
+      { value: 'kavanoz', label: 'Kapaklı kavanoz', emoji: '🫙', hint: 'Frappe, soğuk demleme' },
+      { value: 'blender', label: 'Blender', emoji: '🌀', hint: 'Shake, buzlu kahve' },
+      { value: 'mikser', label: 'Mikser / çırpma teli', emoji: '🥄', hint: 'Dalgona köpüğü' },
+      { value: 'sut-kopurtucu', label: 'Süt köpürtücü', emoji: '🫧', hint: 'Latte, cappuccino köpüğü' },
+      { value: 'degirmen', label: 'Kahve değirmeni', emoji: '⚙️', hint: 'Çekirdeği taze çek' },
+      { value: 'kettle', label: 'Kettle / su ısıtıcı', emoji: '♨️', hint: 'İnce ağızlıysa V60 için ideal' },
+      { value: 'mikrodalga', label: 'Mikrodalga', emoji: '📦', hint: 'Sütü ısıt, köpüğü sabitle' },
+      { value: 'tarti', label: 'Mutfak tartısı', emoji: '⚖️', hint: 'Gramı tutturmak için' },
     ],
   },
+];
+
+/** Demlikler/makineler: "Mutfak aletleri" grubunda malzemelerle birlikte gösterilir (ayar: equipment). */
+export const BREWERS: { value: 'cezve' | 'frenchpress' | 'moka' | 'v60' | 'aeropress' | 'espresso'; label: string; hint: string }[] = [
+  { value: 'cezve', label: 'Cezve', hint: 'Türk kahvesi, dibek, menengiç' },
+  { value: 'frenchpress', label: 'French press', hint: 'Bas-demle; süt de köpürtür' },
+  { value: 'moka', label: 'Moka pot', hint: 'Ocakta espresso benzeri' },
+  { value: 'v60', label: 'V60 / filtre demlik', hint: 'Damla damla filtre kahve' },
+  { value: 'aeropress', label: 'AeroPress', hint: 'Bas, çevir; seyahatte de olur' },
+  { value: 'espresso', label: 'Espresso makinesi', hint: 'Latte, cappuccino, flat white' },
 ];
 
 export const PANTRY_ITEMS: PantryItem[] = PANTRY_GROUPS.flatMap((g) => g.items.map((i) => i.value));

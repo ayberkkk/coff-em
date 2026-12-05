@@ -9,6 +9,7 @@ import { savePantry, saveEquipment, useEquipment, usePantry, type OwnedEquipment
 import { EQUIPMENT_OPTIONS, EQUIPMENT_STORAGE_KEY } from '../suggest/labels';
 import { OptionCard } from '../suggest/QuizScreen';
 import { makeableRecipes, KITCHEN_LATER_KEY } from './kitchen';
+import { BrewerChips } from './BrewerChips';
 import '../suggest/quiz.css';
 import './kitchen.css';
 
@@ -129,6 +130,7 @@ export function KitchenScreen() {
               <fieldset key={g.id} className="kt-group">
                 <legend className="cap text-muted">{g.title}</legend>
                 <div className="kt-chips">
+                  {g.id === 'alet' && <BrewerChips selected={eq} onToggle={(v) => toggleEq(v)} />}
                   {g.items.map((it) => {
                     const on = pantry.includes(it.value);
                     return (
