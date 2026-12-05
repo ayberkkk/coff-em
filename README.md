@@ -87,7 +87,20 @@ docker compose up -d --build  # http://localhost:8080  (landing /, uygulama /app
 - `SMTP_URL` hiç yoksa (örn. API'yi compose dışında `cd server && npm run dev` ile çalıştırırken) e-posta gönderilmez; geliştirmede bağlantıyla birlikte API konsoluna yazılır, üretimde yalnızca uyarı loglanır.
 - Ortam değişkenleri (`api` servisi): `SMTP_URL` (varsayılan `smtp://mailpit:1025`), `MAIL_FROM` (`Coff'em <no-reply@coffem.local>`), `APP_URL` (bağlantıların kökü, varsayılan `http://localhost:8080`).
 
-## Sunucuya kurulum
+## Sunucuya kurulum (hızlı yol: docker-compose.prod.yml)
+
+Boş bir sunucuda (Docker kurulu, 80/443 açık, DNS A kaydı sunucuyu gösteriyor):
+
+```sh
+git clone https://github.com/ayberkkk/coff-em.git && cd coff-em
+# .env: POSTGRES_PASSWORD (uzun, rastgele), DOMAIN, APP_URL=https://<alan-adı>, istersen SMTP_URL
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Caddy HTTPS sertifikasını kendisi alır; site derlemesi sunucuda Docker içinde yapılır (Node gerekmez).
+Güncelleme: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
+
+## Sunucuya kurulum (elle)
 
 1. Repoyu sunucuya al, `.env` oluştur (güçlü bir `POSTGRES_PASSWORD`).
 2. `npm ci && npm run build` (ya da `dist/`'i CI'da üretip kopyala).

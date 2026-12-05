@@ -133,7 +133,7 @@ button { font: inherit; }
 .site-nav__link.is-current { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
 .site-header .btn--line, .site-header .btn--outline { border-color: currentColor; color: inherit; }
 .site-header.is-scrolled .btn--line:hover, .site-header.is-scrolled .btn--outline:hover { background: var(--cherry); border-color: var(--cherry); color: var(--cream); }
-@media (max-width: 720px) { .site-nav__link { display: none; } }
+@media (max-width: 720px) { .site-nav__link:not(.site-nav__login) { display: none; } }
 
 .scroll-bar { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; pointer-events: none; }
 .scroll-bar span { display: block; height: 100%; background: var(--latte); transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); }
