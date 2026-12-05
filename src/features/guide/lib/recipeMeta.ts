@@ -108,3 +108,33 @@ export function formatStepDuration(seconds: number): string {
 }
 
 export const difficultyLabels = { 1: 'Kolay', 2: 'Orta', 3: 'Usta işi' } as const;
+
+/** Demleme hareketinin kısa adı (adım kicker'ı: "04 / 07 · Dökme"). 'other' → boş. */
+export const stepActionLabels: Record<string, string> = {
+  heat: 'Isıtma',
+  grind: 'Öğütme',
+  rinse: 'Islatma',
+  'add-coffee': 'Kahve',
+  bloom: 'Bloom',
+  pour: 'Dökme',
+  stir: 'Karıştırma',
+  steep: 'Demlenme',
+  press: 'Bastırma',
+  'brew-espresso': 'Shot',
+  'steam-milk': 'Süt',
+  serve: 'Servis',
+  'wait-long': 'Bekleme',
+  other: '',
+};
+
+/**
+ * Adım metnini serif başlık + gövde olarak böler: ilk cümle başlık, kalanı gövde.
+ * "Bloom: 30 ml su dök. Gazı çıksın." → { title: "Bloom: 30 ml su dök.", body: "Gazı çıksın." }
+ * Ondalık/kısaltma noktalarında bölmez (nokta + boşluk + büyük harf ister).
+ */
+export function splitStepText(text: string): { title: string; body: string } {
+  const t = text.trim();
+  const m = /^(.+?[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9"“])/u.exec(t);
+  if (!m) return { title: t, body: '' };
+  return { title: m[1], body: t.slice(m[0].length).trim() };
+}

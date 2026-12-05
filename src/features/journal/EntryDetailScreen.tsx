@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { FillCup } from '../../components/FillCup';
-import { Button, ButtonLink, Card, IconButton, ScreenHeader, Stars, cx } from '../../components/ui';
+import { Button, ButtonLink, IconButton, ScreenHeader, Stars, cx } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { getDrink, getRecipe } from '../../content';
 import { KeyPhoto, Photo, drinkPhoto } from '../../components/Photo';
@@ -45,93 +45,97 @@ function EntryDetail({ entry }: { entry: Entry }) {
     nav('/gunluk', { replace: true });
   }
 
+  const media = photoUrl ?? drinkPhoto(entry.drinkId);
+  const edit = () => nav(`/gunluk/${entry.id}/duzenle`, { state: { fromDetail: true } });
+
   return (
     <>
-      <ScreenHeader back="/gunluk" kicker="Günlük"
-        right={<IconButton icon="edit" label="Düzenle" onClick={() => nav(`/gunluk/${entry.id}/duzenle`, { state: { fromDetail: true } })} />} />
-
-      <article className="flex flex-col gap-gutter-lg pb-section">
-        <CupBanner />
-        <Photo src={photoUrl ?? drinkPhoto(entry.drinkId)} alt={photoUrl ? entry.name : ''} ratio="4/3" priority
-          className="frame rounded-xl" />
-
-        <header className="flex flex-col gap-gutter-xs">
-          <h1 className="zine-title text-[34px]">{entry.name}</h1>
-          <div className="flex flex-wrap items-center gap-gutter-sm">
-            <Stars value={entry.rating} />
-            <span className="font-label text-label-sm text-on-surface-variant">
-              {fullDateLabel(entry.createdAt)} · <span className="tabular-nums">{timeLabel(entry.createdAt)}</span>
-            </span>
+      {/* Tam genişlik fotoğraf; altı zemine erir, ad ve puan üstünde */}
+      <div className="photo-fade relative -mx-page-margin -mt-[env(safe-area-inset-top)] h-[calc(440px+env(safe-area-inset-top))] shrink-0">
+        <div className="absolute inset-0">
+          <Photo src={media} alt={photoUrl ? entry.name : ''} ratio="none" priority className="h-full w-full" />
+        </div>
+        <div className="over-abs inset-x-5 top-[calc(env(safe-area-inset-top)+20px)] flex items-center justify-between">
+          <IconButton icon="arrow_back" label="Geri" variant="glass" onClick={() => nav('/gunluk')} />
+          <IconButton icon="edit" label="Düzenle" variant="glass" onClick={edit} />
+        </div>
+        <header className="over-abs inset-x-page-margin bottom-gutter-md flex flex-col gap-3">
+          <span className="cap truncate text-accent">{drink?.name ?? 'Günlük'} · {placeLabel(entry)}</span>
+          <h1 className="font-display text-[46px] leading-[0.95] tracking-[-0.01em] text-on-surface text-balance">{entry.name}</h1>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-text-2">
+            <Stars value={entry.rating} size="text-[18px]" />
+            <span className="h-3 w-px bg-line" aria-hidden="true" />
+            <span>{fullDateLabel(entry.createdAt)} · <span className="tabular-nums">{timeLabel(entry.createdAt)}</span></span>
           </div>
         </header>
+      </div>
 
-        <div className="grid grid-cols-2 gap-gutter-sm">
+      <article className="flex flex-col gap-gutter-xl pb-section pt-gutter-lg">
+        <CupBanner />
+
+        <div className="grid grid-cols-2 gap-2.5">
           <button type="button" aria-pressed={entry.favorite} onClick={() => toggle('favorite')}
-            className={cx('press inline-flex min-h-12 items-center justify-center gap-gutter-xs rounded-full border font-label text-label-lg font-bold',
-              entry.favorite ? 'border-action bg-action text-on-action' : 'border-outline bg-surface-container-lowest text-primary')}>
-            <Icon name="favorite" filled={entry.favorite} className="text-xl" />
+            className={cx('press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border text-[15px] font-medium',
+              entry.favorite ? 'border-accent bg-accent-soft text-on-surface' : 'border-line text-on-surface hover:border-muted')}>
+            <Icon name="favorite" filled={entry.favorite} className={cx('text-xl', entry.favorite && 'text-accent')} />
             Favori
           </button>
           <button type="button" aria-pressed={entry.neverAgain} onClick={() => toggle('neverAgain')}
-            className={cx('press inline-flex min-h-12 items-center justify-center gap-gutter-xs rounded-full border font-label text-label-lg font-bold',
-              entry.neverAgain ? 'border-error bg-error-container text-on-error-container ' : 'border-outline bg-surface-container-lowest text-error')}>
+            className={cx('press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border text-[15px] font-medium',
+              entry.neverAgain ? 'border-error bg-error-container text-on-error-container' : 'border-line text-error hover:border-muted')}>
             Bir daha asla
           </button>
         </div>
 
+        {entry.taste && (
+          <section className="flex flex-col gap-gutter-md" aria-labelledby="ed-taste">
+            <SectionTitle id="ed-taste">Tat <em>profili</em></SectionTitle>
+            <TasteBars taste={entry.taste} />
+          </section>
+        )}
+
         {entry.tags.length > 0 && (
-          <section className="flex flex-col gap-gutter-sm">
-            <SectionTitle>Tat notaları</SectionTitle>
-            <ul className="flex flex-wrap gap-gutter-xs">
+          <section className="flex flex-col gap-3" aria-labelledby="ed-tags">
+            <h2 id="ed-tags" className="cap text-muted">Tat notaları</h2>
+            <ul className="flex flex-wrap gap-2">
               {entry.tags.map((t) => (
-                <li key={t} className="rounded-full bg-surface-container-high px-gutter-md py-gutter-xs font-label text-label-sm text-primary">{flavorLabel(t)}</li>
+                <li key={t} className="inline-flex min-h-9 items-center rounded-full border border-accent bg-accent-soft px-[14px] text-[13px] font-medium text-on-surface">{flavorLabel(t)}</li>
               ))}
             </ul>
           </section>
         )}
 
-        {entry.taste && (
-          <Card as="section" className="flex flex-col gap-gutter-md">
-            <SectionTitle>Tat profili</SectionTitle>
-            <TasteBars taste={entry.taste} />
-          </Card>
-        )}
-
         {entry.note && (
-          <Card as="section" className="flex flex-col gap-gutter-xs bg-surface-container-low">
-            <SectionTitle>Notun</SectionTitle>
-            <p className="whitespace-pre-line text-body-lg text-on-surface">{entry.note}</p>
-          </Card>
+          <section className="flex flex-col gap-3" aria-labelledby="ed-note">
+            <h2 id="ed-note" className="cap text-muted">Notun</h2>
+            <p className="whitespace-pre-line font-display text-[24px] leading-[1.25] text-on-surface">“{entry.note}”</p>
+          </section>
         )}
 
-        <Card as="section">
-          <dl className="flex flex-col divide-y divide-outline-variant">
-            <Row label="Yer">{placeLabel(entry)}</Row>
-            {drink && <Row label="İçecek">{drink.name}</Row>}
-            {recipe && (
-              <Row label="Tarif">
-                <Link to={`/rehber/tarif/${recipe.id}`} className="flex items-center gap-gutter-sm underline decoration-outline-variant underline-offset-4 hover:decoration-primary">
-                  <KeyPhoto k={`equipment:${recipe.equipment}`} alt="" ratio="1/1" className="-my-1 w-11 shrink-0 rounded-full border-2 border-sticker-line" />
-                  <span className="min-w-0">{recipe.name}</span>
-                </Link>
-              </Row>
-            )}
-            {entry.bean && <Row label="Çekirdek">{entry.bean}</Row>}
-            {region && <Row label="Bölge">{region}</Row>}
-            <Row label="Kafein"><span className="font-mono tabular-nums">{entry.caffeineMg} mg</span></Row>
-          </dl>
-        </Card>
+        <dl className="hairline-list flex flex-col border-y border-hairline">
+          <Row label="Yer">{placeLabel(entry)}</Row>
+          {drink && <Row label="İçecek">{drink.name}</Row>}
+          {recipe && (
+            <Row label="Tarif">
+              <Link to={`/rehber/tarif/${recipe.id}`} className="flex items-center gap-3 text-on-surface underline decoration-line underline-offset-4 hover:decoration-accent">
+                <KeyPhoto k={`equipment:${recipe.equipment}`} alt="" ratio="1/1" className="-my-1 w-10 shrink-0 rounded-full border border-line" />
+                <span className="min-w-0">{recipe.name}</span>
+              </Link>
+            </Row>
+          )}
+          {entry.bean && <Row label="Çekirdek">{entry.bean}</Row>}
+          {region && <Row label="Bölge">{region}</Row>}
+          <Row label="Kafein"><span className="font-display text-[20px] tabular-nums">{entry.caffeineMg}</span> <span className="text-muted">mg</span></Row>
+        </dl>
 
-        <div className="flex flex-col gap-gutter-sm">
-          <ButtonLink to={`/gunluk/${entry.id}/paylas`} block>Paylaş</ButtonLink>
-          <ButtonLink to={`/gunluk/${entry.id}/duzenle`} state={{ fromDetail: true }} variant="tonal" block>Düzenle</ButtonLink>
-          {confirming ? (
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-3 gap-2">
+            <ButtonLink to={`/gunluk/${entry.id}/duzenle`} state={{ fromDetail: true }} variant="outline" size="sm" icon="edit" className="px-2">Düzenle</ButtonLink>
+            <ButtonLink to={`/gunluk/${entry.id}/paylas`} variant="outline" size="sm" icon="share" className="px-2">Paylaş</ButtonLink>
+            <Button variant="danger" size="sm" icon="delete" onClick={() => setConfirming(true)} aria-expanded={confirming} className="px-2">Sil</Button>
+          </div>
+          {confirming && (
             <DeleteConfirm busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => void onDelete()} />
-          ) : (
-            <button type="button" onClick={() => setConfirming(true)}
-              className="inline-flex min-h-[56px] w-full items-center justify-center rounded-full font-label text-label-lg text-error transition duration-state-change hover:bg-error-container">
-              Sil
-            </button>
           )}
         </div>
       </article>
@@ -157,27 +161,28 @@ function CupBanner() {
   const full = cup.after >= cup.max;
   const left = cup.max - cup.after;
   return (
-    <div role="status" className="sticker relative flex items-center gap-gutter-md rounded-xl bg-surface-container-lowest p-gutter-md pr-12">
-      <FillCup value={level / cup.max} now={level} max={cup.max} size={88} label="Zevk profili kupası" />
-      <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
-        <p className="font-display text-title-lg font-semibold italic text-primary">
-          {full ? 'Kupan doldu!' : <>Kupan doluyor: <span className="font-mono not-italic tabular-nums text-hl">{cup.after}/{cup.max}</span></>}
+    <div role="status" className="relative flex items-center gap-gutter-md border-y border-hairline py-gutter-md pr-11">
+      <FillCup value={level / cup.max} now={level} max={cup.max} size={64} label="Zevk profili kupası" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="cap text-accent">Zevk profilin</span>
+        <p className="font-display text-[24px] leading-[1.1] text-on-surface">
+          {full ? <>Kupan <em>doldu.</em></> : <>Kupan doluyor <em className="tabular-nums">{cup.after}/{cup.max}</em></>}
         </p>
-        <p className="text-body-md text-on-surface-variant">
+        <p className="text-[13px] leading-[1.5] text-muted">
           {full ? 'Zevk profilin hazır; Ben sekmesinde seni bekliyor.' : `${left} tadı işaretli kayıt daha, zevkin çıkıyor.`}
         </p>
-        {full && <Link to="/ben" className="min-h-11 self-start py-gutter-xs font-label text-label-lg font-bold text-primary underline underline-offset-4">Zevk profilini gör</Link>}
+        {full && <Link to="/ben" className="inline-flex min-h-11 items-center self-start text-[14px] font-medium text-accent underline underline-offset-4">Zevk profilini gör</Link>}
       </div>
-      <IconButton icon="close" label="Kapat" onClick={() => setCup(undefined)} className="absolute right-1 top-1" />
+      <IconButton icon="close" label="Kapat" onClick={() => setCup(undefined)} className="absolute right-0 top-2" />
     </div>
   );
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-11 items-center gap-gutter-sm py-gutter-sm first:pt-0 last:pb-0">
-      <dt className="w-24 shrink-0 font-mono text-[11px] uppercase tracking-wider text-on-surface-variant">{label}</dt>
-      <dd className="min-w-0 flex-1 text-body-md text-on-surface">{children}</dd>
+    <div className="flex min-h-14 items-center gap-gutter-md py-3">
+      <dt className="cap w-24 shrink-0 text-muted">{label}</dt>
+      <dd className="min-w-0 flex-1 text-[15px] text-on-surface">{children}</dd>
     </div>
   );
 }
@@ -191,13 +196,13 @@ function DeleteConfirm({ busy, onCancel, onConfirm }: { busy: boolean; onCancel:
   return (
     <div ref={ref} tabIndex={-1} role="alertdialog" aria-labelledby="del-title" aria-describedby="del-desc"
       onKeyDown={(e) => e.key === 'Escape' && onCancel()}
-      className="flex flex-col gap-gutter-sm rounded-xl border-2 border-error/40 bg-error-container p-gutter-md outline-none">
-      <p id="del-title" className="font-title text-title-md text-on-error-container">Bu kaydı silelim mi?</p>
-      <p id="del-desc" className="text-body-md text-on-error-container">Silince geri getiremeyiz.</p>
-      <div className="grid grid-cols-2 gap-gutter-sm">
-        <Button variant="tonal" onClick={onCancel} disabled={busy}>Vazgeç</Button>
+      className="flex flex-col gap-2 rounded-[24px] border border-error/40 bg-raised p-gutter-lg outline-none">
+      <p id="del-title" className="font-display text-[26px] leading-[1.1] text-on-surface">Bu kaydı <em>silelim mi?</em></p>
+      <p id="del-desc" className="text-[14px] text-muted">Silince geri getiremeyiz.</p>
+      <div className="mt-gutter-sm grid grid-cols-2 gap-2.5">
+        <Button variant="outline" onClick={onCancel} disabled={busy}>Vazgeç</Button>
         <button type="button" onClick={onConfirm} disabled={busy}
-          className="inline-flex min-h-[56px] items-center justify-center gap-gutter-sm rounded-full bg-error px-gutter-lg font-label text-label-lg text-on-error transition duration-state-change hover:brightness-95 active:scale-[0.98] disabled:opacity-50">
+          className="press inline-flex min-h-[56px] items-center justify-center rounded-full bg-error px-gutter-lg text-[15px] font-semibold text-on-error hover:brightness-95 disabled:opacity-50">
           Evet, sil
         </button>
       </div>

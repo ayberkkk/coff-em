@@ -1,7 +1,7 @@
 // Gerçek fotoğraflar (public/photos, bkz. src/content/images.ts ve photos.ts).
 // Sabit en-boy kutusu → yüklenirken kayma yok. Fotoğraf yoksa/yüklenemezse
 // nötr, dokulu bir yer tutucu (koyu zemin + CSS ile kahve çekirdeği deseni) görünür.
-// Çerçeve (kalın kenar, sert gölge, eğiklik, köşe) çağıranın className'inde: `frame`, `tilt-l`, `rounded-lg`.
+// Köşe ve boyut çağıranın className'inde (ör. `rounded-card`).
 import { useState, type CSSProperties } from 'react';
 import { drinksForRecipe, getDrink, recipes } from '../content';
 import { imageFor, type ImageKey } from '../content/images';

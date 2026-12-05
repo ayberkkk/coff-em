@@ -1,5 +1,5 @@
 // Tarif görselleri: gerçek fotoğraflar (src/content/photos.ts + images.ts).
-// Çerçeve (kalın kenar + sert gölge, kapaklarda hafif eğiklik) ve boyut çağıranın className'inde: `frame`, `tilt-l`, `aspect-[4/5]`/`h-…`.
+// Boyut ve köşe çağıranın className'inde: `aspect-[3/4] rounded-[22px]`, `h-full w-full rounded-none` (tam genişlik kapak).
 import type { Recipe } from '../../content/types';
 import { recipePhotos } from '../../content/photos';
 import { imageFor } from '../../content/images';

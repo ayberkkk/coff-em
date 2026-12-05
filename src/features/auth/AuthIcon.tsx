@@ -11,8 +11,9 @@ import error from '@material-symbols/svg-400/outlined/error.svg?raw';
 import key from '@material-symbols/svg-400/outlined/key.svg?raw';
 import devices from '@material-symbols/svg-400/outlined/devices.svg?raw';
 import close from '@material-symbols/svg-400/outlined/close.svg?raw';
+import person from '@material-symbols/svg-400/outlined/person.svg?raw';
 
-const ICONS = { visibility, visibilityOff, mail, lock, logout, wifiOff, cloudDone, cloudOff, error, key, devices, close };
+const ICONS = { visibility, visibilityOff, mail, lock, logout, wifiOff, cloudDone, cloudOff, error, key, devices, close, person };
 export type AuthIconName = keyof typeof ICONS;
 
 const html = Object.fromEntries(

@@ -1,0 +1,18 @@
+/* Ben ekranı — yalnızca bu özelliğe ait küçük ayarlar. */
+
+/* "Kahvelerim" satırı: BeansSection kendi kartını ve başlığını getiriyor; satırın içinde kart çerçevesi
+   gereksiz, başlık da satır etiketiyle aynı (ekran okuyucu için korunur, görsel olarak gizlenir). */
+.me-beans > section {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+.me-beans > section > div:first-child h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

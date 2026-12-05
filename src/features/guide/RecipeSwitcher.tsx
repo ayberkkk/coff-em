@@ -5,10 +5,9 @@ import { useNavigate } from 'react-router';
 import { recipes } from '../../content';
 import type { Recipe } from '../../content/types';
 import { Icon } from '../../components/Icon';
-import { cx } from '../../components/ui';
+import { IconButton, cx } from '../../components/ui';
 import { RecipeHero } from './RecipeArt';
 import { Shelf } from '../../components/Shelf';
-import { KeyPhoto } from '../../components/Photo';
 import { difficultyLabels, equipmentLabels, equipmentOrder, recipeLongWait } from './lib/recipeMeta';
 
 const groups = equipmentOrder
@@ -65,53 +64,54 @@ export function RecipeSwitcher({
   return (
     <dialog ref={ref} onClose={onClose} aria-labelledby="switcher-h"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="zine-paper m-0 mx-auto mt-auto h-[88dvh] max-h-[88dvh] w-full max-w-md rounded-t-xl border-[2.5px] border-b-0 border-sticker-line p-0 text-on-surface backdrop:bg-black/60">
+      className="m-0 mx-auto mt-auto h-[88dvh] max-h-[88dvh] w-full max-w-md rounded-t-[28px] border border-b-0 border-hairline bg-ground p-0 text-on-surface backdrop:bg-black/60 backdrop:backdrop-blur-sm">
       <div className="flex h-full flex-col">
-        <header className="flex flex-col gap-gutter-xs border-b-2 border-outline-variant px-page-margin pt-gutter-md">
-          <div className="flex items-center gap-gutter-sm">
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="kicker">Tarifi değiştir</span>
-              <h2 id="switcher-h" className="font-display text-[28px] font-semibold italic leading-8 text-primary">Başka bir <span className="text-hl">kahve</span> seç</h2>
+        <header className="hairline-b flex flex-col gap-gutter-md pt-gutter-md">
+          <span className="mx-auto h-1 w-10 rounded-full bg-line" aria-hidden="true" />
+          <div className="flex items-start gap-gutter-sm px-page-margin">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <span className="cap text-accent">Tarifi değiştir</span>
+              <h2 id="switcher-h" className="font-display text-[34px] leading-[1] text-on-surface">Başka bir <em>kahve</em> seç</h2>
             </div>
-            <button type="button" onClick={onClose} aria-label="Kapat"
-              className="press inline-flex h-11 w-11 rotate-6 items-center justify-center rounded-full border-2 border-sticker-line bg-surface-container-lowest text-primary shadow-[2px_2px_0_var(--color-hard-shadow)]">
-              <Icon name="close" className="text-2xl" />
-            </button>
+            <IconButton icon="close" label="Kapat" variant="outline" onClick={onClose} />
           </div>
-          <Shelf label="Ekipmana atla" className="-mx-gutter-xs">
-            {groups.map((g) => (
-              <li key={g.eq}>
-                <button type="button" onClick={() => jump(g.eq)} aria-current={activeEq === g.eq ? 'true' : undefined}
-                  aria-label={`${equipmentLabels[g.eq]}: ${g.list.length} tarif`} className="shelf-card press !w-[96px] !py-gutter-sm">
-                  <KeyPhoto k={`equipment:${g.eq}`} alt="" ratio="1/1" className="shelf-card-photo !h-12 !w-12" />
-                  <span className="shelf-card-label !text-[15px]">{equipmentLabels[g.eq]}</span>
-                  <span className="shelf-card-count tabular-nums">{g.list.length}</span>
-                </button>
-              </li>
-            ))}
+          <Shelf label="Ekipmana atla" trackClassName="!gap-2 !px-page-margin !pt-0 !pb-gutter-md [scroll-padding-inline:var(--spacing-page-margin)]">
+            {groups.map((g) => {
+              const on = activeEq === g.eq;
+              return (
+                <li key={g.eq}>
+                  <button type="button" onClick={() => jump(g.eq)} aria-current={on ? 'true' : undefined}
+                    aria-label={`${equipmentLabels[g.eq]}: ${g.list.length} tarif`}
+                    className={cx('press inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-[18px] text-[14px] font-medium transition-colors duration-state-change',
+                      on ? 'border-accent bg-accent-soft text-on-surface' : 'border-line text-text-2 hover:border-muted hover:text-on-surface')}>
+                    {equipmentLabels[g.eq]}
+                    <span className={cx('text-[12px] tabular-nums', on ? 'text-accent' : 'text-muted')}>{g.list.length}</span>
+                  </button>
+                </li>
+              );
+            })}
           </Shelf>
         </header>
         <div ref={listRef} className="relative flex-1 overflow-y-auto px-page-margin pb-[calc(24px+env(safe-area-inset-bottom))]">
           {groups.map((g) => (
             <section key={g.eq} id={`sw-sec-${g.eq}`} aria-labelledby={`sw-${g.eq}`} className="pt-gutter-lg">
-              <h3 id={`sw-${g.eq}`} className="kicker flex items-center gap-gutter-sm pb-gutter-xs after:h-0.5 after:flex-1 after:rounded-full after:bg-outline-variant">{equipmentLabels[g.eq]}</h3>
-              <ul className="flex flex-col gap-gutter-sm">
+              <h3 id={`sw-${g.eq}`} className="cap hairline-b pb-3 text-muted">{equipmentLabels[g.eq]}</h3>
+              <ul className="hairline-list flex flex-col">
                 {g.list.map((r) => {
                   const current = r.id === currentId;
                   return (
                     <li key={r.id}>
                       <button type="button" onClick={() => pick(r.id)} aria-current={current ? 'true' : undefined}
-                        className={cx('press flex min-h-[72px] w-full items-center gap-gutter-md rounded-lg border-2 p-gutter-sm text-left',
-                          current ? 'border-action-line bg-action text-on-action shadow-[3px_3px_0_var(--color-pop-shadow)]' : 'border-outline-variant bg-surface-container-lowest hover:border-outline')}>
-                        <RecipeHero recipe={r} alt="" className="h-14 w-11 shrink-0 -rotate-3 rounded-md border-2 border-sticker-line" />
-                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                          <span className={cx('font-display text-[19px] font-semibold italic leading-6', current ? 'text-on-action' : 'text-primary')}>{r.name}</span>
-                          <span className={cx('spec-line', current && '!text-on-action opacity-80')}>{recipeSpecLine(r)}</span>
+                        className="press group flex min-h-[76px] w-full items-center gap-gutter-md py-3 text-left">
+                        <RecipeHero recipe={r} alt="" className={cx('h-14 w-14 shrink-0 rounded-full', current && 'ring-1 ring-accent ring-offset-2 ring-offset-ground')} />
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                          <span className={cx('font-display text-[22px] leading-[1.05]', current ? 'text-accent' : 'text-on-surface group-hover:text-accent')}>{r.name}</span>
+                          <span className="text-[12px] text-muted">{recipeSpecLine(r)}</span>
                         </span>
                         {current ? (
-                          <span className="tag shrink-0 rotate-3 !border-ink !bg-cream !text-ink">Şu an</span>
+                          <span className="cap shrink-0 text-accent">Şu an</span>
                         ) : (
-                          <Icon name="chevron_right" className="shrink-0 text-xl text-on-surface-variant" />
+                          <Icon name="chevron_right" className="shrink-0 text-lg text-muted" />
                         )}
                       </button>
                     </li>

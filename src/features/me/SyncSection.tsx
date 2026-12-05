@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getMeta, setMeta } from '../../db/db';
 import { claimPairCode, createPairCode, syncNow } from '../../db/sync';
-import { Button, Card, cx } from '../../components/ui';
+import { Button, cx } from '../../components/ui';
 import { countdown, normalizeCode, relativeTimeTr, SYNC_MSG, syncErrorMessage } from './format';
 import { useNow } from './useNow';
 import { Notice } from './Notice';
@@ -86,40 +86,39 @@ export function SyncSection() {
   }
 
   return (
-    <Card as="section" className="flex flex-col gap-gutter-md">
-      <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Cihazlar ve senkron</h2>
-      <p className="font-body text-body-md text-on-surface-variant">
+    <div className="flex flex-col gap-gutter-md">
+      <p className="text-[14px] leading-[21px] text-text-2">
         Kayıtların bu cihazda tutulur ve hesabına otomatik yedeklenir. Telefon değiştirirsen eşleştirme koduyla taşı.
       </p>
 
       {/* Eşleştirme kodu al */}
       {pair.kind === 'code' ? (
-        <div className="flex flex-col items-center gap-gutter-sm rounded-lg bg-surface-container-low p-gutter-md text-center">
-          <span className="font-label text-label-sm text-on-surface-variant">Yeni cihazda “Kodum var”a dokunup bunu yaz</span>
+        <div className="flex flex-col items-center gap-gutter-sm rounded-[24px] border border-hairline bg-raised p-gutter-lg text-center">
+          <span className="text-[13px] text-muted">Yeni cihazda “Kodum var”a dokunup bunu yaz</span>
           <output
             aria-live="polite"
-            className={cx('select-all break-all font-mono text-mono-lg tracking-wider tabular-nums', expired ? 'text-on-surface-variant line-through' : 'text-primary')}
+            className={cx('select-all break-all font-display text-[34px] leading-tight tracking-[0.04em] tabular-nums', expired ? 'text-muted line-through' : 'text-on-surface')}
           >
             {pair.code}
           </output>
           {expired ? (
-            <span className="font-label text-label-sm text-error">Kodun süresi doldu.</span>
+            <span className="text-[13px] text-error">Kodun süresi doldu.</span>
           ) : (
-            <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant" aria-label={`Kalan süre ${countdown(remaining)}`}>
+            <span className="text-[13px] tabular-nums text-muted" aria-label={`Kalan süre ${countdown(remaining)}`}>
               {countdown(remaining)}
             </span>
           )}
           <div className="grid w-full grid-cols-2 gap-gutter-sm">
             {expired ? (
-              <Button variant="primary" onClick={getCode} className="col-span-2 min-h-12">
+              <Button variant="primary" onClick={getCode} className="col-span-2">
                 Yeni kod al
               </Button>
             ) : (
               <>
-                <Button variant="primary" onClick={copy} className="min-h-12">
+                <Button variant="primary" onClick={copy}>
                   {copied ? 'Kopyalandı' : 'Kopyala'}
                 </Button>
-                <Button variant="ghost" onClick={() => setPair({ kind: 'idle' })} className="min-h-12">
+                <Button variant="outline" onClick={() => setPair({ kind: 'idle' })}>
                   Kapat
                 </Button>
               </>
@@ -128,14 +127,14 @@ export function SyncSection() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-gutter-sm">
-          <Button variant="primary" onClick={getCode} disabled={pair.kind === 'busy'} className="min-h-12 px-gutter-md">
+          <Button variant="primary" onClick={getCode} disabled={pair.kind === 'busy'} className="px-gutter-md">
             {pair.kind === 'busy' ? 'Hazırlanıyor…' : 'Eşleştirme kodu al'}
           </Button>
           <Button
-            variant="tonal"
+            variant="outline"
             onClick={() => setClaim(claim.kind === 'open' ? { kind: 'closed' } : { kind: 'open', busy: false })}
             aria-expanded={claim.kind === 'open'}
-            className="min-h-12 px-gutter-md"
+            className="px-gutter-md"
           >
             Kodum var
           </Button>
@@ -146,7 +145,7 @@ export function SyncSection() {
       {/* Kodum var */}
       {claim.kind === 'open' && (
         <form onSubmit={submitClaim} className="flex flex-col gap-gutter-sm">
-          <label htmlFor="pair-code" className="font-label text-label-lg text-primary">
+          <label htmlFor="pair-code" className="text-[14px] font-medium text-on-surface">
             Eski cihazındaki kodu yaz
           </label>
           <input
@@ -159,13 +158,13 @@ export function SyncSection() {
             spellCheck={false}
             aria-invalid={!!claim.error}
             aria-describedby="pair-hint"
-            className="min-h-12 rounded-lg border-2 border-outline bg-surface-container-lowest px-gutter-md font-mono text-title-md uppercase tracking-wider text-primary placeholder:text-on-surface-variant/50 focus:border-secondary focus:outline-none"
+            className="field uppercase tracking-wider tabular-nums"
           />
-          <p id="pair-hint" className="font-label text-label-sm text-on-surface-variant">
+          <p id="pair-hint" className="text-[13px] text-muted">
             Bu cihaz o hesaba bağlanır; buradaki kayıtların da kaybolmaz, birleşir.
           </p>
           {claim.error && <Notice tone="error">{claim.error}</Notice>}
-          <Button type="submit" variant="primary" disabled={claim.busy || !normalizeCode(code)} className="min-h-12">
+          <Button type="submit" variant="primary" disabled={claim.busy || !normalizeCode(code)}>
             {claim.busy ? 'Bağlanıyor…' : 'Eşleştir'}
           </Button>
         </form>
@@ -176,17 +175,17 @@ export function SyncSection() {
         </Notice>
       )}
 
-      <hr className="border-outline-variant" />
+      <hr className="border-hairline" />
 
       {/* Şimdi senkronla */}
       <div className="flex items-center justify-between gap-gutter-sm">
         <div className="flex min-w-0 flex-col">
-          <span className="font-label text-label-lg text-primary">Son senkron</span>
-          <span className="font-body text-body-md text-on-surface-variant">
+          <span className="text-[15px] text-on-surface">Son senkron</span>
+          <span className="text-[13px] text-muted">
             {lastSyncAt ? relativeTimeTr(lastSyncAt, now) : 'Henüz yok'}
           </span>
         </div>
-        <Button variant="tonal" onClick={runSync} disabled={sync.kind === 'busy'} className="min-h-12 shrink-0 px-gutter-md">
+        <Button variant="outline" size="sm" onClick={runSync} disabled={sync.kind === 'busy'} className="shrink-0">
           {sync.kind === 'busy' ? 'Senkronlanıyor…' : 'Şimdi senkronla'}
         </Button>
       </div>
@@ -199,6 +198,6 @@ export function SyncSection() {
         </Notice>
       )}
       {sync.kind === 'error' && <Notice tone="error">{sync.message}</Notice>}
-    </Card>
+    </div>
   );
 }

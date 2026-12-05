@@ -1,10 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { authErrorMessage, signup } from '../../db/auth';
 import { SyncError } from '../../db/sync';
 import { accountName, useAccount } from '../../hooks/useAccount';
 import { ButtonLink } from '../../components/ui';
 import { DISPLAY_NAME_MAX } from '../../../shared/sync';
+import { imageFor } from '../../content/images';
 import { AuthShell } from './AuthShell';
 import { AlreadySignedIn } from './AlreadySignedIn';
 import { AuthIcon } from './AuthIcon';
@@ -80,19 +81,22 @@ export function SignupScreen() {
   return (
     <AuthShell
       kicker="Yeni hesap · ücretsiz"
-      title={<>Kayıtların <em>kaybolmasın</em></>}
-      lede="E-posta ve şifreyle bu cihazdaki kayıtların hesabına bağlanır. Telefon değişse de seni bekler."
+      title={<>Defterini <em>aç</em></>}
+      lede="Bu cihazdaki kayıtların hesabına bağlanır; telefon değişse de seni bekler."
+      photo={{ src: imageFor('step:pour'), alt: "V60'a yavaşça su dökülüyor" }}
+      mode="signup"
+      switchState={{ from, email: email.trim() || undefined }}
     >
       {!online && <OfflineNotice />}
 
-      <form noValidate onSubmit={submit} className="flex flex-col gap-gutter-lg" aria-describedby="su-privacy">
+      <form noValidate onSubmit={submit} className="flex flex-col gap-gutter-md pt-gutter-xs" aria-describedby="su-privacy">
         <ErrorSummary
           items={submitted ? invalid.map(([id, message]) => ({ id, message })) : []}
           message={server?.message}
           focusKey={server?.n}
         />
         {server?.code === 'email_taken' && (
-          <ButtonLink to="/giris" replace state={{ from, email: email.trim() } satisfies AuthLocationState} variant="secondary" block>
+          <ButtonLink to="/giris" replace state={{ from, email: email.trim() } satisfies AuthLocationState} variant="outline" block>
             Bu e-postayla giriş yap
           </ButtonLink>
         )}
@@ -109,8 +113,7 @@ export function SignupScreen() {
           autoCapitalize="words"
           enterKeyHint="next"
           maxLength={DISPLAY_NAME_MAX + 10}
-          placeholder="Sana ne diyelim?"
-          autoFocus
+          icon="person"
         />
         <TextField
           id={IDS.email}
@@ -127,7 +130,7 @@ export function SignupScreen() {
           onChange={(e) => setEmail(e.target.value)}
           onBlur={blur(IDS.email)}
           error={shown(IDS.email)}
-          placeholder="ad@ornek.com"
+          icon="mail"
         />
         <PasswordField
           id={IDS.password}
@@ -139,26 +142,20 @@ export function SignupScreen() {
           onChange={(e) => setPassword(e.target.value)}
           onBlur={blur(IDS.password)}
           error={shown(IDS.password)}
+          icon="key"
           strength
-          hint="En az 8 karakter. Birkaç kelimelik bir cümle hem güçlü hem akılda kalır."
+          hint="En az 8 karakter; birkaç kelimelik bir cümle en iyisi."
         />
-
-        <p id="su-privacy" className="flex gap-gutter-sm rounded-lg border-2 border-dashed border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">
-          <AuthIcon name="lock" className="mt-0.5 text-[18px] text-crema" />
-          <span>Kayıtların hesabına yedeklenir; e-postanı başka bir şey için kullanmayız.</span>
-        </p>
 
         <SubmitButton busy={busy} busyLabel="Hesap açılıyor…">
           Hesabı oluştur
         </SubmitButton>
+        <p id="su-privacy" className="-mt-1 flex items-center justify-center gap-1.5 text-center text-[12px] leading-[18px] text-muted">
+          <AuthIcon name="lock" className="text-[14px] text-accent" />
+          Kayıtların hesabına yedeklenir; e-postanı başka bir şey için kullanmayız.
+        </p>
       </form>
 
-      <p className="text-center font-body text-body-lg text-on-surface-variant">
-        Zaten hesabın var mı?{' '}
-        <Link to="/giris" replace state={{ from, email: email.trim() || undefined } satisfies AuthLocationState} className="inline-flex min-h-11 items-center font-bold text-primary underline decoration-crema decoration-2 underline-offset-4">
-          Giriş yap
-        </Link>
-      </p>
     </AuthShell>
   );
 }

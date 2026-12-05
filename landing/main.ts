@@ -1,8 +1,7 @@
 // Coff'em landing — tiny vanilla entry (no React). Vite bundles fonts + CSS from here.
-import '@fontsource-variable/fraunces/full.css';
-import '@fontsource-variable/fraunces/full-italic.css';
-import '@fontsource-variable/dm-sans';
-import '@fontsource/source-code-pro/600.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/inter';
 import './landing.css';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -74,65 +73,25 @@ window.addEventListener('appinstalled', () => {
   if (status) status.textContent = 'Coff’em yüklendi. Ana ekranından açabilirsin ☕';
 });
 
-/* 4) Başlık çubuğu: kaydırınca gölge. */
+/* 4) Başlık çubuğu: kaydırınca ince çizgi. */
 const header = document.querySelector<HTMLElement>('[data-header]');
 const onScrollHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
 onScrollHeader();
 window.addEventListener('scroll', onScrollHeader, { passive: true });
 
 if (motion && !reduceMotion) {
-  /* 5) Kaydırınca beliren bölümler. */
+  /* 5) Kaydırınca beliren bölümler (JS yoksa içerik zaten görünür). */
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         entry.target.classList.add('is-in');
         io.unobserve(entry.target);
-        entry.target.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
       }
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
   );
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-  /* 6) Sayaç: 0'dan hedefe (genişlik sabit, CLS yok). */
-  function countUp(el: HTMLElement) {
-    const to = Number(el.dataset.count);
-    const start = performance.now();
-    const dur = 1100;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / dur);
-      el.textContent = String(Math.round(to * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-
-  /* 7) Yavaş paralaks: yalnızca görünürdeki öğeler, rAF ile tek yazma. */
-  const items = [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
-  const visible = new Set<HTMLElement>();
-  const pio = new IntersectionObserver((entries) => {
-    for (const e of entries) e.isIntersecting ? visible.add(e.target as HTMLElement) : visible.delete(e.target as HTMLElement);
-    schedule();
-  });
-  items.forEach((el) => pio.observe(el));
-  let queued = false;
-  function schedule() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      const vh = window.innerHeight;
-      for (const el of visible) {
-        const r = el.getBoundingClientRect();
-        const offset = r.top + r.height / 2 - vh / 2; // merkezden uzaklık
-        const y = Math.max(-60, Math.min(60, -offset * Number(el.dataset.parallax)));
-        el.style.setProperty('--py', `${y.toFixed(1)}px`);
-      }
-    });
-  }
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule, { passive: true });
 }
 
 export {};

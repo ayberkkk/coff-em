@@ -2,11 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { registerSW } from 'virtual:pwa-register';
-import '@fontsource-variable/fraunces/full.css';
-import '@fontsource-variable/fraunces/full-italic.css';
-import '@fontsource-variable/dm-sans';
-import '@fontsource/source-code-pro/500.css';
-import '@fontsource/source-code-pro/600.css';
+// Espresso Noir: Instrument Serif (başlık, <em> italik) + Inter (gövde; rakamlar tabular-nums). Landing ile aynı.
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/inter';
 import './styles/global.css';
 import { router } from './routes';
 import { startBackgroundSync } from './db/sync';

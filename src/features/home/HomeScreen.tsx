@@ -1,16 +1,22 @@
+import { Fragment, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { KeyPhoto, Photo, drinkPhoto } from '../../components/Photo';
+import { KeyPhoto, Photo, drinkPhoto, recipeHeroPhoto } from '../../components/Photo';
 import type { ImageKey } from '../../content/images';
-import { getRecipe, recipes, regions, type Entry } from '../../content';
-import { RecipeHero } from '../guide/RecipeArt';
+import type { Entry, Mood } from '../../content/types';
+import { drinks, getRecipe, recipes } from '../../content';
 import { useEquipment, type OwnedEquipment } from '../../hooks/useBeans';
-import { caffeineOnDay, caffeineStatus } from '../../engine';
+import { useAccount, accountName } from '../../hooks/useAccount';
+import { caffeineOnDay, caffeineStatus, rankSuggestions, type Suggestion } from '../../engine';
 import { useCaffeineLimit, useEntries } from '../../hooks/useEntries';
 import { Icon } from '../../components/Icon';
-import { ButtonLink, cx } from '../../components/ui';
+import { ButtonLink, IconButton, SectionHeader } from '../../components/ui';
 import { Shelf } from '../../components/Shelf';
-import { barWidth, caffeineChip, greetingFor } from './greeting';
+import { EQUIPMENT_STORAGE_KEY } from '../suggest/labels';
+import { parseEquipmentList } from '../suggest/query';
+import { brewLink, durationLabel, equipmentLabel, logLink } from '../suggest/links';
+import { clock, dayLabel, matchPct, todayInput, todaysEntries } from './today';
 import { useEntryPhoto } from './useEntryPhoto';
+import './home.css';
 
 const QUICK_LINKS: { to: string; label: string; scene: ImageKey }[] = [
   { to: '/rehber/tarif/v60', label: 'V60', scene: 'equipment:v60' },
@@ -37,169 +43,213 @@ function quickLinksFor(owned: OwnedEquipment[] | undefined) {
   return links.length ? links.slice(0, 3) : QUICK_LINKS;
 }
 
+const MOOD_TILES: { mood: Mood; title: string; hint: string }[] = [
+  { mood: 'wake', title: 'Uyan', hint: 'Sert ve kısa' },
+  { mood: 'enjoy', title: 'Keyif', hint: 'Yavaş, yudum yudum' },
+  { mood: 'light', title: 'Ferah', hint: 'Hafif, yormaz' },
+  { mood: 'sweet', title: 'Tatlı', hint: 'Yumuşak, kremsi' },
+];
+
+/** Önerilerde dolaşılacak en fazla aday ("başka öneri"). */
+const MAX_PICKS = 5;
+
+function lastPickedEquipment() {
+  try {
+    const v = typeof window === 'undefined' ? null : window.localStorage.getItem(EQUIPMENT_STORAGE_KEY);
+    return v == null ? null : parseEquipmentList(v);
+  } catch {
+    return null;
+  }
+}
+
 export function HomeScreen() {
-  const quickLinks = quickLinksFor(useEquipment());
+  const owned = useEquipment();
+  const quickLinks = quickLinksFor(owned);
   const entries = useEntries();
   const limit = useCaffeineLimit();
   const now = new Date();
-  const greeting = greetingFor(now);
   const todayMg = Math.round(caffeineOnDay(entries ?? [], now));
   const status = caffeineStatus(todayMg, limit);
-  const chip = caffeineChip(status.level);
-  const latest = entries?.[0];
+  const today = entries ? todaysEntries(entries, now) : [];
 
-
-  const words = greeting.title.split(' ');
-  const lastWord = words.pop();
+  // Günün önerisi: soru sormadan, saate ve ekipmana göre. Ekipman ve günlük yüklenince hesaplanır.
+  const hourKey = now.getHours();
+  const picks = useMemo<Suggestion[] | undefined>(() => {
+    if (!entries || owned === undefined) return undefined;
+    const t = new Date();
+    const ranked = rankSuggestions(todayInput(t, owned, lastPickedEquipment()), { drinks, recipes, entries, now: t });
+    const strict = ranked.filter((s) => !s.relaxed);
+    return (strict.length >= 2 ? strict : ranked).slice(0, MAX_PICKS);
+  }, [entries, owned, hourKey]); // hourKey: saat değişince yeniden hesapla
+  const [shift, setShift] = useState(0);
+  const pick = picks?.length ? picks[shift % picks.length] : picks === undefined ? undefined : null;
 
   return (
-    <div className="flex flex-col gap-gutter-xl pb-gutter-lg">
-      <header className="flex items-center justify-between gap-gutter-sm pt-gutter-lg">
-        <div className="flex items-baseline gap-gutter-xs">
-          <span className="font-display text-[26px] font-bold italic tracking-tight text-primary">Coff&apos;em</span>
-          <span className="kicker">by wutify</span>
+    <div className="flex flex-col pb-gutter-lg">
+      <TodayHero pick={pick} now={now} />
+
+      <div className="home-body flex flex-col gap-9 pt-1.5">
+        <div className="flex items-center gap-[10px]">
+          {pick ? (
+            <ButtonLink to={brewLink(pick) ?? logLink(pick)} iconRight="arrow_forward" className="home-cta flex-1">
+              {pick.recipe ? 'Demlemeye başla' : 'İçtim, kaydet'}
+            </ButtonLink>
+          ) : (
+            <ButtonLink to="/oner" iconRight="arrow_forward" className="home-cta flex-1">
+              Bana bir kahve öner
+            </ButtonLink>
+          )}
+          <IconButton icon="sync" label="Başka öneri" variant="outline" size="lg"
+            disabled={!picks || picks.length < 2} onClick={() => setShift((s) => s + 1)} className="disabled:opacity-40" />
         </div>
-        <Link
-          to="/ben"
-          aria-label={`Bugün ${todayMg} mg kafein aldın. Kafein takibine git`}
-          className="press inline-flex min-h-11 rotate-2 items-center gap-gutter-xs rounded-full border-2 border-sticker-line bg-surface-container-lowest px-gutter-md py-gutter-xs shadow-[3px_3px_0_var(--color-hard-shadow)]"
-        >
-          <Icon name="bolt" filled className="text-lg text-crema" />
-          <span className="font-mono text-mono-sm font-bold tabular-nums text-primary">{todayMg} mg</span>
+
+        <section aria-label="Bugünkü ritüelin" className="flex flex-col gap-gutter-md">
+          <SectionHeader
+            title="Ritüelin"
+            right={
+              <>
+                Bugün <span className="font-display text-[18px] text-on-surface tabular-nums">{today.length}</span> fincan · <span className="tabular-nums">{todayMg} mg</span>
+              </>
+            }
+          />
+          {entries === undefined ? (
+            <div aria-hidden="true" className="h-[86px] animate-pulse rounded-full bg-raised" />
+          ) : (
+            <RitualRow today={today} />
+          )}
+          {status.level !== 'ok' && <p className="text-[13px] leading-5 text-accent">{status.message}</p>}
+        </section>
+
+        <section aria-label="Ruh haline göre" className="flex flex-col gap-gutter-md">
+          <SectionHeader title="Ruh haline göre" right={<Link to="/oner" className="inline-flex min-h-11 items-center text-accent hover:text-accent-hi">Tümü</Link>} />
+          <ul className="grid grid-cols-2 gap-3">
+            {MOOD_TILES.map((m) => (
+              <li key={m.mood}>
+                <Link to={`/oner?mood=${m.mood}`} aria-label={`${m.title}: ${m.hint}. Sorularla öneri al`}
+                  className="press photo-fade-bottom block h-[170px] overflow-hidden rounded-[22px]">
+                  <KeyPhoto k={`mood:${m.mood}`} alt="" ratio="none" className="!absolute inset-0 h-full w-full" />
+                  <span className="over-abs bottom-3 left-[14px] right-3 flex flex-col">
+                    <span className="font-display text-[22px] leading-7 text-on-surface">{m.title}</span>
+                    <span className="text-[11px] leading-4 text-text-2">{m.hint}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-label="Hızlı demle" className="flex flex-col gap-gutter-md">
+          <SectionHeader title="Hızlı demle" right={<Link to="/rehber" className="inline-flex min-h-11 items-center text-accent hover:text-accent-hi">Rehber</Link>} />
+          <Shelf label="Hızlı demle" className="-mx-gutter-xs">
+            {quickLinks.map((l) => {
+              const r = getRecipe(l.to.split('/').pop() ?? '');
+              return (
+                <li key={l.to} className="w-[150px]">
+                  <Link to={l.to} className="group flex flex-col gap-2 pt-1">
+                    {r ? (
+                      <Photo src={recipeHeroPhoto(r.id)} alt="" ratio="4/5" label={r.name} className="w-full rounded-[20px]" />
+                    ) : (
+                      <KeyPhoto k={l.scene} alt="" ratio="4/5" className="w-full rounded-[20px]" />
+                    )}
+                    <span className="font-display text-[20px] leading-6 text-on-surface group-hover:text-accent">{l.label}</span>
+                    {r && <span className="-mt-1 text-[12px] leading-4 text-muted tabular-nums">{r.totalMinutes} dk · {r.name}</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </Shelf>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** Tam genişlik foto başlık: günün önerisi, wordmark ve profil. */
+function TodayHero({ pick, now }: { pick: Suggestion | null | undefined; now: Date }) {
+  const { account } = useAccount();
+  const initial = account ? accountName(account).charAt(0).toLocaleUpperCase('tr') : '';
+  const src = pick ? drinkPhoto(pick.drink.id) ?? (pick.recipe ? recipeHeroPhoto(pick.recipe.id) : undefined) : undefined;
+
+  return (
+    <section aria-label="Bugünün önerisi" aria-busy={pick === undefined || undefined} className="home-hero photo-fade">
+      {pick ? (
+        <Photo key={pick.drink.id} src={src} alt={pick.drink.name} ratio="none" priority className="home-hero-photo !absolute inset-0 h-full w-full" />
+      ) : (
+        <KeyPhoto k="mood:enjoy" alt="" ratio="none" priority className="home-hero-photo !absolute inset-0 h-full w-full" />
+      )}
+
+      <header className="over-abs home-hero-top left-page-margin right-page-margin flex items-center justify-between">
+        <span className="font-display text-[26px] leading-none tracking-[0.01em] text-on-surface">Coff&apos;em</span>
+        <Link to="/ben" aria-label="Profil"
+          className="press flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-on-surface/35 bg-ground/30 text-on-surface backdrop-blur-md">
+          {initial ? <span className="font-display text-[20px] leading-none">{initial}</span> : <Icon name="person" className="text-[22px]" />}
         </Link>
       </header>
 
-      <section className="flex flex-col gap-gutter-sm">
-        <span className="kicker">Bugünün sayısı · No. {now.getDate()}</span>
-        <h1 className="zine-title">
-          {words.join(' ')} <em>{lastWord}</em>
-        </h1>
-        <p className="max-w-[30ch] text-body-lg text-on-surface-variant">{greeting.subtitle}</p>
-      </section>
-
-      <Link to="/oner"
-        className="group relative flex -rotate-2 items-center gap-gutter-md rounded-xl border-[3px] border-ink bg-crema p-gutter-md pr-gutter-sm text-ink shadow-[6px_6px_0_var(--color-terracotta)] transition duration-state-change hover:rotate-0 active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0_var(--color-terracotta)]">
-        <div className="flex min-w-0 flex-1 flex-col gap-gutter-sm">
-          <span className="font-mono text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#6b2a10]">4 soru · 30 saniye</span>
-          <h2 className="font-display text-[34px] font-bold italic leading-[0.95] tracking-tight">Kararsız mısın?</h2>
-          <p className="text-body-md font-medium">Ruh haline, vaktine ve elindeki ekipmana göre bir fincan seçeyim.</p>
-          <span className="inline-flex min-h-12 w-fit items-center gap-gutter-sm rounded-full border-[2.5px] border-ink bg-ink px-gutter-lg font-label text-label-lg font-bold text-crema">
-            Ne içsek? <Icon name="arrow_forward" className="text-xl transition-transform group-hover:translate-x-1" />
-          </span>
-        </div>
-        <KeyPhoto k="mood:enjoy" alt="" ratio="1/1" priority
-          className="w-[118px] shrink-0 rotate-6 rounded-full border-[3px] border-ink shadow-[3px_3px_0_var(--color-ink)]" />
-      </Link>
-
-      <section aria-label="Bugünkü kafein" className="slab flex flex-col gap-gutter-sm rounded-lg bg-surface-container-lowest p-gutter-md">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <span className="flex flex-col">
-            <span className="kicker">Bugünkü kafein</span>
-            <span className="font-mono text-[28px] font-bold leading-9 text-primary tabular-nums">
-              {todayMg} <span className="text-mono-sm font-medium text-on-surface-variant">/ {limit} mg</span>
-            </span>
-          </span>
-          <span className={cx('rotate-2 rounded-full border-2 border-current px-gutter-sm py-gutter-xs font-label text-label-sm font-bold', chip.chipClass)}>{chip.label}</span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Günlük kafein sınırı"
-          aria-valuemin={0}
-          aria-valuemax={limit}
-          aria-valuenow={todayMg}
-          className="h-3 w-full overflow-hidden rounded-full border-2 border-outline bg-surface-container-high"
-        >
-          <div className={cx('h-full rounded-full transition-[width] duration-surface-enter ease-surface-enter', chip.barClass)} style={{ width: `${barWidth(status.pct)}%` }} />
-        </div>
-        <p className="text-body-md text-on-surface-variant">{status.message}</p>
-      </section>
-
-      <section className="flex flex-col gap-gutter-sm">
-        <div className="flex items-end justify-between">
-          <h2 className="font-display text-[26px] font-semibold italic leading-8 text-primary">Son <span className="text-hl">kaydın</span></h2>
-          {latest && (
-            <Link to="/gunluk" className="kicker inline-flex min-h-11 items-center underline underline-offset-4">
-              Tümünü gör
-            </Link>
+      <div className="over-abs bottom-7 left-page-margin right-page-margin flex flex-col gap-[14px]">
+        <span className="cap text-accent">{dayLabel(now)} · senin için</span>
+        <h1 aria-live="polite" className="home-hero-title font-display text-on-surface">
+          {pick ? (
+            <>Bir <em>{pick.drink.name}</em><br />zamanı.</>
+          ) : (
+            <>Bugün ne<br /><em>içsek?</em></>
           )}
-        </div>
-        {entries === undefined ? (
-          <div aria-hidden="true" className="h-[98px] animate-pulse rounded-lg bg-surface-container" />
-        ) : latest ? (
-          <LatestEntryCard entry={latest} />
-        ) : (
-          <EmptyJournal />
+        </h1>
+        {pick && (
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-text-2">
+            <span>{durationLabel(pick)}</span>
+            <span aria-hidden="true" className="h-3 w-px bg-on-surface/25" />
+            <span>{pick.recipe ? equipmentLabel(pick.recipe.equipment) : 'Kafede'}</span>
+            <span aria-hidden="true" className="h-3 w-px bg-on-surface/25" />
+            <span className="text-on-surface tabular-nums">%{matchPct(pick.score)} uyum</span>
+          </div>
         )}
-      </section>
-
-      <section className="flex flex-col gap-gutter-xs">
-        <div className="flex items-end justify-between">
-          <h2 className="font-display text-[26px] font-semibold italic leading-8 text-primary">Hızlı <span className="text-hl">demle</span></h2>
-          <Link to="/rehber" className="kicker inline-flex min-h-11 items-center underline underline-offset-4">
-            Rehber →
-          </Link>
-        </div>
-        <Shelf label="Hızlı demle" className="-mx-gutter-xs">
-          {quickLinks.map((l, i) => {
-            const r = getRecipe(l.to.split('/').pop() ?? '');
-            return (
-              <li key={l.to} className="w-[150px]">
-                <Link to={l.to} className="group flex flex-col gap-gutter-sm pt-1">
-                  {r ? (
-                    <RecipeHero recipe={r} className={cx('frame aspect-[4/5] w-full', i % 2 ? 'tilt-r' : 'tilt-l')} />
-                  ) : (
-                    <KeyPhoto k={l.scene} alt="" ratio="4/5" className={cx('frame w-full rounded-lg', i % 2 ? 'tilt-r' : 'tilt-l')} />
-                  )}
-                  <span className="font-display text-[19px] font-semibold italic leading-6 text-primary group-hover:text-hl">{l.label}</span>
-                  {r && <span className="spec-line -mt-1">{r.totalMinutes} dk · {r.name}</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </Shelf>
-      </section>
-    </div>
+        {pick === null && <p className="max-w-[30ch] text-[14px] leading-5 text-text-2">Dört kısa soruyla sana uygun fincanı bulalım.</p>}
+      </div>
+    </section>
   );
 }
 
-function entrySubtitle(e: Entry): string {
-  const place = e.place.kind === 'home' ? 'Evde' : e.place.name || 'Kafede';
-  const region = e.regionId ? regions.find((r) => r.id === e.regionId)?.name : undefined;
-  const origin = region ?? e.bean;
-  return origin ? `${place} · ${origin}` : place;
-}
-
-function LatestEntryCard({ entry }: { entry: Entry }) {
-  const photo = useEntryPhoto(entry.photoId);
-  return (
-    <Link
-      to={`/gunluk/${entry.id}`}
-      className="slab press flex items-center gap-gutter-md rounded-lg bg-surface-container-lowest p-gutter-sm pr-gutter-md hover:border-outline"
-    >
-      <Photo src={photo ?? drinkPhoto(entry.drinkId)} alt="" ratio="4/5"
-        className="w-16 shrink-0 -rotate-2 rounded-md border-2 border-sticker-line" />
-      <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
-        <h3 className="truncate font-display text-[20px] font-semibold italic leading-6 text-primary">{entry.name}</h3>
-        <p className="truncate text-body-md text-on-surface-variant">{entrySubtitle(entry)}</p>
-      </div>
-      <div className="flex items-center gap-1 text-primary" aria-label={`${entry.rating} / 5 yıldız`}>
-        <Icon name="star" filled className="text-base text-star" />
-        <span className="font-mono text-mono-sm font-bold tabular-nums text-primary">{entry.rating.toFixed(1).replace('.', ',')}</span>
-      </div>
+/** Bugünün fincanları: çizgi üstünde yuvarlak fotoğraflar + saat; sonda kesik çizgili "ekle". */
+function RitualRow({ today }: { today: Entry[] }) {
+  const shown = today.slice(-3);
+  const add = (
+    <Link to="/gunluk/yeni" aria-label="Fincan ekle" className="press flex shrink-0 flex-col items-center gap-2 text-accent">
+      <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-dashed border-accent">
+        <Icon name="add" className="text-[22px]" />
+      </span>
+      <span className="text-[11px] leading-4">Ekle</span>
     </Link>
   );
+  if (shown.length === 0) {
+    return (
+      <div className="flex items-center gap-[14px]">
+        {add}
+        <p className="pb-6 text-[14px] leading-5 text-muted">Bugün henüz fincan yok. İlk yudumu kaydet.</p>
+      </div>
+    );
+  }
+  return (
+    <ol className="flex items-start gap-[14px]" aria-label="Bugünün fincanları">
+      {shown.map((e, i) => (
+        <Fragment key={e.id}>
+          {i > 0 && <li aria-hidden="true" className="ritual-line mt-[30px] h-px flex-1" />}
+          <li className="shrink-0"><RitualCup entry={e} /></li>
+        </Fragment>
+      ))}
+      <li aria-hidden="true" className="mt-[30px] h-px flex-1 border-t border-dashed border-line" />
+      <li className="shrink-0">{add}</li>
+    </ol>
+  );
 }
 
-function EmptyJournal() {
+function RitualCup({ entry }: { entry: Entry }) {
+  const photo = useEntryPhoto(entry.photoId);
+  const time = clock(entry.createdAt);
   return (
-    <div className="flex flex-col items-center gap-gutter-sm rounded-lg border-2 border-dashed border-outline px-gutter-md py-gutter-lg text-center">
-      <KeyPhoto k="spot:empty-journal" alt="" ratio="1/1"
-        className="w-40 -rotate-3 rounded-full border-[2.5px] border-sticker-line shadow-[4px_4px_0_var(--color-crema)]" />
-      <p className="mt-gutter-sm font-display text-headline-md font-semibold italic text-primary">Günlüğün henüz boş</p>
-      <p className="text-body-md text-on-surface-variant">İlk fincanını birlikte seçelim; içince puanlarsın, zevkini öğrenirim.</p>
-      <ButtonLink to="/oner" variant="tonal" className="mt-gutter-xs">
-        Bana bir kahve öner
-      </ButtonLink>
-    </div>
+    <Link to={`/gunluk/${entry.id}`} aria-label={`${entry.name}, ${time}`} className="press flex flex-col items-center gap-2">
+      <Photo src={photo ?? drinkPhoto(entry.drinkId)} alt="" ratio="1/1" className="h-[60px] w-[60px] rounded-full border border-line" />
+      <span className="text-[11px] leading-4 text-muted tabular-nums">{time}</span>
+    </Link>
   );
 }

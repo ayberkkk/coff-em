@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import { imageFor } from '../../content/images';
 import { authErrorMessage, login } from '../../db/auth';
 import { accountName, useAccount } from '../../hooks/useAccount';
 import { Button, ButtonLink } from '../../components/ui';
@@ -75,11 +76,14 @@ export function LoginScreen() {
     <AuthShell
       kicker="Tekrar merhaba"
       title={<>Fincanına <em>dön</em></>}
-      lede="Hesabınla giriş yap; bu cihazdaki kayıtlar hesabındakilerle birleşir, hiçbiri kaybolmaz."
+      lede="Bu cihazdaki kayıtlar hesabındakilerle birleşir, hiçbiri kaybolmaz."
+      photo={{ src: imageFor('mood:wake'), alt: 'Ahşap masada sabah ışığında bir fincan kahve' }}
+      mode="login"
+      switchState={{ from, email: email.trim() || undefined }}
     >
       {!online && <OfflineNotice />}
 
-      <form noValidate onSubmit={submit} className="flex flex-col gap-gutter-lg">
+      <form noValidate onSubmit={submit} className="flex flex-col gap-gutter-md pt-gutter-xs">
         <ErrorSummary items={submitted ? invalid.map(([id, message]) => ({ id, message })) : []} message={server?.message} />
 
         <TextField
@@ -97,8 +101,7 @@ export function LoginScreen() {
           onChange={(e) => setEmail(e.target.value)}
           onBlur={blur(IDS.email)}
           error={shown(IDS.email)}
-          placeholder="ad@ornek.com"
-          autoFocus={!state.email}
+          icon="mail"
         />
         <div className="flex flex-col gap-gutter-xs">
           <PasswordField
@@ -114,12 +117,12 @@ export function LoginScreen() {
             }}
             onBlur={blur(IDS.password)}
             error={shown(IDS.password)}
-            autoFocus={!!state.email}
+            icon="key"
           />
           <button
             type="button"
             onClick={() => setForgot(true)}
-            className="inline-flex min-h-11 items-center self-end font-label text-label-lg font-semibold text-on-surface-variant underline decoration-outline underline-offset-4 hover:text-primary"
+            className="inline-flex min-h-11 items-center self-end text-[14px] text-text-2 underline decoration-line underline-offset-4 hover:text-on-surface"
           >
             Şifremi unuttum
           </button>
@@ -130,29 +133,31 @@ export function LoginScreen() {
         </SubmitButton>
       </form>
 
-      <p className="text-center font-body text-body-lg text-on-surface-variant">
-        Hesabın yok mu?{' '}
-        <Link
-          to="/kayit"
-          replace
-          state={{ from, email: email.trim() || undefined } satisfies AuthLocationState}
-          className="inline-flex min-h-11 items-center font-bold text-primary underline decoration-crema decoration-2 underline-offset-4"
-        >
-          Hesap oluştur
-        </Link>
-      </p>
 
-      <Sheet open={forgot} onClose={() => setForgot(false)} kicker="Şifremi unuttum" title={<>Şimdilik <span className="text-hl">sıfırlama</span> yok</>}>
-        <p className="font-body text-body-lg text-on-surface">
+      <div className="mt-auto flex flex-col gap-gutter-md pt-gutter-md">
+        <div className="flex items-center gap-gutter-sm text-[12px] text-muted" aria-hidden>
+          <span className="h-px flex-1 bg-hairline" />
+          ya da
+          <span className="h-px flex-1 bg-hairline" />
+        </div>
+        <ButtonLink to="/ben#cihazlar" variant="outline" block>
+          <AuthIcon name="devices" className="text-xl" />
+          Eşleştirme koduyla bağlan
+        </ButtonLink>
+        <p className="text-center text-[12px] leading-[18px] text-muted">Hesabın açık başka bir cihazın varsa şifresiz bağlanabilirsin.</p>
+      </div>
+
+      <Sheet open={forgot} onClose={() => setForgot(false)} kicker="Şifremi unuttum" title={<>Şimdilik <em>sıfırlama</em> yok</>}>
+        <p className="text-[16px] leading-[25px] text-text-2">
           E-postayla şifre sıfırlamayı henüz yapamıyoruz. Ama hesabın açık olan başka bir cihazın varsa, eşleştirme koduyla bu cihazı ona bağlayabilirsin:
         </p>
-        <ol className="flex flex-col gap-gutter-sm font-body text-body-md text-on-surface-variant">
-          <li className="flex gap-gutter-sm">
-            <span className="auth-badge !h-7 !w-7 !text-[12px]">1</span>
-            <span>Diğer cihazda <b className="text-primary">Ben → Cihazlar ve senkron</b>'dan “Eşleştirme kodu al”.</span>
+        <ol className="hairline-list flex flex-col border-y border-hairline text-[14px] leading-[21px] text-text-2">
+          <li className="flex items-start gap-gutter-md py-gutter-md">
+            <span className="serif-outline w-7 shrink-0 text-[34px] leading-[0.9]" aria-hidden>1</span>
+            <span>Diğer cihazda <b className="font-medium text-on-surface">Ben → Cihazlar ve senkron</b>'dan “Eşleştirme kodu al”.</span>
           </li>
-          <li className="flex gap-gutter-sm">
-            <span className="auth-badge !h-7 !w-7 !text-[12px]">2</span>
+          <li className="flex items-start gap-gutter-md py-gutter-md">
+            <span className="serif-outline w-7 shrink-0 text-[34px] leading-[0.9]" aria-hidden>2</span>
             <span>Bu cihazda aynı yerde “Kodum var”a dokunup kodu yaz. Kayıtların bu cihaza da gelir.</span>
           </li>
         </ol>

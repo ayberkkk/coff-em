@@ -10,19 +10,15 @@
   to { opacity: 1; transform: none; }
 }
 
-.wz-seg { transition: background-color 200ms ease-out, transform 200ms ease-out; }
+.wz-seg { transition: background-color 200ms ease-out; }
 
-.wz-drink[aria-pressed='true'] { transform: rotate(-1.5deg); }
-
+/* Alt çubuk: içerik zemine erir, düğmeler net kalır (çizgi yok). */
 .wz-bar {
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgb(var(--fade-rgb) / 0) 0, var(--color-ground) 22px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .wz-step, .wz-step[data-dir='back'] { animation: wz-fade 120ms linear both; }
   .wz-seg { transition: none; }
-  .wz-drink[aria-pressed='true'] { transform: none; }
 }
 @keyframes wz-fade { from { opacity: 0; } to { opacity: 1; } }

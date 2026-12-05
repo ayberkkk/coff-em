@@ -52,3 +52,15 @@ export function regionName(id: string | undefined): string | undefined {
 export function entryEmoji(entry: Pick<Entry, 'drinkId'>): string {
   return (entry.drinkId && getDrink(entry.drinkId)?.emoji) || '☕';
 }
+
+/** Tat ekseninin 1–5 değeri için kısa, serif yazılan kelime ("Hafif", "Dolgun", "Belirgin"). */
+const TASTE_WORDS: Record<keyof TasteVector, readonly string[]> = {
+  acidity: ['Düz', 'Hafif', 'Dengeli', 'Canlı', 'Parlak'],
+  body: ['Su gibi', 'Hafif', 'Orta', 'Yoğun', 'Dolgun'],
+  sweetness: ['Yok', 'Az', 'Orta', 'Tatlı', 'Çok tatlı'],
+  bitterness: ['Yok', 'Hafif', 'Orta', 'Belirgin', 'Sert'],
+};
+export function tasteWord(key: keyof TasteVector, v: number): string {
+  const i = Math.min(5, Math.max(1, Math.round(v))) - 1;
+  return TASTE_WORDS[key][i] ?? '';
+}

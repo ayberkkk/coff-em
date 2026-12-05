@@ -1,49 +1,50 @@
 import { NavLink } from 'react-router';
-import { Icon, type IconName } from './Icon';
+import type { ReactNode } from 'react';
 
-const items: { to: string; label: string; icon: IconName; end?: boolean; center?: boolean }[] = [
-  { to: '/', label: 'Ana', icon: 'home', end: true },
-  { to: '/rehber', label: 'Rehber', icon: 'menu_book' },
-  { to: '/oner', label: 'Ne içsek?', icon: 'local_cafe', center: true },
-  { to: '/gunluk', label: 'Günlük', icon: 'book_2' },
-  { to: '/ben', label: 'Ben', icon: 'person' },
+// İnce çizgili (1.6) ikonlar — v2 tasarımındaki sekme çubuğundan.
+const svg = (children: ReactNode, strokeWidth = 1.6) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {children}
+  </svg>
+);
+const ICONS = {
+  home: svg(<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />),
+  guide: svg(<path d="M4 5h16l-5 8v6l-6 2v-8z" />),
+  add: svg(<path d="M12 5v14M5 12h14" />, 2.2),
+  journal: svg(<path d="M6 3h12v18l-6-4-6 4z" />),
+  me: svg(<><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>),
+};
+
+const items: { to: string; label: string; icon: keyof typeof ICONS; end?: boolean; center?: boolean }[] = [
+  { to: '/', label: 'Bugün', icon: 'home', end: true },
+  { to: '/rehber', label: 'Rehber', icon: 'guide' },
+  { to: '/gunluk/yeni', label: 'Kahve ekle', icon: 'add', center: true },
+  { to: '/gunluk', label: 'Günlük', icon: 'journal' },
+  { to: '/ben', label: 'Ben', icon: 'me' },
 ];
 
 /**
- * Yüzen koyu hap menü: etkin sekme krem hap; ortada "Ne içsek?" krema bir jeton (etkinken terrakota
- * ve eğik), ikonu hafifçe sallanır.
+ * Yüzen cam sekme çubuğu (Espresso Noir): yalnız ikon, 52px dokunma alanı; etkin sekme hafif ivory daire,
+ * ortada krema "Kahve ekle" dairesi. Etiketler aria-label + title (ipucu).
  */
 export function BottomNav() {
   return (
-    <nav aria-label="Alt menü"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md px-3 pb-[calc(10px+env(safe-area-inset-bottom))]">
-      <div className="pointer-events-auto grid grid-cols-5 items-end rounded-full border-2 border-[#3a2b22] bg-[#0e0a08]/95 px-1.5 py-1.5 shadow-[0_12px_30px_-10px_rgb(0_0_0/0.7)] backdrop-blur">
+    <nav aria-label="Ana gezinme"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md px-5 pb-[calc(24px+env(safe-area-inset-bottom))]">
+      <div className="glass pointer-events-auto flex h-[66px] items-center justify-around rounded-[33px] px-1.5">
         {items.map((it) =>
           it.center ? (
-            <NavLink key={it.to} to={it.to} end={it.end} aria-label={it.label}
-              className="group relative flex min-h-[56px] flex-col items-center justify-end">
-              {({ isActive }) => (
-                <>
-                  <span aria-hidden="true"
-                    className={`press absolute -top-7 inline-flex h-[58px] w-[58px] items-center justify-center rounded-full border-[2.5px] border-[#1e1410] shadow-[3px_3px_0_#000] ${
-                      isActive ? 'rotate-[-10deg] bg-[#e2683c] text-[#1e1410]' : 'bg-[#f2b45a] text-[#1e1410]'}`}>
-                    <Icon name={it.icon} filled className="wobble text-[28px]" />
-                  </span>
-                  <span className={`pb-1 font-label text-[11px] font-bold leading-none ${isActive ? 'text-[#f2b45a]' : 'text-[#f7eedf]'}`}>{it.label}</span>
-                </>
-              )}
+            <NavLink key={it.to} to={it.to} aria-label={it.label} title={it.label}
+              className="press inline-flex h-[52px] w-[52px] items-center justify-center rounded-full bg-accent text-on-accent shadow-glow hover:bg-accent-hi">
+              {ICONS[it.icon]}
             </NavLink>
           ) : (
-            <NavLink key={it.to} to={it.to} end={it.end}
+            <NavLink key={it.to} to={it.to} end={it.end} aria-label={it.label} title={it.label}
               className={({ isActive }) =>
-                `flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-full font-label text-[11px] font-semibold leading-none transition duration-state-change ${
-                  isActive ? 'bg-[#f7eedf] text-[#1e1410]' : 'text-[#c9b8a6] hover:text-[#f7eedf]'}`}>
-              {({ isActive }) => (
-                <>
-                  <Icon name={it.icon} filled={isActive} className="text-[22px]" />
-                  <span>{it.label}</span>
-                </>
-              )}
+                `press inline-flex h-[52px] w-[52px] items-center justify-center rounded-full transition-colors duration-state-change ${
+                  isActive ? 'bg-on-surface/10 text-on-surface' : 'text-muted hover:text-on-surface'}`}>
+              {ICONS[it.icon]}
             </NavLink>
           ),
         )}

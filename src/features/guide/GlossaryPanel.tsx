@@ -49,15 +49,15 @@ export function GlossaryPanel() {
 
   return (
     <>
-      <label className="flex min-h-12 items-center gap-gutter-sm rounded-full border-2 border-outline bg-surface-container-lowest px-gutter-md focus-within:border-primary">
-        <Icon name="search" className="text-xl text-on-surface-variant" />
+      <label className="flex min-h-[52px] items-center gap-gutter-sm rounded-full border border-line bg-raised px-5 transition-colors focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--color-accent-soft)]">
+        <Icon name="search" className="text-xl text-muted" />
         <span className="sr-only">Sözlükte ara</span>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
           placeholder="Terim ara: bloom, asidite…" enterKeyHint="search" autoComplete="off" lang="tr"
-          className="min-w-0 flex-1 bg-transparent py-gutter-sm font-body text-body-md text-on-surface outline-none placeholder:text-on-surface-variant/70" />
+          className="min-w-0 flex-1 bg-transparent py-gutter-sm text-[16px] text-on-surface outline-none placeholder:text-muted" />
         {query && (
           <button type="button" onClick={() => setQuery('')} aria-label="Aramayı temizle"
-            className="-mr-gutter-xs flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
+            className="-mr-3 flex h-11 w-11 items-center justify-center rounded-full text-muted hover:text-on-surface">
             <Icon name="close" className="text-xl" />
           </button>
         )}
@@ -65,14 +65,14 @@ export function GlossaryPanel() {
       <p className="sr-only" aria-live="polite">{query ? `${results.length} terim bulundu` : ''}</p>
 
       {results.length === 0 ? (
-        <div className="flex flex-col items-center gap-gutter-sm rounded-lg border-2 border-dashed border-outline-variant p-gutter-lg text-center">
-          <span className="text-4xl" aria-hidden="true">🤔</span>
-          <p className="font-body text-body-md text-on-surface-variant">
+        <div className="flex flex-col items-center gap-gutter-sm rounded-[24px] border border-dashed border-line p-gutter-lg text-center">
+          <p className="font-display text-[24px] leading-[1.1] text-on-surface">Bulamadık.</p>
+          <p className="text-[15px] leading-[1.6] text-text-2">
             “{query.trim()}” için bir şey bulamadık. Başka bir kelime dener misin?
           </p>
         </div>
       ) : (
-        <ul className="flex flex-col border-t border-primary">
+        <ul className="hairline-list hairline-y flex flex-col">
           {results.map((t) => (
             <li key={t.id}>
               <TermCard term={t} open={open.has(t.id)} onToggle={() => toggle(t.id)} onJump={jumpTo} />
@@ -88,22 +88,22 @@ function TermCard({ term, open, onToggle, onJump }: { term: GlossaryTerm; open: 
   const related = (term.related ?? []).map((id) => termById.get(id)).filter((t): t is GlossaryTerm => !!t);
   const bodyId = `terim-govde-${term.id}`;
   return (
-    <article id={`terim-${term.id}`} className="scroll-mt-gutter-lg border-b border-outline-variant">
+    <article id={`terim-${term.id}`} className="scroll-mt-gutter-lg">
       <h3>
         <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}
           className="flex min-h-12 w-full items-center gap-gutter-sm pt-gutter-md text-left">
-          <span className="flex-1 font-display text-[20px] leading-7 text-primary">{term.term}</span>
-          <Icon name="chevron_right" className={cx('text-2xl text-on-surface-variant transition duration-state-change', open && 'rotate-90')} />
+          <span className="flex-1 font-display text-[24px] leading-[1.15] text-on-surface">{term.term}</span>
+          <Icon name="chevron_right" className={cx('text-xl text-muted transition duration-state-change', open && 'rotate-90 text-accent')} />
         </button>
       </h3>
       <div id={bodyId} className="flex flex-col gap-gutter-sm pb-gutter-md">
-        <p className={cx('font-body text-body-md text-on-surface-variant', !open && 'line-clamp-2')}>{term.definition}</p>
+        <p className={cx('text-[15px] leading-[1.6] text-text-2', !open && 'line-clamp-2')}>{term.definition}</p>
         {open && related.length > 0 && (
           <div className="flex flex-wrap items-center gap-gutter-xs">
-            <span className="font-label text-label-sm text-on-surface-variant">İlgili:</span>
+            <span className="cap pr-1 text-muted">İlgili</span>
             {related.map((r) => (
               <button key={r.id} type="button" onClick={() => onJump(r.id)}
-                className="inline-flex min-h-10 items-center rounded-full border-2 border-outline-variant px-gutter-md font-label text-label-lg text-primary hover:border-primary">
+                className="press inline-flex min-h-11 items-center rounded-full border border-line px-4 text-[14px] text-on-surface hover:border-accent">
                 {r.term}
               </button>
             ))}

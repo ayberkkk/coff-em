@@ -1,10 +1,10 @@
-// Ben sayfasının en üstündeki "Hesap" kartı: anonimse davet, hesaplıysa ad/e-posta + şifre değiştir + çıkış.
-import { useEffect, useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+// Ben sayfasındaki "Hesap" satırının içeriği: anonimse davet, hesaplıysa ad/e-posta + şifre değiştir + çıkış.
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
 import { authErrorMessage, changePassword, logout, PendingChangesError } from '../../db/auth';
 import { SyncError } from '../../db/sync';
 import { accountName, useAccount } from '../../hooks/useAccount';
-import { Button, ButtonLink, Card } from '../../components/ui';
+import { Button, ButtonLink } from '../../components/ui';
 import { AuthIcon } from './AuthIcon';
 import { PasswordField, SubmitButton, useOnline, validateNewPassword, type AuthLocationState } from './fields';
 import { flash } from './flash';
@@ -13,46 +13,37 @@ import './auth.css';
 
 export function AccountCard() {
   const { loading, account } = useAccount();
-  const { hash } = useLocation();
-
-  // /ben#cihazlar gibi bağlantılar: içerik yüklenince hedefe kaydır.
-  useEffect(() => {
-    if (!hash) return;
-    const t = setTimeout(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' }), 350);
-    return () => clearTimeout(t);
-  }, [hash]);
-
-  if (loading) return <div className="h-40 animate-pulse rounded-lg bg-surface-container" aria-busy="true" aria-label="Hesap yükleniyor" />;
+  if (loading) return <div className="h-32 animate-pulse rounded-[24px] bg-raised" aria-busy="true" aria-label="Hesap yükleniyor" />;
   return account ? <SignedIn account={account} /> : <Anonymous />;
 }
 
 function Anonymous() {
   const state: AuthLocationState = { from: '/ben' };
   return (
-    <Card as="section" className="auth-scope flex flex-col gap-gutter-md !border-crema">
-      <div className="flex items-start gap-gutter-md">
-        <span className="auth-avatar !bg-surface-container-high !text-primary" aria-hidden>
-          <AuthIcon name="cloudOff" className="text-[24px] not-italic" />
+    <div className="auth-scope flex flex-col gap-gutter-md">
+      <div className="flex items-center gap-gutter-md">
+        <span className="auth-avatar" aria-hidden>
+          <AuthIcon name="cloudOff" className="text-[22px] text-muted" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="kicker">Hesap</span>
-          <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">
-            Henüz <span className="text-hl">anonimsin</span>
-          </h2>
+          <span className="cap text-muted">Hesap</span>
+          <h3 className="font-display text-[26px] leading-[1.1] text-on-surface">
+            Henüz <em>anonimsin</em>
+          </h3>
         </div>
       </div>
-      <p className="font-body text-body-md text-on-surface-variant">
+      <p className="text-[14px] leading-[21px] text-text-2">
         Kayıtların sadece bu cihazda ve anonim hesabında. Hesap oluştur, kaybolmasın.
       </p>
       <div className="grid grid-cols-2 gap-gutter-sm">
-        <ButtonLink to="/kayit" state={state} variant="primary" className="min-h-12 px-gutter-md">
+        <ButtonLink to="/kayit" state={state} variant="primary" className="px-gutter-md">
           Hesap oluştur
         </ButtonLink>
-        <ButtonLink to="/giris" state={state} variant="secondary" className="min-h-12 px-gutter-md">
+        <ButtonLink to="/giris" state={state} variant="outline" className="px-gutter-md">
           Giriş yap
         </ButtonLink>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -62,29 +53,28 @@ function SignedIn({ account }: { account: { email: string; displayName: string |
   const [confirm, setConfirm] = useState(false);
 
   return (
-    <Card as="section" className="auth-scope flex flex-col gap-gutter-md">
+    <div className="auth-scope flex flex-col gap-gutter-md">
       <div className="flex items-center gap-gutter-md">
         <span className="auth-avatar" aria-hidden>
           {name.slice(0, 1).toLocaleUpperCase('tr')}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="kicker">Hesap</span>
-          <h2 className="truncate font-display text-[24px] font-semibold italic leading-7 text-primary">{name}</h2>
-          <span className="truncate font-body text-body-md text-on-surface-variant">{account.email}</span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h3 className="truncate font-display text-[26px] leading-[1.1] text-on-surface">{name}</h3>
+          <span className="truncate text-[13px] text-muted">{account.email}</span>
         </div>
       </div>
-      <p className="flex items-center gap-gutter-sm font-body text-body-md text-on-surface-variant">
-        <AuthIcon name="cloudDone" className="text-[20px] text-sage" />
+      <p className="flex items-center gap-gutter-sm text-[14px] text-text-2">
+        <AuthIcon name="cloudDone" className="text-[18px] text-sage" />
         Kayıtların hesabına yedekleniyor.
       </p>
 
       <div className="grid grid-cols-2 gap-gutter-sm">
-        <Button variant="tonal" onClick={() => setPwOpen((v) => !v)} aria-expanded={pwOpen} aria-controls="pw-change" className="min-h-12 px-gutter-md">
-          <AuthIcon name="key" className="text-xl" />
+        <Button variant="outline" size="sm" onClick={() => setPwOpen((v) => !v)} aria-expanded={pwOpen} aria-controls="pw-change">
+          <AuthIcon name="key" className="text-lg" />
           Şifre değiştir
         </Button>
-        <Button variant="secondary" onClick={() => setConfirm(true)} className="min-h-12 px-gutter-md">
-          <AuthIcon name="logout" className="text-xl" />
+        <Button variant="outline" size="sm" onClick={() => setConfirm(true)}>
+          <AuthIcon name="logout" className="text-lg" />
           Çıkış yap
         </Button>
       </div>
@@ -92,7 +82,7 @@ function SignedIn({ account }: { account: { email: string; displayName: string |
       {pwOpen && <PasswordChangeForm onDone={() => setPwOpen(false)} />}
 
       <LogoutSheet open={confirm} onClose={() => setConfirm(false)} email={account.email} />
-    </Card>
+    </div>
   );
 }
 
@@ -130,7 +120,7 @@ function PasswordChangeForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form id="pw-change" noValidate onSubmit={submit} className="auth-stagger flex flex-col gap-gutter-md rounded-lg bg-surface-container-low p-gutter-md">
+    <form id="pw-change" noValidate onSubmit={submit} className="auth-stagger flex flex-col gap-gutter-md rounded-[24px] border border-hairline bg-raised p-gutter-md">
       {/* Şifre yöneticileri hangi hesap olduğunu anlasın */}
       <PasswordField
         id="pw-current"
@@ -156,12 +146,12 @@ function PasswordChangeForm({ onDone }: { onDone: () => void }) {
         hint="En az 8 karakter."
       />
       {error && (
-        <p role="alert" className="auth-summary font-body text-body-md">
+        <p role="alert" className="auth-summary text-[14px] leading-[21px]">
           {error}
         </p>
       )}
       <div className="grid grid-cols-2 gap-gutter-sm">
-        <Button variant="ghost" onClick={onDone} className="min-h-12 px-gutter-md">
+        <Button variant="ghost" onClick={onDone} className="px-gutter-md">
           Vazgeç
         </Button>
         <SubmitButton busy={busy} busyLabel="Kaydediliyor…">
@@ -197,12 +187,12 @@ function LogoutSheet({ open, onClose, email }: { open: boolean; onClose: () => v
   };
 
   return (
-    <Sheet open={open} onClose={close} kicker="Çıkış" title={<>Çıkış <span className="text-hl">yapılsın mı?</span></>}>
-      <p className="font-body text-body-lg text-on-surface">
-        Kayıtların <b>{email}</b> hesabında güvende. Bu cihazdan silinir; tekrar giriş yapınca hepsi geri gelir.
+    <Sheet open={open} onClose={close} kicker="Çıkış" title={<>Çıkış <em>yapılsın mı?</em></>}>
+      <p className="text-[16px] leading-[25px] text-text-2">
+        Kayıtların <b className="font-medium text-on-surface">{email}</b> hesabında güvende. Bu cihazdan silinir; tekrar giriş yapınca hepsi geri gelir.
       </p>
       {pending !== undefined && (
-        <p role="alert" className="auth-summary font-body text-body-md">
+        <p role="alert" className="auth-summary text-[14px] leading-[21px]">
           {pending} değişiklik henüz hesaba gönderilemedi (internet yok gibi). Şimdi çıkarsan bunlar kaybolur. İnternet gelince tekrar dene.
         </p>
       )}

@@ -1,0 +1,34 @@
+/* "Bugün" — tam genişlik foto başlık (Main.dc.html). */
+.home-hero {
+  position: relative;
+  margin: calc(-1 * env(safe-area-inset-top)) calc(-1 * var(--spacing-page-margin)) 0;
+  height: calc(540px + env(safe-area-inset-top));
+  overflow: hidden;
+  background: var(--color-raised);
+}
+.home-hero-top { top: calc(env(safe-area-inset-top) + 18px); }
+.home-hero-title {
+  margin: 0;
+  font-size: clamp(44px, 14vw, 54px);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.home-hero-title:focus { outline: none; }
+
+/* başlığın altında hafif krema ışıltı */
+.home-body {
+  margin-inline: calc(-1 * var(--spacing-page-margin));
+  padding-inline: var(--spacing-page-margin);
+  background: radial-gradient(120% 50% at 50% 0%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 70%);
+}
+.home-cta { box-shadow: 0 10px 30px color-mix(in srgb, var(--color-accent) 18%, transparent); }
+
+/* ritüel çizgisi: konturdan kremaya */
+.ritual-line { background: linear-gradient(90deg, var(--color-line), var(--color-accent)); }
+
+/* Fotoğraf üstündeki küçük yazılar her fotoğrafta okunsun */
+.home-hero .cap,
+.home-hero-title,
+.home-hero .over-abs span { text-shadow: 0 1px 14px rgb(0 0 0 / 0.55), 0 0 2px rgb(0 0 0 / 0.35); }

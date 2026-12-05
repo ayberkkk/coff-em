@@ -6,16 +6,16 @@ import type { KeyboardEvent } from 'react';
  * Eşdikdörtgen (equirectangular) izdüşüm: x = boylam + 180, y = 90 − enlem (1 birim = 1°).
  * Kıtalar indirilmiş bir harita değil; aşağıdaki 5°'lik elle yazılmış kara maskesinden
  * üretilen noktalar. Dönenceler (≈23,5°K – 23,5°G) arası "kahve kuşağı" yumuşak bir bant.
- * Renkler tema CSS değişkenlerinden gelir (BadgeArt ile aynı aile).
+ * Espresso Noir: saydam zemin, tema renkleri (koyu/açık temada kendiliğinden uyar), ince çizgiler.
  */
 
-const INK = 'var(--art-ink, #2A1C14)';
-const ACC = 'var(--art-accent, #B8461F)';
-const CREMA = 'var(--art-crema, #F2B45A)';
-const TINT = 'var(--art-tint, #FCE6DA)';
-const LAND = 'var(--art-land, #D9CEC1)';
-const PAPER = 'var(--art-paper, #FFFFFF)';
-const MUTED = 'var(--art-muted, #6B5F56)';
+const LINE = 'var(--color-ivory, #F5EFE6)';
+const ACC = 'var(--color-accent, #D4AE86)';
+const GROUND = 'var(--color-ground, #0F0D0B)';
+const TINT = 'var(--color-accent-soft, rgba(212,174,134,.14))';
+const LAND = 'var(--color-line, #3A3029)';
+const RAISED = 'var(--color-raised-2, #1A1612)';
+const MUTED = 'var(--color-muted, #9C8F82)';
 
 /** 5°'lik hücreler, 72 sütun (180°B → 180°D), 80°K'den 55°G'ye 27 satır. '#' = kara. */
 const LAND_MASK = [
@@ -154,16 +154,16 @@ export function RegionMap({ regions, highlight, className = '', compact = false,
       <title>{label}</title>
       {/* kahve kuşağı bandı */}
       <rect x={0} y={90 - TROPIC} width={360} height={TROPIC * 2} fill={TINT} />
-      <g stroke={ACC} strokeOpacity={0.35} strokeWidth={compact ? 1.6 : 0.8} strokeDasharray={compact ? '4 4' : '2 3'}>
+      <g stroke={ACC} strokeOpacity={0.3} strokeWidth={compact ? 1 : 0.5} strokeDasharray={compact ? '3 5' : '1.5 3'}>
         <path d={`M0 ${90 - TROPIC}H360M0 ${90 + TROPIC}H360`} />
       </g>
       {/* kara noktaları */}
       <g fill="none" strokeLinecap="round">
-        <path d={DOTS.outBelt} stroke={LAND} strokeWidth={3.3} />
-        <path d={DOTS.inBelt} stroke={CREMA} strokeWidth={3.3} />
+        <path d={DOTS.outBelt} stroke={LAND} strokeWidth={3.1} />
+        <path d={DOTS.inBelt} stroke={ACC} strokeOpacity={0.75} strokeWidth={3.1} />
       </g>
       {!compact && (
-        <text x={4} y={90 - TROPIC + 8} fontSize={7} fontWeight={600} fill={MUTED} fontFamily="'DM Sans Variable', system-ui, sans-serif" letterSpacing={0.4}>
+        <text x={4} y={90 - TROPIC + 8} fontSize={6} fontWeight={500} fill={MUTED} fontFamily="'Inter Variable', system-ui, sans-serif" letterSpacing={1.2}>
           KAHVE KUŞAĞI
         </text>
       )}
@@ -173,10 +173,10 @@ export function RegionMap({ regions, highlight, className = '', compact = false,
         <g {...pinProps(hl)}>
           <g transform={`translate(${hlGeo.x} ${hlGeo.y})`}>
             {interactive && <circle cy={-10} r={14} fill="transparent" />}
-            {interactive && <circle className="ring" opacity={0} cy={-11} r={12} fill="none" stroke={INK} strokeWidth={1.2} />}
-            <ellipse rx={4 * hlGeo.s} ry={1.4 * hlGeo.s} fill={INK} opacity={0.18} />
-            <path d={PIN} transform={`scale(${hlGeo.s})`} fill={ACC} stroke={INK} strokeWidth={(1.5 / hlGeo.s) * (compact ? 1.4 : 1)} strokeLinejoin="round" />
-            <circle cy={-10.6 * hlGeo.s} r={2.4 * hlGeo.s} fill={PAPER} />
+            {interactive && <circle className="ring" opacity={0} cy={-11} r={12} fill="none" stroke={LINE} strokeWidth={1} />}
+            <ellipse rx={4 * hlGeo.s} ry={1.4 * hlGeo.s} fill={ACC} opacity={0.25} />
+            <path d={PIN} transform={`scale(${hlGeo.s})`} fill={ACC} stroke={GROUND} strokeWidth={(1 / hlGeo.s) * (compact ? 1.4 : 1)} strokeLinejoin="round" />
+            <circle cy={-10.6 * hlGeo.s} r={2.2 * hlGeo.s} fill={GROUND} />
           </g>
         </g>
       )}
@@ -187,9 +187,9 @@ export function RegionMap({ regions, highlight, className = '', compact = false,
         return (
           <g key={r.id} transform={`translate(${p.x} ${p.y})`} {...pinProps(r)}>
             {interactive && <circle r={11} fill="transparent" />}
-            {interactive && <circle className="ring" opacity={0} r={8} fill="none" stroke={INK} strokeWidth={1.2} />}
-            <circle r={3.4 * k} fill={PAPER} stroke={INK} strokeWidth={1.4 * k} />
-            <circle r={1.3 * k} fill={ACC} />
+            {interactive && <circle className="ring" opacity={0} r={8} fill="none" stroke={LINE} strokeWidth={1} />}
+            <circle r={3.2 * k} fill={GROUND} stroke={ACC} strokeWidth={0.8 * k} />
+            <circle r={1.2 * k} fill={ACC} />
           </g>
         );
       })}
@@ -197,8 +197,8 @@ export function RegionMap({ regions, highlight, className = '', compact = false,
       {/* etiket en üstte */}
       {hlGeo && hl && !compact && (
         <g aria-hidden="true" pointerEvents="none">
-          <rect x={hlGeo.lx} y={hlGeo.ly} width={hlGeo.tw} height={15} rx={7.5} fill={PAPER} stroke={INK} strokeWidth={1.2} />
-          <text x={hlGeo.lx + hlGeo.tw / 2} y={hlGeo.ly + 10.6} textAnchor="middle" fontSize={9.5} fontWeight={700} fill={INK} fontFamily="'DM Sans Variable', system-ui, sans-serif">
+          <rect x={hlGeo.lx} y={hlGeo.ly} width={hlGeo.tw} height={15} rx={7.5} fill={RAISED} stroke={LAND} strokeWidth={0.6} />
+          <text x={hlGeo.lx + hlGeo.tw / 2} y={hlGeo.ly + 10.6} textAnchor="middle" fontSize={9} fontWeight={500} fill={LINE} fontFamily="'Inter Variable', system-ui, sans-serif">
             {hl.name}
           </text>
         </g>

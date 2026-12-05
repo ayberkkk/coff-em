@@ -3,7 +3,7 @@ import type { Entry } from '../../content/types';
 import { recipes } from '../../content';
 import { computeBadges, type Badge, type BadgeId } from '../../engine/badges';
 import { BadgeArt } from '../../art/BadgeArt';
-import { Button, Card, cx } from '../../components/ui';
+import { Button, cx, SectionHeader } from '../../components/ui';
 
 const dateFmt = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -15,15 +15,11 @@ export function BadgesSection({ entries, now }: { entries: Entry[]; now?: Date }
   const open = badges.find((b) => b.id === openId) ?? null;
 
   return (
-    <Card as="section" className="flex flex-col gap-gutter-md">
-      <div className="flex items-baseline justify-between gap-gutter-sm">
-        <h2 id="badges-h" className="font-display text-[24px] font-semibold italic leading-7 text-primary">
-          Rozetler
-        </h2>
-        <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
-          {unlockedCount}/{badges.length} açıldı
-        </span>
-      </div>
+    <section aria-labelledby="badges-h" className="flex flex-col gap-gutter-md">
+      <SectionHeader
+        title={<span id="badges-h">Rozetler</span>}
+        right={<span className="tabular-nums">{unlockedCount} / {badges.length} açıldı</span>}
+      />
 
       <ul aria-labelledby="badges-h" className="grid grid-cols-4 gap-x-gutter-xs gap-y-gutter-md">
         {badges.map((b) => (
@@ -33,13 +29,13 @@ export function BadgesSection({ entries, now }: { entries: Entry[]; now?: Date }
               onClick={() => setOpenId(b.id)}
               aria-haspopup="dialog"
               aria-label={`${b.title}: ${b.unlocked ? 'açıldı' : `kilitli, ${b.progress.current}/${b.progress.target}`}`}
-              className="flex w-full flex-col items-center gap-gutter-xs rounded-lg p-gutter-xs transition duration-state-change hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+              className="press flex w-full flex-col items-center gap-2 rounded-[18px] p-gutter-xs hover:bg-raised"
             >
-              <BadgeArt badge={b} size={64} />
+              <BadgeArt badge={b} size={56} />
               <span
                 className={cx(
-                  'line-clamp-2 text-center font-label text-label-sm leading-tight',
-                  b.unlocked ? 'text-primary' : 'text-on-surface-variant',
+                  'line-clamp-2 text-center text-[12px] leading-tight',
+                  b.unlocked ? 'text-on-surface' : 'text-muted',
                 )}
               >
                 {b.title}
@@ -50,7 +46,7 @@ export function BadgesSection({ entries, now }: { entries: Entry[]; now?: Date }
       </ul>
 
       <BadgeSheet badge={open} onClose={() => setOpenId(null)} />
-    </Card>
+    </section>
   );
 }
 
@@ -76,28 +72,29 @@ function BadgeSheet({ badge, onClose }: { badge: Badge | null; onClose: () => vo
         // Arka plana (dialog'un kendisine) dokununca kapan.
         if (e.target === e.currentTarget) onClose();
       }}
-      className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-xl border border-b-0 border-sticker-line bg-surface-container-lowest p-0 text-on-surface backdrop:bg-black/60 open:animate-surface-enter"
+      className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-[28px] border border-b-0 border-hairline bg-raised p-0 text-on-surface backdrop:bg-black/60 open:animate-surface-enter"
     >
       {badge && (
-        <div className="flex flex-col items-center gap-gutter-md px-page-margin pt-gutter-sm pb-gutter-xl text-center">
-          <span aria-hidden="true" className="h-1 w-10 rounded-full bg-surface-container-high" />
+        <div className="flex flex-col items-center gap-gutter-lg px-page-margin pt-gutter-sm pb-[calc(32px+env(safe-area-inset-bottom))] text-center">
+          <span aria-hidden="true" className="h-1 w-10 rounded-full bg-line" />
           <BadgeArt badge={badge} size={112} />
-          <div className="flex flex-col gap-gutter-xs">
-            <h3 id="badge-sheet-title" className="font-headline text-headline-md text-primary">
+          <div className="flex flex-col gap-2">
+            <span className="cap text-muted">Rozet</span>
+            <h3 id="badge-sheet-title" className="font-display text-[34px] leading-[1.05] text-on-surface">
               {badge.title}
             </h3>
-            <p className="font-body text-body-md text-on-surface-variant">{badge.description}</p>
+            <p className="text-[14px] leading-[21px] text-text-2">{badge.description}</p>
           </div>
 
           {badge.unlocked ? (
-            <p className="rounded-full bg-secondary-container px-gutter-md py-gutter-xs font-label text-label-lg text-on-secondary-container">
+            <p className="rounded-full border border-accent bg-accent-soft px-gutter-md py-2 text-[14px] text-on-surface">
               {badge.unlockedAt ? `${dateFmt.format(badge.unlockedAt)} tarihinde açıldı` : 'Açıldı'}
             </p>
           ) : (
             <div className="flex w-full flex-col gap-gutter-xs">
-              <div className="flex items-baseline justify-between font-label text-label-sm text-on-surface-variant">
-                <span>İlerleme</span>
-                <span className="font-mono text-mono-sm tabular-nums text-primary">
+              <div className="flex items-baseline justify-between">
+                <span className="cap text-muted">İlerleme</span>
+                <span className="font-display text-[24px] leading-none tabular-nums text-on-surface">
                   {badge.progress.current}/{badge.progress.target}
                 </span>
               </div>
@@ -107,11 +104,11 @@ function BadgeSheet({ badge, onClose }: { badge: Badge | null; onClose: () => vo
                 aria-valuemin={0}
                 aria-valuemax={badge.progress.target}
                 aria-valuenow={badge.progress.current}
-                className="h-2 w-full overflow-hidden rounded-full bg-surface-container-high"
+                className="h-[2px] w-full rounded-full bg-hairline"
               >
-                <div className="h-full rounded-full bg-secondary" style={{ width: `${pct}%` }} />
+                <div className="-mt-px h-1 rounded-full bg-accent" style={{ width: `${pct}%` }} />
               </div>
-              <p className="font-body text-body-md text-on-surface-variant">
+              <p className="text-[14px] leading-[21px] text-text-2">
                 {badge.progress.current === 0
                   ? 'Henüz başlamadın, ilk adım seni bekliyor.'
                   : left <= Math.ceil(badge.progress.target / 3)
@@ -121,7 +118,7 @@ function BadgeSheet({ badge, onClose }: { badge: Badge | null; onClose: () => vo
             </div>
           )}
 
-          <Button variant="tonal" block onClick={onClose}>
+          <Button variant="outline" block onClick={onClose}>
             Tamam
           </Button>
         </div>

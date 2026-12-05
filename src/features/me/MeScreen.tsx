@@ -1,24 +1,36 @@
 import { PHOTO_CREDITS } from '../../content/photos';
-import { IMAGE_CREDITS, type ImageCredit } from '../../content/images';
-import { useMemo } from 'react';
-import { useEntries } from '../../hooks/useEntries';
-import { localDateKey } from '../../engine';
-import { Card } from '../../components/ui';
+import { IMAGE_CREDITS, type ImageCredit, type ImageKey } from '../../content/images';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation } from 'react-router';
+import { useCaffeineLimit, useEntries } from '../../hooks/useEntries';
+import { useBeans, useEquipment } from '../../hooks/useBeans';
+import { accountName, useAccount } from '../../hooks/useAccount';
+import { caffeineOnDay, localDateKey, monthStats } from '../../engine';
+import { recipes, regions } from '../../content';
+import type { Entry } from '../../content/types';
+import { KeyPhoto } from '../../components/Photo';
+import { useThemePref } from '../../lib/theme';
 import { TasteSection } from './TasteSection';
 import { StatsSection } from './StatsSection';
 import { CaffeineSection } from './CaffeineSection';
 import { SyncSection } from './SyncSection';
-import { EquipmentSection } from './EquipmentSection';
+import { EquipmentSection, OWNED_EQUIPMENT } from './EquipmentSection';
 import { BeansSection } from '../beans/BeansSection';
 import { BadgesSection } from './BadgesSection';
-import { AppearanceSection } from './AppearanceSection';
+import { AppearanceSection, THEME_OPTIONS } from './AppearanceSection';
+import { Disclosure } from './Disclosure';
+import { currentStreak, distinctCoffees, possessive, regionTally } from './format';
 import { useNow } from './useNow';
 import { AccountCard } from '../auth/AccountCard';
+import './me.css';
 
 const APP_VERSION = '0.1.0';
 
 export function MeScreen() {
   const entries = useEntries();
+  const { account } = useAccount();
+  const { hash } = useLocation();
+  const [themePref, setThemePref] = useThemePref();
   // Gün değişince (gece yarısı) istatistikler yenilensin; dakikada bir yeterli.
   const now = useNow(60_000);
   const dayKey = localDateKey(new Date(now));
@@ -27,72 +39,227 @@ export function MeScreen() {
     return new Date(y, m - 1, d, 12);
   }, [dayKey]);
 
+  // /ben#cihazlar gibi bağlantılar: ilgili satır açık gelir; içerik yüklenince hedefe kaydır.
+  const target = hash ? decodeURIComponent(hash.slice(1)) : '';
+  useEffect(() => {
+    if (!target) return;
+    const t = setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }), 350);
+    return () => clearTimeout(t);
+  }, [target]);
+
+  const name = account ? accountName(account) : '';
+
+  const goToSettings = () => {
+    const el = document.getElementById('ayarlar');
+    if (!el) return;
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('ayarlar-h')?.focus({ preventScroll: true });
+  };
+  const count = entries?.length ?? 0;
+
   return (
-    <div className="flex flex-col">
-      <header className="flex items-center justify-between gap-gutter-sm pt-gutter-lg pb-gutter-sm">
-        <div className="flex items-baseline gap-gutter-xs">
-          <span className="font-display text-[26px] font-bold italic text-primary">Coff'em</span>
-          <span className="kicker">by wutify</span>
+    <div className="me-screen flex flex-col gap-[30px] pt-gutter-xl pb-gutter-lg">
+      <header className="flex items-start justify-between gap-gutter-md">
+        <div className="flex min-w-0 flex-col gap-2">
+          <span className="cap text-muted">
+            Kahve defteri · No. <span className="tabular-nums">{count}</span>
+          </span>
+          <h1 className="font-display text-[48px] leading-[0.95] tracking-[-0.01em] text-on-surface text-balance break-words">
+            {name ? <>{possessive(name)}<br /><em>damağı</em></> : <>Senin<br /><em>damağın</em></>}
+          </h1>
         </div>
-        <span className="kicker">Cihazda saklanır</span>
+        <button type="button" aria-label="Ayarlar" title="Ayarlar" onClick={goToSettings}
+          className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-on-surface hover:border-muted">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+          </svg>
+        </button>
       </header>
 
-      <div className="flex flex-col gap-gutter-lg py-gutter-md pb-section">
-        <div className="flex flex-col gap-gutter-xs">
-          <span className="kicker">Senin sayfan</span>
-          <h1 className="zine-title">Ben &amp; <em>zevkim</em></h1>
+      {entries === undefined ? (
+        <div className="flex flex-col gap-gutter-lg" aria-busy="true" aria-label="Yükleniyor">
+          <div className="h-[86px] animate-pulse border-y border-hairline" />
+          <div className="h-40 animate-pulse rounded-[24px] bg-raised" />
+          <div className="h-[292px] animate-pulse rounded-[24px] bg-raised" />
         </div>
+      ) : (
+        <>
+          <HeadlineStats entries={entries} today={today} />
+          <TasteSection entries={entries} />
+          <RegionTiles entries={entries} />
+          <BadgesSection entries={entries} />
+          <Notebook entries={entries} today={today} />
+        </>
+      )}
 
-        <AccountCard />
-
-        {entries === undefined ? (
-          <div className="flex flex-col gap-gutter-lg" aria-busy="true" aria-label="Yükleniyor">
-            <div className="h-48 animate-pulse rounded-xl bg-surface-container" />
-            <div className="h-24 animate-pulse rounded-lg bg-surface-container" />
-          </div>
-        ) : (
-          <>
-            <TasteSection entries={entries} />
-            <EquipmentSection />
-            <BeansSection />
-            <StatsSection entries={entries} today={today} />
-            <BadgesSection entries={entries} />
-            <CaffeineSection entries={entries} today={today} />
-          </>
-        )}
-
-        <AppearanceSection />
-
-        <div id="cihazlar" className="scroll-mt-4">
-          <SyncSection />
+      <section id="ayarlar" aria-labelledby="ayarlar-h" className="flex scroll-mt-6 flex-col gap-gutter-sm">
+        <h2 id="ayarlar-h" tabIndex={-1} className="cap text-muted outline-none">Ayarlar</h2>
+        <div className="hairline-list flex flex-col border-y border-hairline">
+          <Disclosure label="Hesap" value={account ? account.email : 'Anonim'} defaultOpen={target === 'hesap'} id="hesap">
+            <AccountCard />
+          </Disclosure>
+          <Disclosure label="Görünüm" labelId="gorunum-h" value={THEME_OPTIONS.find((o) => o.value === themePref)?.label}>
+            <AppearanceSection pref={themePref} onChange={setThemePref} labelId="gorunum-h" />
+          </Disclosure>
+          <Disclosure id="cihazlar" label="Cihazlar ve senkron" defaultOpen={target === 'cihazlar'}>
+            <SyncSection />
+          </Disclosure>
+          <Disclosure label="Hakkında" value={`v${APP_VERSION}`}>
+            <About />
+          </Disclosure>
         </div>
+      </section>
+    </div>
+  );
+}
 
-        <Card as="section" className="flex flex-col gap-gutter-xs">
-          <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Hakkında</h2>
-          <p className="font-body text-body-md text-on-surface">
-            <span className="font-display ">Coff'em</span>{' '}
-            <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">v{APP_VERSION}</span> · by wutify
-          </p>
-          <p className="font-body text-body-md text-on-surface-variant">Veriler cihazında ve hesabında; hesap açmak isteğe bağlı.</p>
-          <details className="font-body text-body-md text-on-surface-variant">
-            <summary className="cursor-pointer py-2 text-on-surface">Fotoğraflar</summary>
-            <div className="flex flex-col gap-gutter-sm pt-1">
-              {photoCreditGroups().map(([source, list]) => (
-                <section key={source} className="flex flex-col gap-1">
-                  <h3 className="font-label text-label-sm font-bold text-primary">{source}</h3>
-                  <ul className="flex flex-col gap-1">
-                    {list.map((c) => (
-                      <li key={c.url}>
-                        <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{c.title}</a> — {c.author}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          </details>
-        </Card>
+/** Fincan · farklı kahve · gün seri — iki ince çizgi arasında büyük serif rakamlar. */
+function HeadlineStats({ entries, today }: { entries: Entry[]; today: Date }) {
+  const streak = useMemo(() => currentStreak(entries, today), [entries, today]);
+  const distinct = useMemo(() => distinctCoffees(entries), [entries]);
+  return (
+    <dl className="grid grid-cols-3 border-y border-hairline">
+      <div className="flex flex-col-reverse gap-1 py-gutter-md">
+        <dt className="text-[12px] text-muted">fincan</dt>
+        <dd className="font-display text-[36px] leading-none tabular-nums text-on-surface">{entries.length}</dd>
       </div>
+      <div className="flex flex-col-reverse gap-1 border-l border-hairline py-gutter-md pl-gutter-md">
+        <dt className="text-[12px] text-muted">farklı kahve</dt>
+        <dd className="font-display text-[36px] leading-none tabular-nums text-on-surface">{distinct}</dd>
+      </div>
+      <div className="flex flex-col-reverse gap-1 border-l border-hairline py-gutter-md pl-gutter-md">
+        <dt className="text-[12px] text-muted">seri</dt>
+        <dd className="font-display text-[36px] leading-none tabular-nums text-on-surface">
+          {streak}<span className="text-[18px] text-accent"> gün</span>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+const MAP_LINK = '/rehber?tab=bolgeler';
+
+/** Kahve haritası: en çok içilen bölge büyük foto kart, ikincisi küçük, yanında "4 / 6 bölge". */
+function RegionTiles({ entries }: { entries: Entry[] }) {
+  const tally = useMemo(() => regionTally(entries).filter((r) => regions.some((g) => g.id === r.id)), [entries]);
+  const nameOf = (id: string) => regions.find((r) => r.id === id)?.name ?? id;
+  const [top, second] = tally;
+
+  if (!top) {
+    return (
+      <section aria-label="Kahve haritan">
+        <Link to={MAP_LINK} className="photo-fade-bottom relative block h-[180px] overflow-hidden rounded-[24px] text-ivory">
+          <TilePhoto k="misc:map-cup" />
+          <span className="over-abs inset-x-4 bottom-4 flex flex-col gap-1">
+            <span className="cap text-accent">Kahve haritan</span>
+            <span className="serif text-[26px] leading-[1.1]">Henüz <em className="text-accent">yolculuk</em> başlamadı</span>
+            <span className="text-[12px] text-text-2">0 / {regions.length} bölge · Kahve eklerken bölgesini seç →</span>
+          </span>
+        </Link>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Kahve haritan" className="grid grid-cols-2 grid-rows-[140px_140px] gap-3">
+      <Link to={MAP_LINK} className="photo-fade-bottom relative row-span-2 overflow-hidden rounded-[24px] text-ivory">
+        <TilePhoto k={`region:${top.id}` as ImageKey} />
+        <span className="over-abs inset-x-[14px] bottom-[14px] flex flex-col gap-0.5">
+          <span className="cap text-accent">En sevdiğin</span>
+          <span className="serif text-[26px] leading-[1.1]">{nameOf(top.id)}</span>
+          <span className="text-[12px] tabular-nums text-text-2">{top.count} fincan</span>
+        </span>
+      </Link>
+      {second && (
+        <Link to={MAP_LINK} className="photo-fade-bottom relative overflow-hidden rounded-[24px] text-ivory">
+          <TilePhoto k={`region:${second.id}` as ImageKey} />
+          <span className="over-abs bottom-[10px] left-3 right-3 flex flex-col">
+            <span className="serif text-[20px] leading-[1.1]">{nameOf(second.id)}</span>
+            <span className="text-[11px] tabular-nums text-text-2">{second.count} fincan</span>
+          </span>
+        </Link>
+      )}
+      <Link to={MAP_LINK} aria-label={`Harita: ${tally.length} / ${regions.length} bölge`}
+        className={`press flex flex-col justify-between rounded-[24px] border border-hairline p-[14px] text-on-surface hover:border-line ${second ? '' : 'row-span-2'}`}>
+        <span className="cap text-muted">Harita</span>
+        <span className="font-display text-[30px] leading-none tabular-nums">
+          {tally.length} <span className="text-[16px] text-muted">/ {regions.length} bölge</span>
+        </span>
+      </Link>
+    </section>
+  );
+}
+
+function TilePhoto({ k }: { k: ImageKey }) {
+  return (
+    <span className="absolute inset-0" aria-hidden="true">
+      <KeyPhoto k={k} alt="" ratio="none" sizes="(max-width: 448px) 50vw, 220px" className="h-full w-full" />
+    </span>
+  );
+}
+
+/** Defter: ekipman, kahveler, takvim, kafein — ince çizgili, açılır satırlar. */
+function Notebook({ entries, today }: { entries: Entry[]; today: Date }) {
+  const owned = useEquipment();
+  const beans = useBeans();
+  const limit = useCaffeineLimit();
+  const month = useMemo(() => monthStats(entries, today, recipes), [entries, today]);
+  const caffeine = Math.round(caffeineOnDay(entries, today));
+  const activeBeans = beans?.filter((b) => !b.finished).length;
+
+  return (
+    <section aria-labelledby="defter-h" className="flex flex-col gap-gutter-sm">
+      <h2 id="defter-h" className="cap text-muted">Defter</h2>
+      <div className="hairline-list flex flex-col border-y border-hairline">
+        <Disclosure label="Ekipmanlarım" labelId="me-equipment" value={owned ? `${owned.length} / ${OWNED_EQUIPMENT.length}` : undefined}>
+          <EquipmentSection labelId="me-equipment" />
+        </Disclosure>
+        <Disclosure label="Kahvelerim" value={activeBeans}>
+          <div className="me-beans">
+            <BeansSection />
+          </div>
+        </Disclosure>
+        <Disclosure label="Kahve takvimi" value={`${month.count} bu ay`}>
+          <StatsSection entries={entries} today={today} />
+        </Disclosure>
+        <Disclosure label="Bugünkü kafein" value={`${caffeine} / ${limit} mg`}>
+          <CaffeineSection entries={entries} today={today} />
+        </Disclosure>
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <div className="flex flex-col gap-gutter-sm text-[14px] leading-[21px] text-text-2">
+      <p>
+        <span className="serif text-[20px] text-on-surface">Coff'em</span>{' '}
+        <span className="tabular-nums text-muted">v{APP_VERSION}</span> · by wutify
+      </p>
+      <p>Veriler cihazında ve hesabında; hesap açmak isteğe bağlı.</p>
+      <details className="group/credits">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-on-surface [&::-webkit-details-marker]:hidden">
+          Fotoğraflar
+          <span aria-hidden="true" className="text-muted transition-transform duration-state-change group-open/credits:rotate-90">→</span>
+        </summary>
+        <div className="flex flex-col gap-gutter-md pt-1">
+          {photoCreditGroups().map(([source, list]) => (
+            <section key={source} className="flex flex-col gap-1">
+              <h3 className="cap text-muted">{source}</h3>
+              <ul className="flex flex-col gap-1">
+                {list.map((c) => (
+                  <li key={c.url}>
+                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-on-surface">{c.title}</a> — {c.author}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }

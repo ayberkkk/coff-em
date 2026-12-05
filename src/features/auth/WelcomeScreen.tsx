@@ -8,9 +8,9 @@ import type { AuthLocationState } from './fields';
 import './auth.css';
 
 const BENEFITS = [
-  { title: 'Her fincanı puanla', body: 'Birkaç dokunuşla kaydet; zevk profilin kendiliğinden çıksın.' },
-  { title: 'Ruh haline göre öneri', body: 'Ne içeceğini bilemediğinde üç soruda doğru kahve.' },
-  { title: 'Kayıtların güvende', body: 'Hesap açarsan telefon değişse de kaybolmaz. İstersen sonra.' },
+  { title: 'Puanla', body: 'Her fincanı birkaç dokunuşla' },
+  { title: 'Keşfet', body: 'Ruh haline göre öneri' },
+  { title: 'Sakla', body: 'Telefon değişse de seninle' },
 ];
 
 /** İlk açılışta bir kez: hesap aç / giriş yap / şimdilik atla. */
@@ -24,58 +24,60 @@ export function WelcomeScreen() {
   const state: AuthLocationState = { from: '/' };
 
   return (
-    <div className="auth-scope flex flex-1 flex-col pb-gutter-lg pt-gutter-lg">
-      <div className="auth-stagger flex flex-1 flex-col gap-gutter-lg">
-        <div className="flex items-baseline justify-between">
-          <span className="font-display text-[22px] font-bold italic text-primary">Coff'em</span>
-          <span className="kicker">Hoş geldin</span>
+    <div className="auth-scope auth-welcome relative -mx-page-margin -mt-[env(safe-area-inset-top)] flex min-h-dvh flex-1 flex-col overflow-hidden">
+      {/* ekranı kaplayan fotoğraf; alttan zemine koyulaşır */}
+      <div className="auth-hero absolute inset-0" aria-hidden={false}>
+        <Photo
+          src={recipeHeroPhoto('latte')}
+          alt="Ahşap masada latte art'lı bir fincan latte"
+          ratio="none"
+          priority
+          sizes="(max-width: 448px) 100vw, 448px"
+          className="h-full w-full"
+        />
+      </div>
+      <div className="auth-welcome-shade absolute inset-0" aria-hidden />
+
+      <div className="relative z-[2] flex items-center justify-between px-page-margin pt-[calc(env(safe-area-inset-top)+20px)]">
+        <span className="serif text-[26px] leading-none text-ivory">Coff'em</span>
+        <span className="cap text-ivory/80">by wutify</span>
+      </div>
+
+      <div className="auth-stagger relative z-[2] mt-auto flex flex-col gap-gutter-lg px-page-margin pb-[calc(24px+env(safe-area-inset-bottom))]">
+        <div className="flex flex-col gap-gutter-sm">
+          <span className="cap text-accent">Kişisel kahve defterin</span>
+          <h1 className="font-display text-[clamp(52px,15vw,64px)] leading-[0.92] tracking-[-0.015em] text-ivory">
+            Kahveni
+            <br />
+            <em>tanıyalım.</em>
+          </h1>
         </div>
 
-        <div className="relative px-gutter-sm">
-          <Photo
-            src={recipeHeroPhoto('latte')}
-            alt="Ahşap masada latte art'lı bir fincan latte"
-            ratio="4/3"
-            priority
-            sizes="(max-width: 448px) 90vw, 400px"
-            className="auth-hero frame rounded-lg"
-          />
-          <span className="sticker-pop absolute -bottom-3 right-1 rotate-6 rounded-full bg-action px-gutter-md py-1 font-label text-label-lg font-bold text-on-action">
-            kişisel kahve defterin
-          </span>
-        </div>
-
-        <h1 className="zine-title pt-gutter-sm">
-          Kahveni <em>tanıyalım</em>
-        </h1>
-
-        <ul className="flex flex-col gap-gutter-md">
+        <ul className="grid grid-cols-3 border-y border-white/15">
           {BENEFITS.map((b, i) => (
-            <li key={b.title} className="flex items-start gap-gutter-md">
-              <span className="auth-badge" aria-hidden>
-                {i + 1}
+            <li key={b.title} className={`flex flex-col gap-1 py-gutter-md ${i ? 'border-l border-white/15 pl-gutter-sm' : 'pr-gutter-sm'}`}>
+              <span className="serif-outline text-[30px] leading-[0.9]" aria-hidden>
+                0{i + 1}
               </span>
-              <span className="flex flex-col">
-                <span className="font-label text-title-md font-bold text-primary">{b.title}</span>
-                <span className="font-body text-body-md text-on-surface-variant">{b.body}</span>
-              </span>
+              <span className="serif text-[19px] leading-[1.1] text-ivory">{b.title}</span>
+              <span className="text-[12px] leading-[16px] text-ivory/70">{b.body}</span>
             </li>
           ))}
         </ul>
 
-        <div className="mt-auto flex flex-col gap-gutter-sm pt-gutter-sm">
-          <ButtonLink to="/kayit" state={state} variant="primary" block className="min-h-14 text-[17px]">
+        <div className="flex flex-col gap-gutter-sm">
+          <ButtonLink to="/kayit" state={state} variant="primary" block arrow>
             Hesap oluştur
           </ButtonLink>
-          <ButtonLink to="/giris" state={state} variant="secondary" block>
-            Giriş yap
+          <ButtonLink to="/giris" state={state} variant="outline" block className="auth-welcome-outline">
+            Zaten hesabım var
           </ButtonLink>
           <button
             type="button"
             onClick={() => nav('/', { replace: true })}
-            className="mx-auto inline-flex min-h-11 items-center px-gutter-md font-label text-label-lg font-semibold text-on-surface-variant underline decoration-outline underline-offset-4 hover:text-primary"
+            className="mx-auto inline-flex min-h-11 items-center px-gutter-md text-[14px] text-ivory/70 underline decoration-white/30 underline-offset-4 hover:text-ivory"
           >
-            Şimdilik atla
+            Hesapsız devam et
           </button>
         </div>
       </div>

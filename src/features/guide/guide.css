@@ -1,0 +1,26 @@
+/* Rehber ekranlarına özgü küçük stiller (Espresso Noir). Ortak araçlar global.css'te. */
+
+/* Alttaki yapışkan çubuk: içerik altından geçerken zemine erisin */
+.brew-footer {
+  background: linear-gradient(180deg, rgb(var(--fade-rgb) / 0) 0%, var(--color-ground) 38%);
+}
+
+/* İnce krema ilerleme çizgisi */
+.brew-progress { background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 60%, #000), var(--color-accent)); }
+
+/* Sayaç bitti: "Sonraki" hafifçe nabız atar */
+.brew-next-ready { box-shadow: 0 0 0 3px var(--color-accent-soft), 0 10px 30px rgb(212 174 134 / 0.18); }
+@media (prefers-reduced-motion: no-preference) {
+  .brew-next-ready { animation: brew-ready 1.6s ease-in-out infinite; }
+}
+@keyframes brew-ready {
+  0%, 100% { box-shadow: 0 0 0 3px var(--color-accent-soft); }
+  50% { box-shadow: 0 0 0 7px var(--color-accent-soft); }
+}
+
+/* Tarif künyesi: iki sütun, ince çizgili ızgara, serif değerler */
+.recipe-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--color-hairline); }
+.recipe-specs > div { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; border-bottom: 1px solid var(--color-hairline); min-width: 0; }
+.recipe-specs > div:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--color-hairline); }
+.recipe-specs dd { font-family: var(--font-serif); font-size: 26px; line-height: 1.05; color: var(--color-on-surface); font-variant-numeric: tabular-nums; }
+.recipe-specs dd.prose { font-family: var(--font-sans); font-size: 15px; line-height: 1.35; font-weight: 500; }

@@ -2,36 +2,41 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Button, cx } from '../../components/ui';
 import { PASSWORD_MAX, PASSWORD_MIN } from '../../../shared/sync';
-import { AuthIcon } from './AuthIcon';
+import { AuthIcon, type AuthIconName } from './AuthIcon';
 import './auth.css';
 
-type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'placeholder'> & {
   id: string;
   label: string;
   optional?: boolean;
   hint?: ReactNode;
   error?: string;
   trailing?: ReactNode;
+  /** Alanın solundaki ince ikon */
+  icon?: AuthIconName;
   ref?: Ref<HTMLInputElement>;
 };
 
-export function TextField({ id, label, optional, hint, error, trailing, className, ref, ...rest }: InputProps) {
+/** Etiketi alanın içinde duran, odakta/doluyken yukarı kayan girdi (yüzen etiket). */
+export function TextField({ id, label, optional, hint, error, trailing, icon, className, ref, ...rest }: InputProps) {
   const describedBy = [error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="flex items-baseline justify-between gap-gutter-sm font-label text-label-lg font-semibold text-primary">
-        {label}
-        {optional && <span className="font-label text-label-sm font-medium text-on-surface-variant">isteğe bağlı</span>}
-      </label>
-      <div className="relative">
+      <div className={cx('auth-float', !!icon && 'has-icon', !!error && 'is-error')}>
+        {icon && <AuthIcon name={icon} className="auth-float-icon" />}
         <input
           ref={ref}
           id={id}
+          placeholder=" "
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cx('auth-input', !!trailing && 'has-trailing', className)}
           {...rest}
         />
+        <label htmlFor={id}>
+          {label}
+          {optional && <span className="auth-float-opt"> · isteğe bağlı</span>}
+        </label>
         {trailing && <div className="absolute inset-y-0 right-1.5 flex items-center">{trailing}</div>}
       </div>
       {error && (
@@ -41,7 +46,7 @@ export function TextField({ id, label, optional, hint, error, trailing, classNam
         </p>
       )}
       {hint && (
-        <div id={`${id}-hint`} className="font-label text-label-sm text-on-surface-variant">
+        <div id={`${id}-hint`} className="text-[13px] leading-[19px] text-muted">
           {hint}
         </div>
       )}
@@ -85,7 +90,7 @@ export function PasswordField({ strength, hint, ...props }: InputProps & { stren
               <span />
             </div>
             <span aria-live="polite">
-              {value ? <><b className="text-primary">{s.label}.</b> {s.tip}</> : hint}
+              {value ? <><b className="font-medium text-on-surface">{s.label}.</b> {s.tip}</> : hint}
             </span>
           </div>
         ) : (
@@ -141,12 +146,12 @@ export function ErrorSummary({ items, message, focusKey }: { items: SummaryItem[
   if (!items.length && !message) return null;
   return (
     <div ref={ref} tabIndex={-1} role="alert" aria-labelledby={titleId} className="auth-summary flex flex-col gap-1">
-      <p id={titleId} className="flex items-center gap-gutter-xs font-label text-label-lg font-bold">
+      <p id={titleId} className="flex items-center gap-gutter-xs text-[15px] font-medium">
         <AuthIcon name="error" className="text-[18px]" />
         {message ?? (items.length === 1 ? 'Bir şeyi düzeltmen gerek' : `${items.length} şeyi düzeltmen gerek`)}
       </p>
       {items.length > 0 && (
-        <ul className="flex flex-col gap-0.5 pl-6 font-body text-body-md">
+        <ul className="flex flex-col gap-0.5 pl-6 text-[14px] leading-[21px]">
           {items.map((it) => (
             <li key={it.id}>
               <a
@@ -168,7 +173,7 @@ export function ErrorSummary({ items, message, focusKey }: { items: SummaryItem[
 
 export function SubmitButton({ busy, busyLabel, children, disabled }: { busy: boolean; busyLabel: string; children: ReactNode; disabled?: boolean }) {
   return (
-    <Button type="submit" variant="primary" block disabled={busy || disabled} aria-busy={busy} className="min-h-14 text-[17px]">
+    <Button type="submit" variant="primary" block arrow={!busy} disabled={busy || disabled} aria-busy={busy}>
       {busy ? (
         <>
           <span className="auth-spinner" aria-hidden />
@@ -196,8 +201,8 @@ export function useOnline() {
 
 export function OfflineNotice() {
   return (
-    <p role="status" className="flex items-center gap-gutter-sm rounded-lg border-2 border-outline-variant bg-surface-container px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
-      <AuthIcon name="wifiOff" className="text-[20px] text-crema" />
+    <p role="status" className="flex items-center gap-gutter-sm rounded-[16px] border border-hairline bg-raised px-gutter-md py-3 text-[14px] text-text-2">
+      <AuthIcon name="wifiOff" className="text-[18px] text-accent" />
       İnternet yok — bağlanınca tekrar dene.
     </p>
   );

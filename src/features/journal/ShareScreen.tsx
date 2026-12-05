@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Button, ButtonLink, ScreenHeader } from '../../components/ui';
+import { Icon } from '../../components/Icon';
 import type { Entry } from '../../content/types';
 import { useEntry } from '../../hooks/useEntries';
 import { EntryNotFound } from './EntryFormScreen';
@@ -100,39 +101,39 @@ function ShareView({ entry }: { entry: Entry }) {
 
   return (
     <>
-      <ScreenHeader title="Paylaş" kicker={entry.name} back={`/gunluk/${entry.id}`} />
+      <ScreenHeader title={<>Kartını <em>paylaş</em></>} kicker={entry.name} back={`/gunluk/${entry.id}`} />
       <div className="flex flex-col gap-gutter-lg pb-section pt-gutter-sm">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border-2 border-outline-variant bg-surface-container-low shadow-warm">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[24px] border border-hairline bg-raised shadow-warm">
           {card ? (
             <img src={card.url} alt={`${entry.name} için paylaşım kartı önizlemesi, ${entry.rating} yıldız`} className="h-full w-full object-contain" />
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-gutter-sm text-on-surface-variant" role="status">
-              <span className="animate-pulse text-[48px]" aria-hidden="true">☕</span>
-              <span className="font-label text-label-sm">{error ?? 'Kartın hazırlanıyor…'}</span>
+            <div className="flex h-full flex-col items-center justify-center gap-3 text-muted" role="status">
+              <Icon name="coffee" className="text-[40px] text-accent motion-safe:animate-pulse" />
+              <span className="cap">{error ?? 'Kartın hazırlanıyor…'}</span>
             </div>
           )}
         </div>
 
-        <div className="flex flex-col gap-gutter-sm">
+        <div className="flex flex-col gap-2.5">
           {done ? (
             <>
-              <p role="status" className="sticker rounded-lg bg-tertiary-container p-gutter-md text-center font-title text-title-md text-on-tertiary-container">
-                {done === 'shared' ? 'Paylaşıldı, afiyet olsun!' : 'Kart indirildi. İndirilenler klasöründe.'}
+              <p role="status" className="border-y border-hairline py-gutter-md text-center font-display text-[24px] leading-[1.15] text-on-surface">
+                {done === 'shared' ? <>Paylaşıldı, <em>afiyet olsun!</em></> : <>Kart indirildi. <em>İndirilenler</em> klasöründe.</>}
               </p>
               <ButtonLink to={`/gunluk/${entry.id}`} replace block>Kayda dön</ButtonLink>
-              <ButtonLink to="/gunluk" replace block variant="tonal">Günlüğe git</ButtonLink>
-              <button type="button" onClick={() => setDone(undefined)} className="min-h-11 font-label text-label-md text-on-surface-variant underline underline-offset-4">
+              <ButtonLink to="/gunluk" replace block variant="outline">Günlüğe git</ButtonLink>
+              <button type="button" onClick={() => setDone(undefined)} className="min-h-11 text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-on-surface">
                 Tekrar paylaş / indir
               </button>
             </>
           ) : (
             <>
-              <Button block disabled={!card || sharing} onClick={() => void onShare()}>Paylaş</Button>
-              <Button block variant="tonal" disabled={!card} onClick={() => card && download(card)}>İndir</Button>
-              <Link to={`/gunluk/${entry.id}`} replace className="min-h-11 py-2 text-center font-label text-label-md text-on-surface-variant underline underline-offset-4">Vazgeç, kayda dön</Link>
+              <Button block icon="share" disabled={!card || sharing} onClick={() => void onShare()}>Paylaş</Button>
+              <Button block variant="outline" icon="download" disabled={!card} onClick={() => card && download(card)}>İndir</Button>
+              <Link to={`/gunluk/${entry.id}`} replace className="inline-flex min-h-11 items-center justify-center text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-on-surface">Vazgeç, kayda dön</Link>
             </>
           )}
-          {note && <p role="status" className="text-center font-label text-label-sm text-on-surface-variant">{note}</p>}
+          {note && <p role="status" className="text-center text-[13px] text-muted">{note}</p>}
         </div>
       </div>
     </>

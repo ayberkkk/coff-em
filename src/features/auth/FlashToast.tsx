@@ -16,14 +16,14 @@ export function FlashToast({ aboveNav }: { aboveNav: boolean }) {
       role="status"
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 z-40 mx-auto flex w-full max-w-md justify-center px-page-margin"
-      style={{ bottom: `calc(${aboveNav ? 104 : 20}px + env(safe-area-inset-bottom))` }}
+      style={{ bottom: `calc(${aboveNav ? 110 : 20}px + env(safe-area-inset-bottom))` }}
     >
       {msg && (
         <button
           key={msg.id}
           type="button"
           onClick={() => dismissFlash(msg.id)}
-          className="auth-toast pointer-events-auto press min-h-11 rounded-full px-gutter-lg py-gutter-sm font-label text-label-lg font-bold"
+          className="auth-toast pointer-events-auto press min-h-11 rounded-full px-gutter-lg py-gutter-sm text-[14px]"
         >
           {msg.text}
         </button>

@@ -128,3 +128,49 @@ export function syncErrorMessage(err: unknown, online = true): string {
 export function normalizeCode(raw: string): string {
   return raw.toUpperCase().replace(/\s+/g, '');
 }
+
+// ---------- Ben başlığı ve özet ----------
+
+const BACK_VOWELS = 'aıou';
+const VOWELS = 'aeıioöuü';
+
+/** Türkçe tamlayan eki: "Ayberk" → "Ayberk'in", "Ayşe" → "Ayşe'nin", "Oğuz" → "Oğuz'un". */
+export function possessive(name: string): string {
+  const n = name.trim();
+  if (!n) return n;
+  const lower = n.toLocaleLowerCase('tr-TR');
+  const last = [...lower].reverse().find((ch) => VOWELS.includes(ch));
+  const v = !last ? 'i' : BACK_VOWELS.includes(last) ? (last === 'a' || last === 'ı' ? 'ı' : 'u') : last === 'e' || last === 'i' ? 'i' : 'ü';
+  const endsWithVowel = VOWELS.includes(lower[lower.length - 1]);
+  return `${n}'${endsWithVowel ? 'n' : ''}${v}n`;
+}
+
+const dayNumber = (t: number | Date) => {
+  const d = new Date(t);
+  return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+};
+
+/** Bugün (ya da bugün henüz kayıt yoksa dün) biten ardışık gün serisi. */
+export function currentStreak(entries: Entry[], now: Date): number {
+  const days = new Set(entries.map((e) => dayNumber(e.createdAt)));
+  let d = dayNumber(now);
+  if (!days.has(d)) d -= 1;
+  let run = 0;
+  while (days.has(d)) {
+    run++;
+    d--;
+  }
+  return run;
+}
+
+/** Farklı kahve sayısı: içecek kimliği, yoksa ad (büyük/küçük harf duyarsız). */
+export function distinctCoffees(entries: Entry[]): number {
+  return new Set(entries.map((e) => e.drinkId ?? e.name.trim().toLocaleLowerCase('tr-TR'))).size;
+}
+
+/** Bölge başına fincan sayısı, çoktan aza (eşitlikte ilk görülen önce). */
+export function regionTally(entries: Entry[]): { id: string; count: number }[] {
+  const m = new Map<string, number>();
+  for (const e of entries) if (e.regionId) m.set(e.regionId, (m.get(e.regionId) ?? 0) + 1);
+  return [...m].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count);
+}

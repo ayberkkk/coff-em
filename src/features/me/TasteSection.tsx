@@ -1,46 +1,30 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo, type ReactNode } from 'react';
 import { FillCup } from '../../components/FillCup';
 import type { Entry, TasteVector } from '../../content/types';
 import { computeTasteProfile, MIN_TASTED_ENTRIES, summarizeProfile } from '../../engine';
-import { ButtonLink, Card } from '../../components/ui';
+import { ButtonLink } from '../../components/ui';
 import { formatOneDecimal, TAG_LABELS } from './format';
 
-const C = 60;
-const R = 38;
+/** Tasarımdaki sıra: Gövde, Acılık, Tatlılık, Asidite. */
+const AXES: { key: keyof TasteVector; label: string }[] = [
+  { key: 'body', label: 'Gövde' },
+  { key: 'bitterness', label: 'Acılık' },
+  { key: 'sweetness', label: 'Tatlılık' },
+  { key: 'acidity', label: 'Asidite' },
+];
 
-function radarPoints(v: TasteVector, scale = R) {
-  const r = (x: number) => (scale * Math.max(0, Math.min(5, x))) / 5;
-  return [
-    [C, C - r(v.acidity)],
-    [C + r(v.body), C],
-    [C, C + r(v.sweetness)],
-    [C - r(v.bitterness), C],
-  ]
-    .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
-    .join(' ');
-}
-
-function Radar({ v }: { v: TasteVector }) {
-  const ring = (n: number) => radarPoints({ acidity: n, body: n, sweetness: n, bitterness: n });
-  const label = `Tat profili: asidite ${formatOneDecimal(v.acidity)}, gövde ${formatOneDecimal(v.body)}, tatlılık ${formatOneDecimal(
-    v.sweetness,
-  )}, acılık ${formatOneDecimal(v.bitterness)} (5 üzerinden)`;
+/** Cümledeki son anahtar sıfatı italik kremaya çevirir ("Gövdeli, <em>düşük asiditeli</em> …"). */
+const KEYWORDS = /(düşük asiditeli|parlak asiditeli|canlı asiditeli|canlı, meyvemsi|asiditesi düşük|hafif ve yumuşak|hafif gövdeli|gövdeli|dolgun|dengeli|tatlı|sert)/gi;
+function emphasize(sentence: string): ReactNode {
+  const m = [...sentence.matchAll(KEYWORDS)].at(-1);
+  if (!m) return sentence;
+  const i = m.index;
   return (
-    <svg viewBox="0 0 120 120" className="h-32 w-32 shrink-0" role="img" aria-label={label}>
-      <polygon points={ring(5)} className="fill-surface-container-low stroke-outline-variant" strokeWidth="1" />
-      {[2, 3, 4].map((n) => (
-        <polygon key={n} points={ring(n)} className="fill-none stroke-surface-container-high" strokeWidth="1" />
-      ))}
-      <line x1={C} y1={C - R} x2={C} y2={C + R} className="stroke-outline-variant" strokeWidth="1" />
-      <line x1={C - R} y1={C} x2={C + R} y2={C} className="stroke-outline-variant" strokeWidth="1" />
-      <polygon points={radarPoints(v)} className="fill-secondary/35 stroke-secondary" strokeWidth="2" strokeLinejoin="round" />
-      <g className="fill-on-surface-variant" fontSize="8.5" aria-hidden="true">
-        <text x={C} y="12" textAnchor="middle">Asidite</text>
-        <text x="120" y="63" textAnchor="end">Gövde</text>
-        <text x={C} y="117" textAnchor="middle">Tatlılık</text>
-        <text x="0" y="63" textAnchor="start">Acılık</text>
-      </g>
-    </svg>
+    <>
+      {sentence.slice(0, i)}
+      <em>{m[0]}</em>
+      {sentence.slice(i + m[0].length)}
+    </>
   );
 }
 
@@ -52,63 +36,71 @@ export function TasteSection({ entries }: { entries: Entry[] }) {
     const tasted = Math.min(MIN_TASTED_ENTRIES, entries.filter((e) => e.taste).length);
     const left = MIN_TASTED_ENTRIES - tasted;
     return (
-      <Card as="section" className="flex flex-col gap-gutter-md p-gutter-lg">
-        <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Zevk profilin</h2>
+      <section aria-labelledby="taste-h" className="flex flex-col items-center gap-gutter-lg text-center">
+        <div className="flex flex-col items-center gap-2">
+          <span className="cap text-muted">Zevk profilin</span>
+          <h2 id="taste-h" className="font-display text-[30px] leading-[1.1] text-on-surface text-balance">
+            {tasted === 0 ? <>Damağın <em>henüz</em> sır</> : <>Zevkin <em>demleniyor</em></>}
+          </h2>
+        </div>
         <FillCup
           value={tasted / MIN_TASTED_ENTRIES}
           now={tasted}
           max={MIN_TASTED_ENTRIES}
           label="Zevk profili için tadı işaretli kayıt"
-          className="mx-auto"
+          size={168}
         >
-          <span className="font-mono text-[32px] font-bold leading-9 tabular-nums text-primary">
-            {tasted}/{MIN_TASTED_ENTRIES}
+          <span className="font-display text-[44px] leading-none tabular-nums text-on-surface">
+            {tasted}<span className="text-muted">/{MIN_TASTED_ENTRIES}</span>
           </span>
-          <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">tadı işaretli kayıt</span>
+          <span className="cap text-muted">tadı işaretli kayıt</span>
         </FillCup>
-        <p className="text-center font-title text-title-md text-pretty text-primary">
-          {tasted === 0 ? `${left} kayıt sonra zevkini çıkarmaya başlıyorum.` : `${left} kayıt daha, zevkin çıkıyor.`}
+        <p className="max-w-[32ch] text-[15px] leading-[23px] text-text-2 text-pretty">
+          {tasted === 0 ? `${left} kayıt sonra zevkini çıkarmaya başlıyorum.` : `${left} kayıt daha, zevkin çıkıyor.`}{' '}
+          Kahve eklerken tat çubuklarını doldurman yeter; gerisini ben hallederim.
         </p>
-        <p className="font-body text-body-md text-on-surface-variant">
-          Kahve eklerken tat çubuklarını (asidite, gövde, tatlılık, acılık) doldurman yeter; gerisini ben hallederim.
-        </p>
-        <ButtonLink to="/gunluk/yeni" variant="tonal" block>
+        <ButtonLink to="/gunluk/yeni" variant="outline" size="sm" className="px-gutter-lg">
           Kahve ekle
         </ButtonLink>
-      </Card>
+      </section>
     );
   }
 
   const [lead, ...rest] = sentences;
+  const v = profile.vector;
   return (
-    <Card as="section" className="flex flex-col gap-gutter-md p-gutter-lg">
-      <div className="flex items-center justify-between gap-gutter-sm">
-        <h2 className="font-display text-[24px] font-semibold italic leading-7 text-primary">Zevk profilin</h2>
-        <span className="font-label text-label-sm text-on-surface-variant">{profile.tastedCount} kayıttan</span>
+    <section aria-labelledby="taste-h" className="flex flex-col gap-gutter-md">
+      <div className="flex items-baseline justify-between gap-gutter-sm">
+        <h2 id="taste-h" className="cap text-muted">Zevk profilin</h2>
+        <span className="text-[12px] tabular-nums text-muted">{profile.tastedCount} kayıttan</span>
       </div>
-      <div className="flex items-center justify-between gap-gutter-md">
-        <div className="flex flex-1 flex-col gap-gutter-xs">
-          <p className="font-title text-title-md text-pretty text-primary">{lead}</p>
-          {rest.map((s) => (
-            <p key={s} className="font-body text-body-md text-pretty text-on-surface-variant">
-              {s}
-            </p>
+      <p className="serif text-[28px] leading-[1.15] text-on-surface text-pretty">{emphasize(lead)}</p>
+      {rest.length > 0 && (
+        <p className="text-[14px] leading-[21px] text-text-2 text-pretty">
+          {rest.map((s, i) => (
+            <Fragment key={s}>{i > 0 && ' '}{s}</Fragment>
           ))}
-        </div>
-        <Radar v={profile.vector} />
-      </div>
-      {profile.topTags.length > 0 && (
-        <div className="flex flex-col gap-gutter-xs">
-          <span className="font-label text-label-sm text-on-surface-variant">En sevdiğin notlar</span>
-          <ul className="flex flex-wrap gap-gutter-xs">
-            {profile.topTags.map((t) => (
-              <li key={t} className="rounded-full bg-surface-container px-gutter-md py-gutter-xs font-label text-label-lg text-primary">
-                {TAG_LABELS[t]}
-              </li>
-            ))}
-          </ul>
-        </div>
+        </p>
       )}
-    </Card>
+      <dl className="flex flex-col gap-3 pt-1" aria-label="Tat profili (5 üzerinden)">
+        {AXES.map(({ key, label }) => (
+          <div key={key} className="grid grid-cols-[72px_1fr_32px] items-center gap-3 text-[13px]">
+            <dt className="text-text-2">{label}</dt>
+            <dd className="relative h-[2px] rounded-full bg-hairline" aria-hidden="true">
+              <span className="absolute left-0 top-[-1px] h-1 rounded-full bg-accent" style={{ width: `${(Math.max(0, Math.min(5, v[key])) / 5) * 100}%` }} />
+            </dd>
+            <dd className="text-right font-display text-[17px] leading-none tabular-nums text-on-surface">
+              <span className="sr-only">{label}: </span>{formatOneDecimal(v[key])}<span className="sr-only"> / 5</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {profile.topTags.length > 0 && (
+        <p className="text-[13px] text-muted">
+          En sevdiğin notlar:{' '}
+          <span className="text-on-surface">{profile.topTags.map((t) => TAG_LABELS[t]).join(' · ')}</span>
+        </p>
+      )}
+    </section>
   );
 }

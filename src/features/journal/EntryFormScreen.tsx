@@ -2,10 +2,9 @@
 // Adım URL'de (?adim=N): tarayıcı geri tuşu önceki adıma döner. Saf mantık: form.ts + wizard.ts.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Button, ButtonLink, Card, IconButton, ScreenHeader, StarInput, Stars, cx } from '../../components/ui';
+import { Button, ButtonLink, Chip, IconButton, PipScale, ScreenHeader, StarInput, Stars, cx } from '../../components/ui';
 import { Icon } from '../../components/Icon';
-import { KeyPhoto, Photo, drinkPhoto } from '../../components/Photo';
-import { FillCup } from '../../components/FillCup';
+import { KeyPhoto, Photo, drinkPhoto, photoForKey } from '../../components/Photo';
 import { getDrink, getRecipe, regions } from '../../content';
 import type { Entry } from '../../content/types';
 import { addEntry, updateEntry } from '../../db/entries';
@@ -18,11 +17,12 @@ import {
   filterDrinks, initialTasteMode, nextStep, prevStep, setTasteAxis, skipTaste, stepBlocker, stepDef, stepFromQuery,
   stepOfField, type Blocker, type StepId, type TasteMode,
 } from './wizard';
-import { TASTE_AXES, flavorLabel, regionName } from './labels';
+import { FLAVOR_TAGS, TASTE_AXES, flavorLabel, regionName, tasteWord } from './labels';
 import { FieldError, TasteBars, inputCls } from './parts';
 import { usePhotoUrl } from './usePhotoUrl';
 import { MyBeanPicker } from '../beans/MyBeanPicker';
 import { FlavorWheel } from './FlavorWheel';
+import { toggleTag } from './flavorWheelGeometry';
 import './wizard.css';
 
 /** Kayıttan sonra detay ekranına giden "kupa doldu" bilgisi (EntryDetailScreen gösterir). */
@@ -54,9 +54,10 @@ export function EntryNotFound() {
     <>
       <ScreenHeader back="/gunluk" />
       <section className="flex flex-1 flex-col items-center justify-center gap-gutter-md pb-section text-center">
-        <KeyPhoto k="spot:not-found" alt="" ratio="4/5" className="frame tilt-l w-44 rounded-lg" />
-        <h1 className="font-headline text-headline-md text-primary">Bu kayıt bulunamadı</h1>
-        <p className="text-body-md text-on-surface-variant">Silinmiş ya da hiç olmamış olabilir. Günlüğüne dönüp bakalım mı?</p>
+        <KeyPhoto k="spot:not-found" alt="" ratio="4/5" className="w-44 rounded-[24px] border border-hairline" />
+        <span className="cap mt-gutter-sm text-accent">Günlük</span>
+        <h1 className="font-display text-[36px] leading-none text-on-surface">Bu kayıt <em>bulunamadı</em></h1>
+        <p className="max-w-[30ch] text-[14px] leading-[1.55] text-muted">Silinmiş ya da hiç olmamış olabilir. Günlüğüne dönüp bakalım mı?</p>
         <ButtonLink to="/gunluk">Günlüğe dön</ButtonLink>
       </section>
     </>
@@ -254,25 +255,34 @@ function EntryWizard({ initial, editing }: { initial: EntryForm; editing?: Entry
   }
 
   const blocked = stepBlocker(step, f);
-  const primaryLabel = step === SUMMARY_STEP ? (saving ? 'Kaydediliyor…' : 'Kaydet') : returnToSummary ? 'Özete dön' : 'İleri';
+  const primaryLabel = step === SUMMARY_STEP ? (saving ? 'Kaydediliyor…' : 'Kaydet') : returnToSummary ? 'Özete dön' : 'Devam';
   const showBack = !returnToSummary && step > 1 && !(editing && step === SUMMARY_STEP);
+  const drink = f.drinkId ? getDrink(f.drinkId) : undefined;
+  const kickerName = drink?.name ?? (f.name.trim() || (editing ? 'Kaydı düzenle' : 'Kahve ekle'));
+  const heroSrc = photoUrl ?? drinkPhoto(f.drinkId) ?? photoForKey('misc:beans-pile');
+  const cup = step === 3 && !editing && tastedBefore != null ? cupPreview(tastedBefore, f.tasteOn, MIN_TASTED_ENTRIES) : undefined;
 
   return (
     <>
-      {/* Üst: vazgeç + ilerleme */}
-      <header className="flex items-center gap-gutter-sm pb-gutter-sm pt-gutter-md">
-        <IconButton icon="close" label="Vazgeç" onClick={exit}
-          className="-ml-gutter-xs border-2 border-sticker-line bg-surface-container-lowest shadow-[2px_2px_0_var(--color-hard-shadow)]" />
-        <StepProgress step={step} />
-      </header>
+      {/* Üst: içeceğin fotoğrafı (zemine erir) + cam vazgeç + ince ilerleme */}
+      <div className="photo-fade relative -mx-page-margin -mt-[env(safe-area-inset-top)] h-[calc(230px+env(safe-area-inset-top))] shrink-0">
+        <div className="absolute inset-0" aria-hidden="true">
+          <Photo src={heroSrc} alt="" ratio="none" priority className="h-full w-full" />
+        </div>
+        <div className="over-abs inset-x-5 top-[calc(env(safe-area-inset-top)+20px)] flex items-center gap-3.5">
+          <IconButton icon="close" label="Vazgeç" variant="glass" onClick={exit} />
+          <StepProgress step={step} />
+        </div>
+      </div>
 
       <div className="sr-only" aria-live="polite">{`Adım ${step}/${TOTAL_STEPS}: ${def.title}`}</div>
 
-      <form noValidate className="flex flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); goNext(); }}>
-        <section key={step} data-dir={shown.dir} className="wz-step flex flex-1 flex-col gap-gutter-lg pb-gutter-lg pt-gutter-sm" aria-labelledby={`${uid}-h`}>
-          <div className="flex flex-col gap-gutter-xs">
-            <span className="kicker tabular-nums">Adım {step}/{TOTAL_STEPS} · {editing ? 'Kaydı düzenle' : 'Kahve ekle'}</span>
-            <h1 id={`${uid}-h`} ref={headingRef} tabIndex={-1} className="zine-title text-[clamp(32px,9vw,42px)] outline-none">
+      <form noValidate className="relative z-[2] -mt-[34px] flex flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); goNext(); }}>
+        <section key={step} data-dir={shown.dir} className="wz-step flex flex-1 flex-col gap-[22px] pb-gutter-lg" aria-labelledby={`${uid}-h`}>
+          <div className="flex flex-col gap-2">
+            <span className="cap truncate tabular-nums text-accent">{String(step).padStart(2, '0')} · {kickerName}</span>
+            <h1 id={`${uid}-h`} ref={headingRef} tabIndex={-1}
+              className="font-display text-[44px] leading-[0.95] tracking-[-0.01em] text-on-surface text-balance outline-none">
               {def.heading[0] && <>{def.heading[0]} </>}<em>{def.heading[1]}</em>
             </h1>
           </div>
@@ -282,29 +292,21 @@ function EntryWizard({ initial, editing }: { initial: EntryForm; editing?: Entry
           )}
 
           {step === 2 && (
-            <div className="flex flex-col gap-gutter-lg">
-              <Card as="div" className="flex flex-col items-center gap-gutter-md p-gutter-lg">
-                <div className="flex items-center gap-gutter-sm">
-                  <Photo src={drinkPhoto(f.drinkId)} alt="" ratio="1/1" className="w-12 shrink-0 rounded-full border-2 border-sticker-line" />
-                  <span className="font-title text-title-md text-primary">{f.name.trim() || 'Kahven'}</span>
-                </div>
-                <div id={`${uid}-rating`}>
-                  <StarInput value={f.rating} onChange={(v) => set('rating', v)} size="text-[52px]" />
-                </div>
-                <p className="min-h-6 font-label text-label-lg text-on-surface-variant" aria-hidden="true">
-                  {f.rating ? RATING_WORDS[f.rating - 1] : 'Yıldıza dokun'}
-                </p>
-              </Card>
-              <div className="grid grid-cols-2 gap-gutter-sm">
-                <button type="button" aria-pressed={f.favorite} onClick={() => update(toggleFavorite(f))}
-                  className={cx('press inline-flex min-h-12 items-center justify-center gap-gutter-xs rounded-full border-2 font-label text-label-lg font-bold',
-                    f.favorite ? 'border-action-line bg-action text-on-action' : 'border-outline bg-surface-container-lowest text-primary')}>
-                  <Icon name="favorite" filled={f.favorite} className="text-xl" />
+            <div className="flex flex-col items-center gap-gutter-lg pt-gutter-sm">
+              <div id={`${uid}-rating`}>
+                <StarInput value={f.rating} onChange={(v) => set('rating', v)} size="text-[52px]" />
+              </div>
+              <p className="min-h-8 text-center" aria-hidden="true">
+                {f.rating
+                  ? <span className="font-display text-[30px] leading-none text-accent">{RATING_WORDS[f.rating - 1]}</span>
+                  : <span className="text-[13px] text-muted">Yıldıza dokun</span>}
+              </p>
+              <div className="grid w-full grid-cols-2 gap-2.5">
+                <button type="button" aria-pressed={f.favorite} onClick={() => update(toggleFavorite(f))} className={pillCls(f.favorite)}>
+                  <Icon name="favorite" filled={f.favorite} className={cx('text-xl', f.favorite && 'text-accent')} />
                   Favori
                 </button>
-                <button type="button" aria-pressed={f.neverAgain} onClick={() => update(toggleNeverAgain(f))}
-                  className={cx('press min-h-12 rounded-full border-2 font-label text-label-lg font-bold',
-                    f.neverAgain ? 'border-error bg-error-container text-on-error-container' : 'border-outline bg-surface-container-lowest text-error')}>
+                <button type="button" aria-pressed={f.neverAgain} onClick={() => update(toggleNeverAgain(f))} className={pillCls(f.neverAgain, 'error')}>
                   Bir daha asla
                 </button>
               </div>
@@ -312,7 +314,7 @@ function EntryWizard({ initial, editing }: { initial: EntryForm; editing?: Entry
           )}
 
           {step === 3 && (
-            <TasteStep f={f} mode={tasteMode} editing={!!editing} tastedBefore={tastedBefore}
+            <TasteStep f={f} mode={tasteMode}
               onAxis={(k, v) => applyTaste(setTasteAxis(f, k, v))}
               onSkip={() => applyTaste(skipTaste(f))}
               onEnable={() => applyTaste(enableTaste(f))}
@@ -320,10 +322,10 @@ function EntryWizard({ initial, editing }: { initial: EntryForm; editing?: Entry
           )}
 
           {step === 4 && (
-            <div className="flex flex-col gap-gutter-lg">
-              <fieldset className="flex flex-col gap-gutter-sm">
-                <legend className="mb-gutter-sm font-label text-label-sm text-on-surface-variant">Nerede içtin?</legend>
-                <div className="grid grid-cols-2 gap-gutter-sm">
+            <div className="flex flex-col gap-gutter-xl">
+              <fieldset className="flex flex-col gap-3">
+                <legend className="cap mb-3 text-muted">Nerede içtin?</legend>
+                <div className="grid grid-cols-2 gap-2.5">
                   <ToggleBtn on={f.placeKind === 'home'} onClick={() => set('placeKind', 'home')}>Evde</ToggleBtn>
                   <ToggleBtn on={f.placeKind === 'cafe'} onClick={() => set('placeKind', 'cafe')}>Kafede</ToggleBtn>
                 </div>
@@ -334,8 +336,8 @@ function EntryWizard({ initial, editing }: { initial: EntryForm; editing?: Entry
                   </Field>
                 )}
               </fieldset>
-              <fieldset className="flex flex-col gap-gutter-sm">
-                <legend className="mb-gutter-sm font-label text-label-sm text-on-surface-variant">Çekirdek (isteğe bağlı)</legend>
+              <fieldset className="flex flex-col gap-gutter-md">
+                <legend className="cap mb-3 text-muted">Çekirdek · isteğe bağlı</legend>
                 <MyBeanPicker id={`${uid}-mybean`} onPick={(b) => applyTaste(chooseBean(f, b, tasteMode))} />
                 <Field label="Çekirdek / kavurucu" htmlFor={`${uid}-beanin`}>
                   <input id={`${uid}-beanin`} className={inputCls} value={f.bean} maxLength={80} placeholder="Örn. Yirgacheffe, açık kavrum"
@@ -352,29 +354,28 @@ function EntryWizard({ initial, editing }: { initial: EntryForm; editing?: Entry
           )}
 
           {step === 5 && (
-            <div className="flex flex-col gap-gutter-md">
+            <div className="flex flex-col gap-gutter-lg">
               {photoUrl ? (
-                <div className="relative overflow-hidden rounded-lg border-2 border-sticker-line">
+                <div className="relative overflow-hidden rounded-[24px] border border-hairline">
                   <img src={photoUrl} alt="Seçtiğin fotoğraf" className="aspect-[4/3] w-full object-cover" />
-                  <button type="button" onClick={removePhoto} aria-label="Fotoğrafı kaldır"
-                    className="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-inverse-surface/80 text-inverse-on-surface">
-                    <Icon name="close" className="text-xl" />
-                  </button>
+                  <IconButton icon="close" label="Fotoğrafı kaldır" variant="glass" onClick={removePhoto} className="absolute right-3 top-3" />
                 </div>
               ) : (
-                <label className={cx('flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-gutter-xs rounded-lg border-2 border-dashed border-outline bg-surface-container-low text-on-surface-variant focus-within:outline-2 focus-within:outline-secondary',
+                <label className={cx('press flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-[24px] border border-dashed border-line bg-raised text-text-2 hover:border-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus',
                   photoBusy && 'opacity-60')}>
-                  <Icon name="add_a_photo" className="text-[40px]" />
-                  <span className="font-label text-label-lg">{photoBusy ? 'Hazırlanıyor…' : 'Fotoğraf ekle'}</span>
-                  <span className="font-label text-label-sm">İsteğe bağlı</span>
+                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-line text-on-surface">
+                    <Icon name="add_a_photo" className="text-[24px]" />
+                  </span>
+                  <span className="mt-1 font-display text-[22px] leading-none text-on-surface">{photoBusy ? 'Hazırlanıyor…' : 'Fotoğraf ekle'}</span>
+                  <span className="cap text-muted">İsteğe bağlı</span>
                   <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={photoBusy}
                     onChange={(e) => void onPickPhoto(e.currentTarget)} />
                 </label>
               )}
-              {photoError && <p role="alert" className="font-label text-label-sm text-error">{photoError}</p>}
+              {photoError && <p role="alert" className="text-[13px] text-error">{photoError}</p>}
               <Field label="Not (isteğe bağlı)" htmlFor={`${uid}-note`}>
                 <textarea id={`${uid}-note`} rows={4} maxLength={1000} placeholder="Kısa notun…" value={f.note} onChange={(e) => set('note', e.target.value)}
-                  className="w-full resize-none slab rounded-lg bg-surface-container-lowest p-gutter-sm font-body text-body-lg text-on-surface placeholder:text-on-surface-variant/70 focus:outline-2 focus:outline-secondary" />
+                  className="field" />
               </Field>
             </div>
           )}
@@ -385,18 +386,19 @@ function EntryWizard({ initial, editing }: { initial: EntryForm; editing?: Entry
         </section>
 
         {/* Alt çubuk: başparmak bölgesi */}
-        <div className="wz-bar sticky bottom-0 z-10 -mx-page-margin mt-auto flex flex-col gap-gutter-xs border-t-2 border-outline-variant px-page-margin pb-[calc(env(safe-area-inset-bottom)+12px)] pt-gutter-sm">
-          <div aria-live="polite" className="min-h-5 text-center font-label text-label-sm">
+        <div className="wz-bar sticky bottom-0 z-10 -mx-page-margin mt-auto flex flex-col gap-3 px-page-margin pb-[calc(env(safe-area-inset-bottom)+16px)] pt-gutter-lg">
+          <div aria-live="polite" className="min-h-5 text-center text-[13px]">
             {saveError ? <span role="alert" className="text-error">{saveError}</span>
               : reason ? <span className="text-error">{reason.reason}</span>
-              : blocked && step !== SUMMARY_STEP ? <span className="text-on-surface-variant">{blocked.reason}</span>
+              : blocked && step !== SUMMARY_STEP ? <span className="text-muted">{blocked.reason}</span>
               : null}
           </div>
-          <div className="flex gap-gutter-sm">
+          {cup && !cup.full && <CupLine cup={cup} />}
+          <div className="flex gap-2.5">
             {showBack && (
-              <Button variant="tonal" icon="arrow_back" onClick={goBack} className="shrink-0 px-gutter-md">Geri</Button>
+              <IconButton icon="arrow_back" label="Geri" variant="outline" size="lg" onClick={goBack} />
             )}
-            <Button type="submit" block iconRight={step === SUMMARY_STEP ? 'check' : returnToSummary ? undefined : 'arrow_forward'}
+            <Button type="submit" block iconRight={step === SUMMARY_STEP ? 'check' : undefined}
               aria-disabled={!!blocked || saving || photoBusy || undefined} disabled={saving || photoBusy}
               className={cx('flex-1', blocked && 'opacity-50')}>
               {primaryLabel}
@@ -414,18 +416,45 @@ function EntryWizard({ initial, editing }: { initial: EntryForm; editing?: Entry
 
 const RATING_WORDS = ['Hiç olmamış', 'Eh işte', 'Fena değil', 'Güzel', 'Bayıldım'];
 
-/** Segmentli ilerleme + "3/6". */
+/** Konturlu hap seçim düğmesi: seçili → krema kenar + %14 krema dolgu (error tonu: "Bir daha asla"). */
+function pillCls(on: boolean, tone: 'accent' | 'error' = 'accent') {
+  return cx('press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-gutter-md text-[15px] font-medium',
+    on
+      ? tone === 'error' ? 'border-error bg-error-container text-on-error-container' : 'border-accent bg-accent-soft text-on-surface'
+      : tone === 'error' ? 'border-line text-error hover:border-muted' : 'border-line text-on-surface hover:border-muted');
+}
+
+/** Altı ince bölüt: geçilenler krema, şimdiki ivory, kalanlar soluk (foto üstünde). */
 function StepProgress({ step }: { step: StepId }) {
   return (
-    <div className="flex flex-1 items-center gap-gutter-sm" role="progressbar" aria-label="İlerleme"
+    <div className="flex flex-1 items-center" role="progressbar" aria-label="İlerleme"
       aria-valuemin={1} aria-valuemax={TOTAL_STEPS} aria-valuenow={step} aria-valuetext={`Adım ${step} / ${TOTAL_STEPS}: ${stepDef(step).title}`}>
-      <ol className="flex flex-1 gap-1" aria-hidden="true">
+      <ol className="flex flex-1 gap-[5px]" aria-hidden="true">
         {STEPS.map((s) => (
-          <li key={s.id} className={cx('wz-seg h-2.5 flex-1 rounded-full border-2',
-            s.id < step ? 'border-sticker-line bg-crema' : s.id === step ? 'border-sticker-line bg-action' : 'border-outline-variant bg-transparent')} />
+          <li key={s.id} className={cx('wz-seg h-[3px] flex-1 rounded-full',
+            s.id < step ? 'bg-accent' : s.id === step ? 'bg-on-surface' : 'bg-on-surface/25')} />
         ))}
       </ol>
-      <span className="font-mono text-[15px] font-bold tabular-nums text-primary">{step}/{TOTAL_STEPS}</span>
+    </div>
+  );
+}
+
+/** "Zevk profilin ▬▬▭ 2/3": bu kayıtla kupanın nasıl dolacağı. */
+function CupLine({ cup }: { cup: { before: number; after: number } }) {
+  const max = MIN_TASTED_ENTRIES;
+  const msg = cup.after > cup.before
+    ? cup.after >= max ? 'Bu kayıtla kupan doluyor, zevkin çıkıyor!' : 'Tat notuyla kaydedince kupan dolar.'
+    : 'Tat notu eklemezsen kupa dolmaz.';
+  return (
+    <div className="flex items-center justify-center gap-2.5 text-[12px] text-muted" title={msg}>
+      <span>Zevk profilin</span>
+      <span className="flex gap-1" aria-hidden="true">
+        {Array.from({ length: max }, (_, i) => (
+          <span key={i} className={cx('h-1 w-[18px] rounded-full', i < cup.before ? 'bg-accent' : i < cup.after ? 'bg-ivory' : 'bg-hairline')} />
+        ))}
+      </span>
+      <span className="tabular-nums text-on-surface">{cup.after}/{max}</span>
+      <span className="sr-only">{msg}</span>
     </div>
   );
 }
@@ -444,15 +473,15 @@ function DrinkStep({ uid, f, onDrink, set, reason }: {
   const otherOn = f.drinkId === '' && (other || !!f.name.trim());
   const recipe = f.recipeId ? getRecipe(f.recipeId) : undefined;
   return (
-    <div className="flex flex-col gap-gutter-md">
+    <div className="flex flex-col gap-gutter-lg">
       {recipe && (
-        <p className="font-label text-label-sm text-on-surface-variant">
-          <span className="text-primary">{recipe.name}</span> tarifinden geliyorsun; içecek hazır seçili, istersen değiştir.
+        <p className="-mt-2 text-[13px] leading-[1.55] text-muted">
+          <span className="text-on-surface">{recipe.name}</span> tarifinden geliyorsun; içecek hazır seçili, istersen değiştir.
         </p>
       )}
       <div className="relative">
         <label htmlFor={`${uid}-search`} className="sr-only">İçecek ara</label>
-        <Icon name="search" className="pointer-events-none absolute left-gutter-md top-1/2 -translate-y-1/2 text-xl text-on-surface-variant" />
+        <Icon name="search" className="pointer-events-none absolute left-gutter-md top-1/2 -translate-y-1/2 text-xl text-muted" />
         <input id={`${uid}-search`} type="search" className={cx(inputCls, 'pl-12')} placeholder="İçecek ara…" value={q}
           enterKeyHint="search" autoComplete="off"
           onChange={(e) => setQ(e.target.value)}
@@ -463,39 +492,39 @@ function DrinkStep({ uid, f, onDrink, set, reason }: {
             }
           }} />
       </div>
-      <div className="grid grid-cols-3 gap-gutter-sm" role="group" aria-label="İçecekler">
+      <div className="grid grid-cols-3 gap-x-3 gap-y-gutter-md" role="group" aria-label="İçecekler">
         {list.map((d) => {
           const on = f.drinkId === d.id;
           return (
             <button key={d.id} type="button" aria-pressed={on} onClick={() => onDrink(d.id)}
-              className={cx('wz-drink press flex min-h-11 flex-col overflow-hidden rounded-lg border-2 text-left',
-                on ? 'border-action-line bg-action text-on-action shadow-[3px_3px_0_var(--color-pop-shadow)]' : 'border-outline-variant bg-surface-container-lowest text-primary')}>
-              <span className="relative block">
-                <Photo src={drinkPhoto(d.id)} alt="" ratio="1/1" />
+              className="wz-drink press flex min-w-0 flex-col gap-1.5 rounded-[18px] text-left">
+              <span className={cx('relative block overflow-hidden rounded-[18px] border transition-colors duration-state-change',
+                on ? 'border-accent shadow-[0_0_0_1px_var(--color-accent)]' : 'border-hairline')}>
+                <Photo src={drinkPhoto(d.id)} alt="" ratio="none" className="aspect-[3/4] w-full" />
                 {on && (
-                  <span aria-hidden="true" className="absolute right-1 top-1 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-sticker-line bg-action text-on-action">
-                    <Icon name="check" className="text-base" />
+                  <span aria-hidden="true" className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent text-on-accent">
+                    <Icon name="check" className="text-sm" />
                   </span>
                 )}
               </span>
-              <span className="flex flex-1 flex-col px-gutter-xs py-1">
-                <span className="font-label text-label-sm font-bold leading-tight">{d.name}</span>
-                <span className={cx('font-mono text-[11px] tabular-nums', on ? 'opacity-80' : 'text-on-surface-variant')}>{d.caffeineMg} mg</span>
-              </span>
+              <span className={cx('px-0.5 font-display text-[17px] leading-[1.1]', on ? 'text-accent' : 'text-on-surface')}>{d.name}</span>
+              <span className="-mt-1 px-0.5 text-[11px] tabular-nums text-muted">{d.caffeineMg} mg</span>
             </button>
           );
         })}
         {(!q.trim() || list.length === 0) && (
           <button type="button" aria-pressed={otherOn} onClick={() => { setOther(true); onDrink(''); document.getElementById(`${uid}-name`)?.focus(); }}
-            className={cx('press flex min-h-24 flex-col items-center justify-center gap-gutter-xs rounded-lg border-2 border-dashed p-gutter-xs text-center',
-              otherOn ?'border-action-line bg-action text-on-action' : 'border-outline bg-surface-container-low text-primary')}>
-            <Icon name="coffee" className="text-[28px]" />
-            <span className="font-label text-label-sm font-bold">Başka bir şey</span>
+            className="press flex min-w-0 flex-col gap-1.5 rounded-[18px] text-left">
+            <span className={cx('flex aspect-[3/4] w-full flex-col items-center justify-center rounded-[18px] border border-dashed transition-colors duration-state-change',
+              otherOn ? 'border-accent bg-accent-soft text-accent' : 'border-line text-text-2')}>
+              <Icon name="coffee" className="text-[26px]" />
+            </span>
+            <span className={cx('px-0.5 font-display text-[17px] leading-[1.1]', otherOn ? 'text-accent' : 'text-on-surface')}>Başka bir şey</span>
           </button>
         )}
       </div>
       {list.length === 0 && (
-        <p className="font-label text-label-sm text-on-surface-variant">“{q.trim()}” listede yok; “Başka bir şey”i seçip adını aşağıya yaz.</p>
+        <p className="text-[13px] text-muted">“{q.trim()}” listede yok; “Başka bir şey”i seçip adını aşağıya yaz.</p>
       )}
 
       <Field label="Adı" htmlFor={`${uid}-name`}>
@@ -506,11 +535,11 @@ function DrinkStep({ uid, f, onDrink, set, reason }: {
       </Field>
       <Field label="Kafein (içeceğe göre doldu, değiştirebilirsin)" htmlFor={`${uid}-caffeineMg`}>
         <div className="relative">
-          <input id={`${uid}-caffeineMg`} className={cx(inputCls, 'pr-14 font-mono tabular-nums')} inputMode="numeric" pattern="[0-9]*"
+          <input id={`${uid}-caffeineMg`} className={cx(inputCls, 'pr-14 tabular-nums')} inputMode="numeric" pattern="[0-9]*"
             enterKeyHint="next" value={f.caffeineMg} placeholder="0"
             aria-invalid={reason?.field === 'caffeineMg'} aria-describedby={reason?.field === 'caffeineMg' ? `${uid}-caf-err` : undefined}
             onChange={(e) => set('caffeineMg', e.target.value.replace(/[^\d]/g, ''))} />
-          <span className="pointer-events-none absolute right-gutter-md top-1/2 -translate-y-1/2 font-mono text-mono-sm text-on-surface-variant">mg</span>
+          <span className="pointer-events-none absolute right-gutter-md top-1/2 -translate-y-1/2 text-[13px] text-muted">mg</span>
         </div>
         <FieldError id={`${uid}-caf-err`}>{reason?.field === 'caffeineMg' ? '0–2000 arası bir sayı yaz.' : undefined}</FieldError>
       </Field>
@@ -518,70 +547,61 @@ function DrinkStep({ uid, f, onDrink, set, reason }: {
   );
 }
 
-function TasteStep({ f, mode, editing, tastedBefore, onAxis, onSkip, onEnable, onTags }: {
+function TasteStep({ f, mode, onAxis, onSkip, onEnable, onTags }: {
   f: EntryForm;
   mode: TasteMode;
-  editing: boolean;
-  tastedBefore: number | undefined;
   onAxis: (k: keyof EntryForm['taste'], v: number) => void;
   onSkip: () => void;
   onEnable: () => void;
   onTags: (tags: EntryForm['tags']) => void;
 }) {
   const drink = f.drinkId ? getDrink(f.drinkId) : undefined;
-  const cup = !editing && tastedBefore != null ? cupPreview(tastedBefore, f.tasteOn, MIN_TASTED_ENTRIES) : undefined;
+  // Çark varsayılan kapalı; çipte olmayan bir seçim yoksa da açılabilir (aynı 6 aile).
+  const [wheel, setWheel] = useState(false);
   return (
-    <div className="flex flex-col gap-gutter-lg">
+    <div className="flex flex-col gap-[22px]">
       {f.tasteOn ? (
-        <Card as="div" className="flex flex-col gap-gutter-md">
-          {mode === 'auto' && (
-            <p className="font-body text-body-md text-on-surface-variant">
-              {drink ? <><span className="text-primary">{drink.name}</span> için tipik profille doldurdum</> : 'Ortalama bir profille başlattım'}; kendi damağına göre oynat.
-            </p>
-          )}
-          {TASTE_AXES.map(({ key, label }) => (
-            <label key={key} className="flex flex-col gap-gutter-xs">
-              <span className="flex justify-between font-label text-label-lg text-primary">
-                <span>{label}</span><span className="font-mono tabular-nums">{f.taste[key]}/5</span>
-              </span>
-              <input type="range" min={1} max={5} step={1} value={f.taste[key]} className="h-11 w-full accent-secondary"
-                aria-valuetext={`${f.taste[key]} / 5`} onChange={(e) => onAxis(key, Number(e.target.value))} />
-            </label>
-          ))}
-          <button type="button" onClick={onSkip}
-            className="min-h-11 self-start rounded-full px-gutter-sm font-label text-label-sm text-on-surface-variant underline underline-offset-4 hover:text-primary">
-            Tat notu ekleme
-          </button>
-        </Card>
+        <>
+          <p className="-mt-3.5 text-[13px] leading-[1.55] text-muted">
+            {mode === 'auto'
+              ? drink ? <><span className="text-text-2">{drink.name}</span> için tipik profille doldurdum; damağına göre dokun.</> : 'Ortalama bir profille başlattım; damağına göre dokun.'
+              : 'Damağına göre dokun.'}
+          </p>
+          <div className="flex flex-col gap-gutter-md">
+            {TASTE_AXES.map(({ key, label }) => (
+              <PipScale key={key} label={label} value={f.taste[key]} onChange={(v) => onAxis(key, v)} valueLabel={tasteWord(key, f.taste[key])} />
+            ))}
+          </div>
+        </>
       ) : (
-        <Card as="div" className="flex flex-col gap-gutter-sm">
-          <p className="text-body-md text-on-surface-variant">
+        <div className="flex flex-col gap-gutter-md border-y border-hairline py-gutter-lg">
+          <p className="text-[14px] leading-[1.55] text-text-2">
             Tat notu eklemiyorsun. Asidite, gövde, tatlılık ve acılığı işaretlersen zevk profilin oluşur.
           </p>
-          <Button variant="tonal" onClick={onEnable}>Tat notu ekle</Button>
-        </Card>
-      )}
-
-      {cup && !cup.full && (
-        <div className="flex items-center gap-gutter-md rounded-lg border-2 border-dashed border-outline-variant p-gutter-sm">
-          <FillCup value={cup.after / MIN_TASTED_ENTRIES} now={cup.after} max={MIN_TASTED_ENTRIES} size={72} label="Bu kayıtla zevk profili kupası" />
-          <p className="flex-1 font-label text-label-lg text-primary">
-            Zevk profilin: <span className="font-mono tabular-nums">{cup.before}/{MIN_TASTED_ENTRIES}</span>
-            {cup.after > cup.before && <> → <span className="font-mono font-bold tabular-nums text-hl">{cup.after}/{MIN_TASTED_ENTRIES}</span></>}
-            <span className="block font-body text-body-md text-on-surface-variant">
-              {cup.after > cup.before
-                ? cup.after >= MIN_TASTED_ENTRIES ? 'Bu kayıtla kupan doluyor, zevkin çıkıyor!' : 'Tat notuyla kaydedince kupan dolar.'
-                : 'Tat notu eklemezsen kupa dolmaz.'}
-            </span>
-          </p>
+          <Button variant="outline" size="sm" icon="add" onClick={onEnable} className="self-start">Tat notu ekle</Button>
         </div>
       )}
 
-      <div className="flex flex-col gap-gutter-sm">
-        <h2 className="font-display text-title-lg italic text-primary">Hangi tatları aldın?</h2>
-        <p className="text-body-md text-on-surface-variant">Çarktan dokunarak seç (isteğe bağlı).</p>
-        <FlavorWheel value={f.tags} onChange={onTags} className="art-plate mx-auto rounded-full p-gutter-xs" />
+      <div className="flex flex-col gap-3">
+        <h2 className="cap text-muted">Hangi tatları aldın?</h2>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Tat notaları">
+          {FLAVOR_TAGS.map((t) => (
+            <Chip key={t.id} size="sm" selected={f.tags.includes(t.id)} onClick={() => onTags(toggleTag(f.tags, t.id))}>{t.label}</Chip>
+          ))}
+          <button type="button" aria-expanded={wheel} onClick={() => setWheel((w) => !w)}
+            className="press inline-flex min-h-9 items-center rounded-full border border-dashed border-line px-[14px] text-[13px] font-medium text-text-2 hover:border-muted hover:text-on-surface">
+            {wheel ? 'Çarkı gizle' : '+ Tat çarkı'}
+          </button>
+        </div>
+        {wheel && <FlavorWheel value={f.tags} onChange={onTags} className="art-plate mx-auto mt-gutter-sm rounded-full p-gutter-xs" />}
       </div>
+
+      {f.tasteOn && (
+        <button type="button" onClick={onSkip}
+          className="-mt-2 min-h-11 self-start text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-on-surface">
+          Tat notu ekleme
+        </button>
+      )}
     </div>
   );
 }
@@ -591,39 +611,39 @@ function Summary({ f, photoUrl, onEdit }: { f: EntryForm; photoUrl?: string; onE
   const region = regionName(f.regionId || undefined);
   const place = f.placeKind === 'home' ? 'Evde' : f.cafeName.trim() ? `Kafede · ${f.cafeName.trim()}` : 'Kafede';
   return (
-    <div className="flex flex-col gap-gutter-sm">
+    <div className="hairline-list flex flex-col border-y border-hairline">
       <SummaryRow title="İçecek" step={1} onEdit={onEdit}>
-        <div className="flex items-center gap-gutter-sm">
-          <Photo src={photoUrl ?? drinkPhoto(f.drinkId)} alt="" ratio="1/1" className="w-14 shrink-0 rounded border-2 border-sticker-line" />
+        <div className="flex items-center gap-gutter-md">
+          <Photo src={photoUrl ?? drinkPhoto(f.drinkId)} alt="" ratio="1/1" className="w-14 shrink-0 rounded-full border border-line" />
           <div className="min-w-0">
-            <p className="truncate font-title text-title-md text-primary">{f.name.trim() || '—'}</p>
-            <p className="font-mono text-mono-sm tabular-nums text-on-surface-variant">{drink?.name ?? 'Diğer'} · {caffeineLabel(f)}</p>
+            <p className="truncate font-display text-[24px] leading-[1.1] text-on-surface">{f.name.trim() || '—'}</p>
+            <p className="text-[13px] tabular-nums text-muted">{drink?.name ?? 'Diğer'} · {caffeineLabel(f)}</p>
           </div>
         </div>
       </SummaryRow>
       <SummaryRow title="Puan" step={2} onEdit={onEdit}>
         <div className="flex flex-wrap items-center gap-gutter-sm">
-          {f.rating ? <Stars value={f.rating} /> : <span className="text-error">Puan yok</span>}
-          {f.favorite && <span className="rounded-full bg-action px-gutter-sm font-label text-label-sm text-on-action">Favori</span>}
-          {f.neverAgain && <span className="rounded-full bg-error-container px-gutter-sm font-label text-label-sm text-on-error-container">Bir daha asla</span>}
+          {f.rating ? <Stars value={f.rating} size="text-[20px]" /> : <span className="text-[14px] text-error">Puan yok</span>}
+          {f.favorite && <span className="rounded-full border border-accent bg-accent-soft px-2.5 py-0.5 text-[12px] text-on-surface">Favori</span>}
+          {f.neverAgain && <span className="rounded-full border border-error/60 bg-error-container px-2.5 py-0.5 text-[12px] text-on-error-container">Bir daha asla</span>}
         </div>
       </SummaryRow>
       <SummaryRow title="Tat" step={3} onEdit={onEdit}>
-        {f.tasteOn ? <TasteBars taste={f.taste} /> : <p className="text-body-md text-on-surface-variant">Tat notu yok</p>}
+        {f.tasteOn ? <TasteBars taste={f.taste} /> : <p className="text-[14px] text-muted">Tat notu yok</p>}
         {f.tags.length > 0 && (
-          <ul className="mt-gutter-sm flex flex-wrap gap-gutter-xs">
+          <ul className="mt-1 flex flex-wrap gap-1.5">
             {f.tags.map((t) => (
-              <li key={t} className="rounded-full bg-surface-container-high px-gutter-sm py-0.5 font-label text-label-sm text-primary">{flavorLabel(t)}</li>
+              <li key={t} className="rounded-full border border-line px-3 py-1 text-[12px] text-text-2">{flavorLabel(t)}</li>
             ))}
           </ul>
         )}
       </SummaryRow>
       <SummaryRow title="Yer ve çekirdek" step={4} onEdit={onEdit}>
-        <p className="text-body-md text-on-surface">{[place, f.bean.trim(), region].filter(Boolean).join(' · ')}</p>
+        <p className="text-[15px] text-on-surface">{[place, f.bean.trim(), region].filter(Boolean).join(' · ')}</p>
       </SummaryRow>
       <SummaryRow title="Fotoğraf ve not" step={5} onEdit={onEdit}>
-        <p className="line-clamp-3 whitespace-pre-line text-body-md text-on-surface">
-          {[photoUrl ? 'Fotoğraf var' : '', f.note.trim()].filter(Boolean).join(' · ') || <span className="text-on-surface-variant">Boş</span>}
+        <p className="line-clamp-3 whitespace-pre-line text-[15px] text-on-surface">
+          {[photoUrl ? 'Fotoğraf var' : '', f.note.trim()].filter(Boolean).join(' · ') || <span className="text-muted">Boş</span>}
         </p>
       </SummaryRow>
     </div>
@@ -632,16 +652,16 @@ function Summary({ f, photoUrl, onEdit }: { f: EntryForm; photoUrl?: string; onE
 
 function SummaryRow({ title, step, onEdit, children }: { title: string; step: StepId; onEdit: (s: StepId) => void; children: ReactNode }) {
   return (
-    <Card as="div" className="flex flex-col gap-gutter-xs">
+    <div className="flex flex-col gap-3 py-gutter-md">
       <div className="flex items-center justify-between gap-gutter-sm">
-        <h2 className="font-mono text-[11px] uppercase tracking-wider text-on-surface-variant">{title}</h2>
+        <h2 className="cap text-muted">{title}</h2>
         <button type="button" onClick={() => onEdit(step)} aria-label={`${title}: düzenle`}
-          className="-my-2 -mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-gutter-sm font-label text-label-sm font-bold text-primary underline-offset-4 hover:underline">
-          <Icon name="edit" className="text-base" /> Düzenle
+          className="-my-3 -mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-gutter-sm text-[13px] font-medium text-accent underline-offset-4 hover:underline">
+          Düzenle
         </button>
       </div>
       {children}
-    </Card>
+    </div>
   );
 }
 
@@ -649,14 +669,14 @@ function LeaveConfirm({ onStay, onLeave }: { onStay: () => void; onLeave: () => 
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current?.focus(); }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-page-margin pb-[calc(env(safe-area-inset-bottom)+20px)]" onClick={onStay}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-page-margin pb-[calc(env(safe-area-inset-bottom)+20px)] backdrop-blur-sm" onClick={onStay}>
       <div ref={ref} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="wz-leave-t" aria-describedby="wz-leave-d"
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && onStay()}
-        className="sticker flex w-full max-w-md flex-col gap-gutter-sm rounded-xl bg-surface-container-lowest p-gutter-lg outline-none">
-        <p id="wz-leave-t" className="font-display text-headline-md italic text-primary">Kaydetmeden çıkılsın mı?</p>
-        <p id="wz-leave-d" className="text-body-md text-on-surface-variant">Bu kahve için girdiklerin kaybolur.</p>
-        <div className="grid grid-cols-2 gap-gutter-sm">
-          <Button variant="tonal" onClick={onStay}>Devam et</Button>
+        className="surface-card flex w-full max-w-md flex-col gap-3 rounded-[28px] p-gutter-lg outline-none">
+        <p id="wz-leave-t" className="font-display text-[30px] leading-[1.05] text-on-surface">Kaydetmeden <em>çıkılsın mı?</em></p>
+        <p id="wz-leave-d" className="text-[14px] leading-[1.55] text-muted">Bu kahve için girdiklerin kaybolur.</p>
+        <div className="mt-gutter-sm grid grid-cols-2 gap-2.5">
+          <Button variant="outline" onClick={onStay}>Devam et</Button>
           <Button variant="danger" onClick={onLeave}>Çık</Button>
         </div>
       </div>
@@ -666,8 +686,8 @@ function LeaveConfirm({ onStay, onLeave }: { onStay: () => void; onLeave: () => 
 
 function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-gutter-xs">
-      <label htmlFor={htmlFor} className="font-label text-label-sm text-on-surface-variant">{label}</label>
+    <div className="flex flex-col gap-2">
+      <label htmlFor={htmlFor} className="text-[13px] font-medium text-text-2">{label}</label>
       {children}
     </div>
   );
@@ -675,9 +695,7 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor: string; c
 
 function ToggleBtn({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick}
-      className={cx('press inline-flex min-h-12 items-center justify-center rounded-full border-2 font-label text-label-lg font-bold',
-        on ? 'border-sticker-line bg-action text-on-action' : 'border-outline bg-surface-container-lowest text-primary')}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={pillCls(on)}>
       {children}
     </button>
   );

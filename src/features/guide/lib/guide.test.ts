@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getRecipe, glossary, recipes } from '../../../content';
 import type { GlossaryTerm } from '../../../content/types';
 import {
-  formatSeconds, formatStepDuration, longWaitLabel, recipeAmounts, recipeLongWait, showsGrind, tempLabel,
+  formatSeconds, formatStepDuration, longWaitLabel, recipeAmounts, recipeLongWait, showsGrind, splitStepText, tempLabel,
 } from './recipeMeta';
 import { clampServings, roundMl, scaleAmounts, scaleText } from './scale';
 import { addTime, createTimer, pause, progress, remainingMs, reset, start, tick } from './timer';
@@ -153,5 +153,17 @@ describe('search', () => {
   it('gerçek sözlükte related id’leri geçerli', () => {
     const ids = new Set(glossary.map((g) => g.id));
     for (const g of glossary) for (const r of g.related ?? []) expect(ids.has(r), `${g.id} → ${r}`).toBe(true);
+  });
+});
+
+describe('splitStepText', () => {
+  it('ilk cümleyi başlık, kalanı gövde yapar', () => {
+    expect(splitStepText('Cezveyi en kısık ateşe al. Kenarlardan köpük toplanır.')).toEqual({
+      title: 'Cezveyi en kısık ateşe al.', body: 'Kenarlardan köpük toplanır.',
+    });
+  });
+  it('tek cümlede gövde boş, ondalıkta bölmez', () => {
+    expect(splitStepText('1.5 dakika bekle')).toEqual({ title: '1.5 dakika bekle', body: '' });
+    expect(splitStepText("Suyu 250 ml'ye tamamla.")).toEqual({ title: "Suyu 250 ml'ye tamamla.", body: '' });
   });
 });

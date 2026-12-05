@@ -4,16 +4,15 @@ import type { Bean } from '../../content/types';
 import { useBeans } from '../../hooks/useBeans';
 import { ROAST_SHORT, getRegion } from './defaults';
 
-const selectCls =
-  'w-full min-h-12 rounded-lg border-2 border-outline bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-lg text-on-surface focus:outline-2 focus:outline-secondary';
+const selectCls = 'field'; // Espresso Noir girdi kutusu (src/styles/global.css)
 
 export function MyBeanPicker({ id, onPick }: { id: string; onPick: (b: Bean) => void }) {
   const beans = useBeans()?.filter((b) => !b.finished);
   const [value, setValue] = useState('');
   if (!beans?.length) return null;
   return (
-    <div className="flex flex-col gap-gutter-xs">
-      <label htmlFor={id} className="font-label text-label-sm text-on-surface-variant">Kahvelerimden seç</label>
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-[13px] font-medium text-text-2">Kahvelerimden seç</label>
       <select
         id={id}
         className={selectCls}

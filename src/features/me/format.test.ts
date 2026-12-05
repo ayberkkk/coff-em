@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from '../../content/types';
 import { SyncError } from '../../db/sync';
-import { buildHeatGrid, countdown, dayLabel, formatOneDecimal, heatLevel, normalizeCode, relativeTimeTr, SYNC_MSG, syncErrorMessage } from './format';
+import { buildHeatGrid, countdown, currentStreak, dayLabel, distinctCoffees, possessive, regionTally, formatOneDecimal, heatLevel, normalizeCode, relativeTimeTr, SYNC_MSG, syncErrorMessage } from './format';
 
 const at = (y: number, m: number, d: number, h = 9): Entry => ({
   id: `${y}-${m}-${d}-${h}-${Math.random()}`,
@@ -89,5 +89,33 @@ describe('küçük biçimlendiriciler', () => {
     expect(syncErrorMessage(new TypeError('Failed to fetch'))).toBe(SYNC_MSG.offline);
     expect(syncErrorMessage(new Error('?'), false)).toBe(SYNC_MSG.offline);
     expect(syncErrorMessage(new Error('?'))).toBe(SYNC_MSG.generic);
+  });
+});
+
+describe('Ben özeti', () => {
+  it('possessive: Türkçe ünlü uyumu', () => {
+    expect(possessive('Ayberk')).toBe("Ayberk'in");
+    expect(possessive('Ayşe')).toBe("Ayşe'nin");
+    expect(possessive('Oğuz')).toBe("Oğuz'un");
+    expect(possessive('Ali')).toBe("Ali'nin");
+    expect(possessive('Murat')).toBe("Murat'ın");
+    expect(possessive('Gül')).toBe("Gül'ün");
+    expect(possessive('Burcu')).toBe("Burcu'nun");
+  });
+
+  it('currentStreak: bugün yoksa dünden sayar, boşlukta kopar', () => {
+    const now = new Date(2026, 11, 5, 15);
+    expect(currentStreak([], now)).toBe(0);
+    expect(currentStreak([at(2026, 12, 4), at(2026, 12, 3), at(2026, 12, 3, 18), at(2026, 12, 1)], now)).toBe(2);
+    expect(currentStreak([at(2026, 12, 5), at(2026, 12, 4)], now)).toBe(2);
+    expect(currentStreak([at(2026, 12, 2)], now)).toBe(0);
+  });
+
+  it('distinctCoffees ve regionTally', () => {
+    const a = { ...at(2026, 12, 1), drinkId: 'latte', regionId: 'kenya' };
+    const b = { ...at(2026, 12, 2), drinkId: 'latte', regionId: 'etiyopya' };
+    const c = { ...at(2026, 12, 3), name: 'Filtre', regionId: 'etiyopya' };
+    expect(distinctCoffees([a, b, c])).toBe(2);
+    expect(regionTally([a, b, c])).toEqual([{ id: 'etiyopya', count: 2 }, { id: 'kenya', count: 1 }]);
   });
 });

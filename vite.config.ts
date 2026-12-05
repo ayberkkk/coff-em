@@ -45,8 +45,8 @@ export default defineConfig({
         scope: '/app/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#15100D',
-        theme_color: '#15100D',
+        background_color: '#0F0D0B',
+        theme_color: '#0F0D0B',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -56,7 +56,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webp}'],
         // Tarif fotoğrafları precache'e girmez (PWA kurulumunu şişirmesin); görüldükçe önbelleğe alınır.
-        globIgnores: ['**/*vietnamese*', 'photos/**', '**/photos/**'],
+        // Fontlar: yalnızca latin + latin-ext (Türkçe) önbelleğe; diğer alt kümeler unicode-range ile gerekirse ağdan.
+        globIgnores: ['**/*vietnamese*', '**/*cyrillic*', '**/*greek*', 'photos/**', '**/photos/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/photos/'),

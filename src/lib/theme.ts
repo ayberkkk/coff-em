@@ -1,11 +1,11 @@
-// Görünüm tercihi (varsayılan: Koyu — gece fanzini; Açık "Clean Roast" ve Sistem isteğe bağlı): yalnızca bu cihazda (localStorage), senkronlanmaz.
+// Görünüm tercihi (varsayılan: Koyu — Espresso Noir; Açık "Clean Roast" ve Sistem isteğe bağlı): yalnızca bu cihazda (localStorage), senkronlanmaz.
 // İlk boyamadan önce app/index.html içindeki satır içi betik aynı mantıkla data-theme'i koyar.
 import { useEffect, useState } from 'react';
 
 export type ThemePref = 'dark' | 'light' | 'system';
 export const THEME_KEY = 'coffem.theme';
 
-const THEME_COLOR: Record<'dark' | 'light', string> = { dark: '#15100D', light: '#FAF7F2' };
+const THEME_COLOR: Record<'dark' | 'light', string> = { dark: '#0F0D0B', light: '#F7F2EA' };
 
 export function readThemePref(): ThemePref {
   try {
