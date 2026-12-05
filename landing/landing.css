@@ -378,7 +378,8 @@ button { font: inherit; }
   .motion .hero__beans--back { animation: beans-in 1500ms var(--ease) 300ms both; }
   .motion .hero__beans--front { animation: beans-in 1500ms var(--ease) 450ms both; }
 }
-@keyframes cup-in { from { opacity: 0; transform: translateY(80px) scale(0.92); } }
+/* opaklıkla başlamaz: LCP görseli ilk karede boyanmış sayılsın, yalnızca yerine kayar */
+@keyframes cup-in { from { transform: translateY(80px) scale(0.92); } }
 @keyframes cup-bob { 50% { transform: translateY(-8px) rotate(-1deg); } }
 @keyframes halo { from { opacity: 0; scale: 0.6; } }
 @keyframes beans-in { from { opacity: 0; translate: 0 60px; scale: 0.7; } }

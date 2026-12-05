@@ -79,11 +79,11 @@ function compassText(r: Region): string {
 export function regionCard(r: Region, i: number, withLink = true): string {
   const img = imageFor(`region:${r.id}` as ImageKey);
   return `<article class="o-card" id="bolge-${r.id}" tabindex="-1" style="--i:${i % 2}">
-    ${img ? `<span class="o-card__photo"><img src="${img}" alt="${esc(r.name)}: kahve bölgesinden bir görüntü" loading="lazy" decoding="async" width="1200" height="675" /></span>` : ''}
+    ${img ? `<span class="o-card__photo"><img src="${img}" alt="${esc(r.name)}: kahve bölgesinden bir görüntü" ${withLink ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" width="1200" height="675" /></span>` : ''}
     <div class="o-card__body">
       <p class="cap cap--accent">Menşe · ${esc(r.continent)}</p>
-      <h3 class="o-card__name">${esc(r.name)}</h3>
-      <p class="o-card__sum">${esc(r.summary)}</p>
+      ${withLink ? `<h3 class="o-card__name">${esc(r.name)}</h3>
+      <p class="o-card__sum">${esc(r.summary)}</p>` : `<p class="o-card__name" aria-hidden="true">${esc(r.name)}</p>`}
       <p class="cap">Tat notaları</p>
       <ul class="o-notes" role="list">${notes(r)}</ul>
       <dl class="o-bars">${tasteAxes.map(({ key, label }, k) => {

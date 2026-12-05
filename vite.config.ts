@@ -57,7 +57,8 @@ function prerenderGuide(): Plugin {
         const mod = (await server.ssrLoadModule('/landing/prerender.ts')) as {
           // landing/prerender.ts (DOM tipleri kullanan modüllere bağlı; burada yalnızca imza)
           buildGuidePages(template: string): { file: string; html: string }[];
-          buildSitemap(lastmod: string): string;
+          buildSitemap(): string;
+          buildLlmsTxt(): string;
         };
         const template = await readFile(resolve(outDir, 'rehber/index.html'), 'utf8');
         const pages = mod.buildGuidePages(template);
@@ -66,8 +67,9 @@ function prerenderGuide(): Plugin {
           await mkdir(dirname(file), { recursive: true });
           await writeFile(file, p.html);
         }
-        await writeFile(resolve(outDir, 'sitemap.xml'), mod.buildSitemap(new Date().toISOString().slice(0, 10)));
-        this.info?.(`prerender: ${pages.length} rehber sayfası + sitemap.xml`);
+        await writeFile(resolve(outDir, 'sitemap.xml'), mod.buildSitemap());
+        await writeFile(resolve(outDir, 'llms.txt'), mod.buildLlmsTxt());
+        this.info?.(`prerender: ${pages.length} rehber sayfası + sitemap.xml + llms.txt`);
       } finally {
         await server.close();
       }

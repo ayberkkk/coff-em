@@ -6,12 +6,14 @@
     <meta name="theme-color" content="#0F0D0B" />
     <meta name="color-scheme" content="dark light" />
     <meta name="description" content="Coff'em — bugün ne içsen? Kahveni seç, evde yap, puanla." />
+    <!-- Uygulama kabuğu aranmasın; aranabilir içerik / ve /rehber/ altında. -->
+    <meta name="robots" content="noindex, follow" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Coff'em" />
-    <title>Coff'em</title>
+    <title>Coff'em — kahve uygulaması</title>
     <script>
       // Görünüm tercihi (src/lib/theme.ts ile aynı) — ilk boyamadan önce, flaş olmasın.
       (function () {
@@ -25,6 +27,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript><p style="padding:24px;font-family:system-ui,sans-serif">Coff'em uygulaması JavaScript ile çalışır. Tariflere JavaScript olmadan <a href="/rehber/">rehberden</a> ulaşabilirsin.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

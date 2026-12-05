@@ -14,9 +14,32 @@ import { formatNum, MAX_SERVINGS, MIN_SERVINGS, scaleAmounts, scaleText } from '
 
 /** Tarifin kalıcı (taranabilir) adresi. */
 export const recipeUrl = (r: Pick<Recipe, 'id'>) => `/rehber/tarif/${r.id}/`;
-export const recipeTitle = (r: Recipe) => `${r.name} nasıl yapılır? Adım adım tarif | Coff'em`;
-export const recipeDescription = (r: Recipe) =>
-  `${r.name}: ${r.summary} ${r.coffeeGrams} g kahve, ${r.waterMl} ml su, ${r.waterTempC}°C. Adım adım tarif.`;
+
+/** Adı ekipman olan tariflerde "French Press nasıl yapılır?" tuhaf; aranan ifadeyi kullan. */
+const seoTitles: Record<string, string> = {
+  'turk-kahvesi': 'Türk kahvesi nasıl yapılır? Bol köpüklü tarif',
+  v60: 'V60 tarifi: filtre kahve nasıl demlenir?',
+  aeropress: 'AeroPress tarifi: adım adım kahve demleme',
+  'french-press': 'French press kahve nasıl yapılır?',
+  'moka-pot': 'Moka pot ile kahve nasıl yapılır?',
+  espresso: 'Espresso nasıl yapılır? Double shot tarifi',
+  'soguk-demleme': 'Cold brew (soğuk demleme) nasıl yapılır?',
+  'hazir-kahve': 'Hazır kahve nasıl yapılır? Doğru oran ve ısı',
+};
+const SUFFIX = " | Coff'em";
+const baseName = (r: Recipe) => r.name.replace(/\s*\([^)]*\)/g, '');
+export const recipeTitle = (r: Recipe) => {
+  if (seoTitles[r.id]) return seoTitles[r.id] + SUFFIX;
+  const long = `${baseName(r)} nasıl yapılır? Adım adım tarif`;
+  return (long.length + SUFFIX.length <= 60 ? long : `${baseName(r)} nasıl yapılır?`) + SUFFIX;
+};
+/** Sayılar yalnızca sıcak demleme yöntemlerinde anlamlı (cezve/soğuk/buzlu tariflerde ısı ve "su" yanıltıcı). */
+const showsRatio = (r: Recipe) => ['v60', 'frenchpress', 'aeropress'].includes(r.equipment) && r.waterTempC >= 85 && !r.milkMl;
+export const recipeDescription = (r: Recipe) => {
+  const how = r.equipment === 'none' ? 'Ekipmansız' : `${equipmentLabels[r.equipment]} ile`;
+  const nums = showsRatio(r) ? ` ${r.coffeeGrams} g kahve, ${r.waterMl} ml su, ${r.waterTempC}°C.` : '';
+  return `${r.name}: ${r.summary}${nums} ${how}, ~${r.totalMinutes} dakikada; malzemeler ve süreli adımlar.`;
+};
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -113,6 +136,24 @@ export function listView(filter: Equipment | null): string {
 }
 
 /* ------------------------------------------------------------------ Tarif */
+/** Aynı ekipmanla yapılan tarifler önce, kalan yer başka ekipmanlardan (iç bağlantı ağı için). */
+export function relatedRecipes(r: Recipe, n = 4): Recipe[] {
+  const same = recipes.filter((x) => x.equipment === r.equipment && x.id !== r.id);
+  const idx = recipes.indexOf(r);
+  const after = [...recipes.slice(idx + 1), ...recipes.slice(0, idx)];
+  const others = after.filter((x) => x.equipment !== r.equipment);
+  return [...same, ...others].slice(0, n);
+}
+
+function relatedView(r: Recipe): string {
+  const list = relatedRecipes(r);
+  if (!list.length) return '';
+  return `<section class="wrap g-related" aria-labelledby="benzer-h">
+      <h2 id="benzer-h" class="cap cap--accent">Benzer tarifler</h2>
+      <ul class="g-related__list" role="list">${list.map((x) => `<li><a href="${recipeUrl(x)}"><span class="serif">${esc(x.name)}</span><small>${esc(equipmentLabels[x.equipment])} · ${esc(recipeLongWait(x) ?? `${x.totalMinutes} dk`)}</small></a></li>`).join('')}</ul>
+    </section>`;
+}
+
 function amountsRow(r: Recipe, servings: number): string {
   const a = scaleAmounts(r, servings);
   const cell = (label: string, value: string, unit = '') => `<div><dt>${label}</dt><dd class="serif">${value}<small>${unit}</small></dd></div>`;
@@ -122,7 +163,7 @@ function amountsRow(r: Recipe, servings: number): string {
     a.brewWaterMl !== undefined ? cell('Su', String(a.brewWaterMl), ' ml') : '',
     a.topUpMl !== undefined ? cell('Üstüne su', String(a.topUpMl), ' ml') : '',
     a.milkMl !== undefined ? cell('Süt', String(a.milkMl), ' ml') : '',
-    cell('Isı', String(r.waterTempC), r.waterTempC <= 25 ? '°C · ' + esc(tempLabel(r.waterTempC).split('· ')[1] ?? '') : '°C'),
+    cell('Su ısısı', String(r.waterTempC), r.waterTempC <= 25 ? '°C · ' + esc(tempLabel(r.waterTempC).split('· ')[1] ?? '') : '°C'),
   ].join('');
 }
 
@@ -148,7 +189,7 @@ export function recipeView(r: Recipe, servings = 1): string {
       <figure class="g-step__photo"><img src="${stepPhoto(r, i)}" alt="" width="900" height="1125" loading="lazy" decoding="async" />
         <span class="g-step__num">${pad2(i + 1)}</span>${action ? `<span class="g-step__tag cap">${esc(action)}</span>` : ''}</figure>
       <div class="g-step__body">
-        <h3 class="serif g-step__title">${highlightLast(title)}</h3>
+        <p class="serif g-step__title">${highlightLast(title)}</p>
         ${body ? `<p class="g-step__text">${esc(body)}</p>` : ''}
         ${timer}
       </div>
@@ -197,6 +238,8 @@ export function recipeView(r: Recipe, servings = 1): string {
         </div>
       </section>
     </div>
+
+    ${relatedView(r)}
 
     <nav class="wrap g-pn" aria-label="Diğer tarifler">
       <a href="${recipeUrl(prev)}" class="g-pn__item"><span class="cap">← Önceki</span><span class="serif">${esc(prev.name)}</span></a>

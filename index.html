@@ -12,6 +12,8 @@
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- LCP görseli: CSS'ten önce indirilmeye başlasın -->
+    <link rel="preload" as="image" href="/photos/cutouts/iced-latte.webp" fetchpriority="high" />
     <!-- /manifest.webmanifest linki build sırasında vite-plugin-pwa tarafından otomatik eklenir (çift eklememek için burada yok). -->
 
     <!-- Open Graph -->
@@ -40,7 +42,8 @@
             "@type": "Organization",
             "@id": "https://coffem.wutify.com/#wutify",
             "name": "wutify",
-            "url": "https://wutify.com/"
+            "url": "https://wutify.com/",
+            "logo": { "@type": "ImageObject", "url": "https://coffem.wutify.com/apple-touch-icon.png", "width": 180, "height": 180 }
           },
           {
             "@type": "WebSite",
@@ -53,6 +56,7 @@
           },
           {
             "@type": "WebApplication",
+            "@id": "https://coffem.wutify.com/#app",
             "name": "Coff'em",
             "url": "https://coffem.wutify.com/app/",
             "description": "Ne içeceğine karar ver, evde adım adım demle, içtiklerini günlüğüne kaydet.",
@@ -109,9 +113,9 @@
             </h1>
             <div class="hero__glass" data-arch>
               <span class="hero__halo" aria-hidden="true"></span>
-              <img class="hero__beans hero__beans--back" src="/photos/cutouts/beans.webp" alt="" width="1000" height="877" aria-hidden="true" data-depth="-18" />
+              <img class="hero__beans hero__beans--back" src="/photos/cutouts/beans.webp" alt="" width="1000" height="877" fetchpriority="low" aria-hidden="true" data-depth="-18" />
               <img class="hero__cup" src="/photos/cutouts/iced-latte.webp" alt="Buzlu latte dolu uzun bir bardak" width="900" height="1526" fetchpriority="high" decoding="async" />
-              <img class="hero__beans hero__beans--front" src="/photos/cutouts/beans.webp" alt="" width="1000" height="877" aria-hidden="true" data-depth="26" />
+              <img class="hero__beans hero__beans--front" src="/photos/cutouts/beans.webp" alt="" width="1000" height="877" fetchpriority="low" aria-hidden="true" data-depth="26" />
             </div>
             <ul class="hero__cards" aria-label="Bir fincanın dört ölçüsü" data-cards>
               <li class="fcard fcard--1" style="--r: -8deg; --d: 0"><span class="tag">[ Oran ]</span><b>1:16</b><small>kahve · su</small></li>

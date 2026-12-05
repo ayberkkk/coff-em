@@ -5,6 +5,7 @@
 //   - /sitemap.xml             → ana sayfa, rehber ve bütün tarifler
 // Tarayıcıda guide.ts aynı görünümleri (guideViews.ts) çizer; içerik birebir aynıdır.
 import { recipes, regions } from '../src/content';
+import { contentDates, latestDate } from '../src/content/dates';
 import type { Recipe, Region } from '../src/content/types';
 import { equipmentLabels } from '../src/features/guide/lib/recipeMeta';
 import { esc, hero, listView, recipeDescription, recipeTitle, recipeUrl, recipeView } from './guideViews';
@@ -13,6 +14,10 @@ import {
 } from './origin';
 
 export const SITE = 'https://coffem.wutify.com';
+
+/** Ana sayfadaki @graph'taki yayıncı (index.html); bütün sayfalar aynı varlığa bağlanır. */
+const ORG = { '@type': 'Organization', '@id': `${SITE}/#wutify`, name: 'wutify', url: 'https://wutify.com/' };
+const SITE_REF = { '@id': `${SITE}/#site` };
 
 const jsonLd = (data: unknown) =>
   `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
@@ -31,6 +36,7 @@ function fillRoot(html: string, content: string): string {
 }
 
 function recipeLd(r: Recipe, url: string, image: string) {
+  const d = contentDates(r.id);
   return [
     {
       '@context': 'https://schema.org',
@@ -38,7 +44,10 @@ function recipeLd(r: Recipe, url: string, image: string) {
       name: r.name,
       description: r.summary,
       image: [image],
-      author: { '@type': 'Organization', name: "Coff'em", url: SITE },
+      author: ORG,
+      publisher: ORG,
+      datePublished: d.published,
+      dateModified: d.modified,
       totalTime: `PT${r.totalMinutes}M`,
       recipeYield: '1 kişilik',
       recipeCategory: 'İçecek',
@@ -47,6 +56,7 @@ function recipeLd(r: Recipe, url: string, image: string) {
       recipeInstructions: r.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s.text })),
       url,
       inLanguage: 'tr',
+      isPartOf: SITE_REF,
     },
     {
       '@context': 'https://schema.org',
@@ -59,6 +69,12 @@ function recipeLd(r: Recipe, url: string, image: string) {
     },
   ];
 }
+
+const itemList = (items: [string, string][]) => ({
+  '@type': 'ItemList',
+  numberOfItems: items.length,
+  itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, url })),
+});
 
 const crumbs = (items: [string, string][]) => ({
   '@context': 'https://schema.org',
@@ -82,16 +98,21 @@ function page(template: string, o: { title: string; description: string; url: st
 }
 
 function regionLd(r: Region, url: string, image?: string) {
+  const d = contentDates(r.id);
   return [
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
       headline: `${r.name} kahvesi`,
       description: regionDescription(r),
-      ...(image ? { image: [image] } : {}),
-      author: { '@type': 'Organization', name: "Coff'em", url: SITE },
+      image: [image ?? `${SITE}/og.png`],
+      author: ORG,
+      publisher: ORG,
+      datePublished: d.published,
+      dateModified: d.modified,
       inLanguage: 'tr',
-      mainEntityOfPage: url,
+      isPartOf: SITE_REF,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
       about: { '@type': 'Place', name: r.name },
     },
     crumbs([["Coff'em", `${SITE}/`], ['Rehber', `${SITE}/rehber/`], ['Kahve bölgeleri', `${SITE}${REGIONS_URL}`], [r.name, url]]),
@@ -106,7 +127,23 @@ export interface Page {
 
 /** `template`: derlenmiş dist/rehber/index.html. */
 export function buildGuidePages(template: string): Page[] {
-  const pages: Page[] = [{ file: 'rehber/index.html', html: fillRoot(template, listView(null)) }];
+  const hubUrl = `${SITE}/rehber/`;
+  const hubLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': `${hubUrl}#page`,
+      url: hubUrl,
+      name: 'Evde kahve demleme rehberi',
+      inLanguage: 'tr',
+      isPartOf: SITE_REF,
+      publisher: ORG,
+      mainEntity: itemList(recipes.map((r) => [r.name, `${SITE}${recipeUrl(r)}`])),
+    },
+    crumbs([["Coff'em", `${SITE}/`], ['Rehber', hubUrl]]),
+  ];
+  const hub = template.replace('</head>', `    ${hubLd.map(jsonLd).join('\n    ')}\n  </head>`);
+  const pages: Page[] = [{ file: 'rehber/index.html', html: fillRoot(hub, listView(null)) }];
 
   for (const r of recipes) {
     const url = `${SITE}${recipeUrl(r)}`;
@@ -130,7 +167,10 @@ export function buildGuidePages(template: string): Page[] {
     file: 'rehber/bolgeler/index.html',
     html: page(template, {
       title: regionsTitle, description: regionsDescription(), url: regionsUrl, ogTitle: 'Kahve nereden gelir? Bölgeler ve tat profilleri',
-      ld: [crumbs([["Coff'em", `${SITE}/`], ['Rehber', `${SITE}/rehber/`], ['Kahve bölgeleri', regionsUrl]])],
+      ld: [
+        { '@context': 'https://schema.org', ...itemList(regions.map((r) => [`${r.name} kahvesi`, `${SITE}${regionUrl(r)}`])), name: 'Kahve bölgeleri' },
+        crumbs([["Coff'em", `${SITE}/`], ['Rehber', `${SITE}/rehber/`], ['Kahve bölgeleri', regionsUrl]]),
+      ],
       content: originView(),
     }),
   });
@@ -149,17 +189,51 @@ export function buildGuidePages(template: string): Page[] {
   return pages;
 }
 
-export function buildSitemap(lastmod: string): string {
-  const urls: [string, string][] = [
-    ['/', '1.0'],
-    ['/rehber/', '0.9'],
-    ...recipes.map((r): [string, string] => [recipeUrl(r), '0.8']),
-    [REGIONS_URL, '0.8'],
-    ...regions.map((r): [string, string] => [regionUrl(r), '0.7']),
+/** Sitemap: lastmod içeriğin gerçek tarihidir (src/content/dates.ts), derleme tarihi değil. */
+export function buildSitemap(): string {
+  const allIds = [...recipes.map((r) => r.id), ...regions.map((r) => r.id)];
+  const urls: { path: string; lastmod: string; images: string[] }[] = [
+    { path: '/', lastmod: latestDate(allIds), images: [] },
+    { path: '/rehber/', lastmod: latestDate(recipes.map((r) => r.id)), images: [] },
+    ...recipes.map((r) => ({ path: recipeUrl(r), lastmod: contentDates(r.id).modified, images: [hero(r)] })),
+    { path: REGIONS_URL, lastmod: latestDate(regions.map((r) => r.id)), images: [] },
+    ...regions.map((r) => {
+      const img = regionImage(r);
+      return { path: regionUrl(r), lastmod: contentDates(r.id).modified, images: img ? [img] : [] };
+    }),
   ];
+  const entry = (u: (typeof urls)[number]) =>
+    `  <url><loc>${SITE}${u.path}</loc><lastmod>${u.lastmod}</lastmod>${u.images
+      .map((src) => `<image:image><image:loc>${SITE}${src}</image:loc></image:image>`).join('')}</url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(([p, pr]) => `  <url><loc>${SITE}${p}</loc><lastmod>${lastmod}</lastmod><priority>${pr}</priority></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${urls.map(entry).join('\n')}
 </urlset>
+`;
+}
+
+/** /llms.txt: yapay zekâ ajanları için sitenin kısa, düz metin haritası (sitemap ile aynı kaynaktan). */
+export function buildLlmsTxt(): string {
+  const line = (name: string, path: string, note: string) => `- [${name}](${SITE}${path}): ${note}`;
+  return `# Coff'em
+
+> Türkçe evde kahve rehberi: ${recipes.length} tarif adım adım (gramaj, su sıcaklığı, öğütme, süreli adımlar) ve ${regions.length} kahve bölgesinin tat profili. Ücretsiz, reklamsız; yapan: wutify.
+
+## Rehber
+
+${line('Evde kahve demleme rehberi', '/rehber/', 'bütün tarifler, temel kurallar (oran, ısı, öğütme, tazelik) ve kahve sözlüğü')}
+${line('Kahve nereden gelir?', REGIONS_URL, 'kirazdan fincana yolculuk ve bölgelerin tat profilleri')}
+
+## Tarifler
+
+${recipes.map((r) => line(r.name, recipeUrl(r), `${equipmentLabels[r.equipment]}, ~${r.totalMinutes} dk. ${r.summary}`)).join('\n')}
+
+## Kahve bölgeleri
+
+${regions.map((r) => line(`${r.name} kahvesi`, regionUrl(r), `${r.continent}. ${r.summary}`)).join('\n')}
+
+## Uygulama
+
+- [Coff'em uygulaması](${SITE}/app/): kişisel öneri, demleme modu ve kahve günlüğü (JavaScript gerektirir, giriş isteğe bağlı)
 `;
 }

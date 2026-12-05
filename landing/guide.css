@@ -141,6 +141,14 @@
 .g-done > .serif { font-family: var(--f-display); font-weight: 760; text-transform: uppercase; letter-spacing: -0.02em; font-size: clamp(30px, 4vw, 52px); line-height: 0.95; }
 .g-done p { max-width: 48ch; color: var(--ink-2); font-size: 15px; }
 
+.g-related { padding-bottom: 24px; }
+.g-related__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; margin-top: 14px; }
+.g-related__list a { display: grid; gap: 6px; height: 100%; padding: 18px 20px; border-radius: 20px; background: var(--paper); color: var(--ink); transition: background 200ms, color 200ms; }
+.g-related__list a:hover { background: var(--cherry); color: var(--cream); }
+.g-related__list .serif { font-family: var(--f-display); font-weight: 700; font-size: clamp(15px, 1.6vw, 19px); line-height: 1.15; }
+.g-related__list small { color: var(--muted); font-size: 13px; }
+.g-related__list a:hover small { color: var(--latte); }
+
 .g-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: clamp(56px, 8vw, 96px); }
 .g-pn__item { display: grid; gap: 6px; padding: 22px; border-radius: 24px; background: var(--paper); color: var(--ink); transition: background 200ms, color 200ms; }
 .g-pn__item:hover { background: var(--cherry); color: var(--cream); }
