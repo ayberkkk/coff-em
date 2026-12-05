@@ -3,7 +3,8 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 /** Dev/preview: /app/* altındaki derin linkleri app/index.html'e yönlendir (nginx'teki SPA fallback'in karşılığı). */
 function appSpaFallback(): Plugin {
@@ -12,6 +13,9 @@ function appSpaFallback(): Plugin {
     const path = url.split('?')[0];
     if ((path === '/app' || path.startsWith('/app/')) && !path.includes('.', path.lastIndexOf('/'))) {
       req.url = '/app/index.html';
+    } else if (/^\/rehber\/tarif\/[^/.]+\/?$/.test(path)) {
+      // derlemede bunlar statik sayfa; geliştirmede rehber kabuğu aynı görünümü çizer
+      req.url = '/rehber/index.html';
     }
   };
   return {
@@ -25,9 +29,52 @@ function appSpaFallback(): Plugin {
   };
 }
 
+/**
+ * Derleme sonrası: rehberi ve her tarifi statik HTML olarak yazar, sitemap.xml üretir
+ * (landing/prerender.ts). Arama motorları JS çalıştırmadan içeriği görür.
+ */
+function prerenderGuide(): Plugin {
+  let outDir = '';
+  let root = '';
+  return {
+    name: 'coffem-prerender-guide',
+    apply: 'build',
+    configResolved(c) {
+      root = c.root;
+      outDir = resolve(c.root, c.build.outDir);
+    },
+    async closeBundle() {
+      const { createServer } = await import('vite');
+      const server = await createServer({
+        root,
+        configFile: false,
+        logLevel: 'error',
+        appType: 'custom',
+        server: { middlewareMode: true, hmr: false, ws: false },
+        optimizeDeps: { noDiscovery: true, include: [] },
+      });
+      try {
+        const mod = (await server.ssrLoadModule('/landing/prerender.ts')) as typeof import('./landing/prerender');
+        const template = await readFile(resolve(outDir, 'rehber/index.html'), 'utf8');
+        const pages = mod.buildGuidePages(template);
+        for (const p of pages) {
+          const file = resolve(outDir, p.file);
+          await mkdir(dirname(file), { recursive: true });
+          await writeFile(file, p.html);
+        }
+        await writeFile(resolve(outDir, 'sitemap.xml'), mod.buildSitemap(new Date().toISOString().slice(0, 10)));
+        this.info?.(`prerender: ${pages.length} rehber sayfası + sitemap.xml`);
+      } finally {
+        await server.close();
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     appSpaFallback(),
+    prerenderGuide(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -57,7 +104,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webp}'],
         // Tarif fotoğrafları precache'e girmez (PWA kurulumunu şişirmesin); görüldükçe önbelleğe alınır.
         // Fontlar: yalnızca latin + latin-ext (Türkçe) önbelleğe; diğer alt kümeler unicode-range ile gerekirse ağdan.
-        globIgnores: ['**/*vietnamese*', '**/*cyrillic*', '**/*greek*', 'photos/**', '**/photos/**'],
+        globIgnores: ['rehber/tarif/**', '**/*vietnamese*', '**/*cyrillic*', '**/*greek*', 'photos/**', '**/photos/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/photos/'),

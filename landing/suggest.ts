@@ -45,7 +45,7 @@ const STEPS: { key: StepKey; topic: string }[] = [
 const heroOf = (r: Recipe | undefined, drinkId: string) =>
   (r && recipePhotos(r.id).hero) ?? imageFor(`drink:${drinkId}` as ImageKey)
   ?? drinks.find((d) => d.id === drinkId)?.recipeIds.map((id) => recipePhotos(id).hero).find(Boolean) ?? '/photos/misc/map-cup.webp';
-const recipeUrl = (r: Recipe) => `/rehber/#tarif/${r.id}`;
+const recipeUrl = (r: Recipe) => `/rehber/tarif/${r.id}/`;
 
 function loadLast(): Answers {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { return {}; }

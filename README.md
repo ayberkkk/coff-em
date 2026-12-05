@@ -1,122 +1,110 @@
-# Coff'em — cebindeki kişisel kahveci
+# Coff'em
 
-"Bugün ne içsem?" sorusuna cevap veren, kahveyi evde nasıl yapacağını gösteren ve içtiklerini puanlayıp kaydettiğin kişisel kahve günlüğü. *by wutify*
+**Your personal home barista.** Coff'em answers "what should I drink today?", shows you how to make it at home, and keeps a journal of the coffees you brew and rate. *By wutify.*
 
-- **Landing:** `/` (statik HTML/CSS, `index.html` + `landing/`)
-- **Uygulama:** `/app` (React PWA, `app/index.html` + `src/`) — telefona kurulabilir, offline çalışır
-- **API:** `/api` (Node + Hono, `server/`) → **PostgreSQL**
+Live: **https://coffem.wutify.com** (the interface is in Turkish)
 
-## Mimari
+| Part | Path | Stack |
+|---|---|---|
+| Landing page | `/` | Static HTML/CSS + vanilla TypeScript (`index.html`, `landing/`) |
+| Brewing guide | `/rehber/` | 38 recipes, pre-rendered to static pages at build time (`rehber/`, `landing/guide*.ts`) |
+| Web app (PWA) | `/app/` | React + Vite, installable, offline-first (`app/index.html`, `src/`) |
+| API | `/api/` | Node + Hono (`server/`) → PostgreSQL 17 |
+
+## Features
+
+- **"Bugün ne içsem?" suggestions:** a short tap-through quiz covering equipment, coffee at hand, mood, milk, pantry and time. The rule-based engine (`src/engine/`) scores drinks by these answers, the time of day and your taste profile.
+- **Kitchen awareness:** the app asks what brewers (cezve, French press, moka pot, V60, AeroPress, espresso) and ingredients you have, then only suggests recipes you can actually make.
+- **38 home recipes** with grams, water temperature, grind size, servings scaling and step timers. Each recipe has its own crawlable page with schema.org `Recipe` markup.
+- **Coffee origins:** an interactive world map and taste profiles for 24 growing regions.
+- **Journal:** log, rate and share what you brew, with stats, caffeine tracking and badges.
+- **Accounts:** email + password, synced across devices. A device can also join an account with a short pairing code.
+
+## Architecture
 
 ```
-Telefon (PWA)                         Sunucu (docker compose)
+Browser / installed PWA                 Server (docker compose)
 ┌──────────────────────┐   /api   ┌───────┐   ┌──────┐   ┌──────────┐
 │ React + Dexie        │ ───────▶ │ nginx │──▶│ api  │──▶│ postgres │
-│ (yerel kopya, offline)│ ◀─────── │  web  │   │ Hono │   │    17    │
-└──────────────────────┘  senkron  └───────┘   └──────┘   └──────────┘
+│ (local copy, offline)│ ◀─────── │  web  │   │ Hono │   │    17    │
+└──────────────────────┘   sync   └───────┘   └──────┘   └──────────┘
 ```
 
-- **Offline-first:** Kayıtlar önce cihazdaki IndexedDB'ye (Dexie) yazılır, arka planda `/api/sync` ile Postgres'e senkronlanır (açılışta, internet gelince, sekme öne gelince, yazmadan 2 sn sonra, 5 dk'da bir). Çakışmada son yazan kazanır (`updatedAt`), silme yumuşaktır.
-- **Giriş yok:** Cihaz ilk açılışta anonim bir anahtar alır (sunucuda yalnızca SHA-256 özeti tutulur). Telefon değişirse **Ben → Cihazlar** altından 10 dk geçerli eşleştirme kodu (`COFF-XXXX-XXXX`) alıp yeni cihazda girersin; iki cihazın kayıtları birleşir.
-- **Öneri motoru** kural tabanlı, saf TypeScript (`src/engine/`) — ruh hali, süt, süre, ekipman, günün saati ve geçmiş puanlarından çıkan zevk profiline göre puanlar.
-- **İçerik** (tarifler, içecekler, sözlük, bölgeler) `src/content/` altında veri dosyalarında.
-- İstemci–API sözleşmesi: `shared/sync.ts`.
+- **Offline-first:** writes go to IndexedDB (Dexie) first, then sync to Postgres through `/api/sync`. Sync runs on launch, on reconnect, on tab focus, shortly after a write, and every 5 minutes. Conflicts are resolved last-write-wins on `updatedAt`, and deletes are soft.
+- **Content** (recipes, drinks, glossary, regions, pantry needs) lives as typed data in `src/content/`.
+- **Client ↔ API contract:** `shared/sync.ts`.
+- **Password reset:** sends a single-use link valid for 30 minutes. The server stores only token hashes.
 
-## Renk paleti — "Gece Kahvehanesi" (varsayılan, koyu) + "Clean Roast" (açık)
+## Project layout
 
-Varsayılan koyu fanzin teması; Ben → Görünüm'den Açık / Sistem seçilebilir (yalnızca cihazda, `localStorage` `coffem.theme`; `app/index.html` içindeki satır içi betik ilk boyamadan önce `<html data-theme>` koyar). Tokenlar `src/styles/global.css` (`@theme` = koyu, `[data-theme='light']` = açık); landing'de `landing/landing.css` (`:root`). Çizimler (`src/art`) temadan bağımsız `--art-*` değişkenlerini kullanır ve koyu zeminde krem "tabak" (`.art-plate`) üstünde durur.
-
-| Rol | Koyu | Açık | Not |
-|---|---|---|---|
-| Zemin | `#15100D` + noktalı raster | `#FAF7F2` | |
-| Kart / kap | `#211812` / `#2B1F18` | `#FFFFFF` / `#EFE8DF` | |
-| Metin | `#F7EEDF` | `#1E1611` | 16.4:1 / 16.7:1 |
-| İkincil metin | `#C9B8A6` | `#6B5F56` | 9.0:1 kartta / 6.2:1 |
-| Ana eylem | crema `#F2B45A` + mürekkep `#1E1410` | espresso `#2A1C14` + beyaz | 9.9:1 / 16.5:1 |
-| Vurgu | kiremit `#E2683C` | `#B8461F` | 5.2:1 kartta / 5.0:1 |
-| Sakin gösterge | adaçayı `#7FC8A0` | `#2F6B4B` | 8.9:1 kartta |
-| Favori | böğürtlen `#F28AA0` (mürekkep metin) | aynı | 7.7:1 |
-| Etkileşimli kenar | `#9A8676` | `#8C7F75` | ≥3:1 |
-
-Fanzin parçaları (`global.css` → `@layer components`): `.kicker`, `.zine-title` (+ `<em>` vurgu), `.sticker`/`.slab` (kalın kenar + sert gölge), `.press` (basınca çöken), `.art-plate`, `.frame` (fotoğraf/çizim çerçevesi), `.wobble`, `.tape`, `.spec-block` (krema tarif bileti). Yatay kart rafı: `src/components/Shelf.tsx` + `.shelf*` (scroll-snap, oklar, tekerlek, sürükle, solma maskesi, ←/→) — Rehber ekipman filtresi, Tarifi değiştir, Hızlı demle. "Ne içsek?" afiş renkleri sabit: `src/features/suggest/quiz.css`.
-
-## Klasörler
-
-| Yol | İçerik |
+| Path | Contents |
 |---|---|
-| `src/features/` | Ekranlar: `home`, `suggest` (Ne içsek?), `guide` (Rehber + demleme modu), `journal` (Günlük, puanlama, paylaşım kartı), `me` (profil, istatistik, kafein, ekipmanlarım, rozetler, senkron), `beans` (Kahvelerim: kendi çekirdeklerin, bölge varsayılanları) |
-| `src/engine/` | Öneri motoru, zevk profili, kafein, istatistik (+ testler) |
-| `src/db/` | Dexie şeması, kayıt fonksiyonları, senkron motoru (+ testler) |
-| `src/content/` | Tarif/içecek/sözlük/bölge verileri |
-| `src/components/` | Tasarım sistemi bileşenleri, ikonlar (Material Symbols, yalnızca kullanılanlar) |
-| `server/` | API, SQL migration'lar, entegrasyon testleri |
-| `deploy/nginx.conf` | nginx config (landing, `/app` SPA fallback, `/api` proxy, cache başlıkları) |
-| `stitch_coff_em_personal_coffee_companion/` | Stitch tasarım çıktıları ve tasarım sistemi |
+| `src/features/` | App screens: `home`, `suggest`, `kitchen`, `guide`, `journal`, `me`, `beans`, `auth` |
+| `src/engine/` | Suggestion engine, taste profile, caffeine, stats (+ tests) |
+| `src/db/` | Dexie schema, data access, sync engine (+ tests) |
+| `src/content/` | Recipe / drink / glossary / region / pantry data |
+| `landing/` | Landing page, web guide, pre-render script (`prerender.ts`) |
+| `server/` | API, SQL migrations, integration tests |
+| `deploy/` | nginx config, web Dockerfile, Caddyfile, host-nginx example |
 
-## Geliştirme
+## Development
 
-Gerekenler: Node 22+, Docker.
+Requirements: Node 22+, Docker.
 
 ```bash
 npm install
-cp .env.example .env          # POSTGRES_PASSWORD'ü değiştir
-docker compose up -d db api   # Postgres + API (migration'lar açılışta otomatik)
-npm run dev                   # http://localhost:5173/app/  (/api → 127.0.0.1:8787 proxy)
+cp .env.example .env          # set POSTGRES_PASSWORD
+docker compose up -d db api   # Postgres + API (migrations run on start)
+npm run dev                   # http://localhost:5173/app/  (/api is proxied to 127.0.0.1:8787)
 ```
 
-Testler:
+Tests:
 
 ```bash
-npm test                      # istemci: motor, Dexie, senkron, ekran mantığı
-cd server && npm install && npm test   # API entegrasyon testleri (compose'daki Postgres'e karşı)
+npm test                               # client: engine, Dexie, sync, screen logic
+cd server && npm install && npm test   # API integration tests (against the compose Postgres)
 npm run typecheck
 ```
 
-Tüm yığını üretimdeki gibi yerelde çalıştırmak:
+To run the full stack locally as in production:
 
 ```bash
-npm run build                 # → dist/
-docker compose up -d --build  # http://localhost:8080  (landing /, uygulama /app, API /api)
+npm run build                 # → dist/ (also writes the static recipe pages and sitemap.xml)
+docker compose up -d --build  # http://localhost:8080
 ```
 
-### E-posta (şifre sıfırlama)
+The local compose also starts **Mailpit**. Every email the API sends shows up at http://localhost:8025, and nothing leaves your machine.
 
-"Şifremi unuttum" 30 dk geçerli, tek kullanımlık bir bağlantı e-postalar (`/app/sifre-yenile#token=…`; jeton URL parçasında, sunucuda yalnızca SHA-256 özeti tutulur). Yeni şifre belirlenince hesabın **tüm cihazları çıkış yapar**, bağlantıyı açan cihaz giriş yapmış olur.
+## Deployment
 
-- Yerelde `docker compose up -d` **Mailpit**'i de açar: API'nin gönderdiği her e-posta **http://localhost:8025**'te görünür, dışarı hiçbir şey gitmez.
-- `SMTP_URL` hiç yoksa (örn. API'yi compose dışında `cd server && npm run dev` ile çalıştırırken) e-posta gönderilmez; geliştirmede bağlantıyla birlikte API konsoluna yazılır, üretimde yalnızca uyarı loglanır.
-- Ortam değişkenleri (`api` servisi): `SMTP_URL` (varsayılan `smtp://mailpit:1025`), `MAIL_FROM` (`Coff'em <no-reply@coffem.local>`), `APP_URL` (bağlantıların kökü, varsayılan `http://localhost:8080`).
+`docker-compose.prod.yml` builds and runs everything on the server; the server does not need Node. It starts:
 
-## Sunucuya kurulum (hızlı yol: docker-compose.prod.yml)
-
-Boş bir sunucuda (Docker kurulu, 80/443 açık, DNS A kaydı sunucuyu gösteriyor):
+- `db`: Postgres;
+- `api`: the API;
+- `web`: nginx serving the built site, bound to `127.0.0.1:8090`;
+- Caddy for HTTPS, optional (`--profile caddy`).
 
 ```sh
 git clone https://github.com/ayberkkk/coff-em.git && cd coff-em
-# .env: POSTGRES_PASSWORD (uzun, rastgele), DOMAIN, APP_URL=https://<alan-adı>, istersen SMTP_URL
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+APP_URL=https://your-domain
+SMTP_URL=            # e.g. smtps://user:pass@smtp.provider.com:465, empty = no emails
+EOF
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Caddy HTTPS sertifikasını kendisi alır; site derlemesi sunucuda Docker içinde yapılır (Node gerekmez).
-Güncelleme: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
+Then point a reverse proxy at `127.0.0.1:8090`:
 
-## Sunucuya kurulum (elle)
+- **The server already runs nginx:** use `deploy/host-nginx.conf`, then `certbot --nginx -d your-domain`. It also restores real client IPs behind Cloudflare.
+- **Ports 80/443 are free:** let Caddy handle TLS instead. Add `DOMAIN=your-domain` to `.env` and run with `--profile caddy`.
 
-1. Repoyu sunucuya al, `.env` oluştur (güçlü bir `POSTGRES_PASSWORD`).
-2. `npm ci && npm run build` (ya da `dist/`'i CI'da üretip kopyala).
-3. `docker-compose.yml` içinde üretim için:
-   - `db` servisindeki `ports` bloğunu **sil** (Postgres dışarı açılmasın).
-   - `api` servisindeki `ports` bloğunu **sil** — API'ye yalnızca nginx üzerinden erişilmeli (rate limit `X-Real-IP`'ye güveniyor).
-4. E-posta: `.env`'de gerçek bir SMTP ver — `SMTP_URL=smtps://kullanici:sifre@smtp.saglayici.com:465` (ya da `smtp://…:587`), `MAIL_FROM` (SPF/DKIM'i ayarlı bir alan adından, örn. `Coff'em <no-reply@coffem.wutify.com>`), `APP_URL=https://alan-adin`. `docker-compose.yml`'den `mailpit` servisini **sil**.
-5. `docker compose up -d --build`.
-6. TLS: `deploy/nginx.conf` içindeki `DEĞİŞTİR` işaretli satırları (server_name, root) düzenle ve yorumdaki 443/HTTP→HTTPS bloğunu aç; ya da önünde ayrı bir reverse proxy (Caddy/Traefik/host nginx) varsa `web` servisini ona bağla. PWA kurulumu ve Service Worker için **HTTPS şart**.
-7. Domain: `index.html`, `public/robots.txt`, `public/sitemap.xml` içindeki `TODO(domain)` (`https://coffem.wutify.com/`) yer tutucusunu gerçek alan adıyla değiştir.
+To update: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
 
-nginx kendi sunucunda docker dışında çalışacaksa `deploy/nginx.conf`'u doğrudan kullanabilirsin: `root`'u `dist/` yoluna, `/api` upstream'ini API adresine çevir.
+To back up: `docker compose -f docker-compose.prod.yml exec db pg_dump -U coffem coffem > backup.sql`.
 
-Yedek: `docker compose exec db pg_dump -U coffem coffem > yedek.sql`. Kullanıcı verisi hesaba otomatik senkronlanır; cihaz değişiminde Ben → Cihazlar altındaki eşleştirme kodu kullanılır.
+## License
 
-## İleride
+The source code is released under the [MIT License](LICENSE).
 
-- Play Store: TWA ile paketlenebilir (`/.well-known/assetlinks.json` eklemek yeterli, manifest `id`/`scope` hazır).
-- Bundle küçültme: ekranlar route bazında `lazy` yüklenebilir (şu an ~190 KB gzip).
+Photos in `public/photos/` are **not** covered by the MIT License. They come from Unsplash, Pexels and Freepik under their own licenses; per-image credits are in `src/content/photos.ts` and `src/content/images.ts`.
