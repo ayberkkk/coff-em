@@ -1,9 +1,11 @@
 # Coff'em — üretim (sunucu). Yerel geliştirme için docker-compose.yml kullanılır.
 #
-#   cp .env.example .env   # POSTGRES_PASSWORD, DOMAIN, APP_URL doldur
+#   cp .env.example .env   # POSTGRES_PASSWORD, APP_URL doldur
 #   docker compose -f docker-compose.prod.yml up -d --build
 #
-# Dışarıya yalnızca Caddy açılır (80/443). Veritabanı ve API yalnızca iç ağda.
+# Varsayılan: site yalnızca 127.0.0.1:${COFFEM_WEB_PORT:-8090}'da; HTTPS'i sunucudaki nginx/certbot verir
+# (deploy/host-nginx.conf). Sunucuda 80/443 boşsa Caddy ile: --profile caddy (DOMAIN gerekir).
+# Veritabanı ve API yalnızca iç ağda.
 name: coffem
 
 services:
@@ -57,8 +59,11 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    ports:
+      - "127.0.0.1:${COFFEM_WEB_PORT:-8090}:80"
 
   caddy:
+    profiles: ["caddy"]
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
