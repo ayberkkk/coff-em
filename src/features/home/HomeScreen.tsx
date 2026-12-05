@@ -99,9 +99,16 @@ export function HomeScreen() {
 
   return (
     <div className="flex flex-col pb-gutter-lg">
+      <div className="home-top">
       <TodayHero pick={pick} now={now} />
 
-      <div className="home-body flex flex-col gap-9 pt-1.5">
+      <div className="home-body home-side flex flex-col gap-9 pt-1.5">
+        {/* Yalnızca geniş ekranda: kartın üstünde sorulu öneriye geçiş */}
+        <Link to="/oner" className="home-side-ask group hidden flex-col gap-2 lg:flex">
+          <span className="cap text-accent">Canın başka bir şey mi çekiyor?</span>
+          <span className="font-display text-[34px] leading-[1.02] text-on-surface">Altı soruda <em>sana göre</em> bir fincan.</span>
+          <span className="text-[14px] text-text-2 group-hover:text-on-surface">Sorularla öneri al →</span>
+        </Link>
         <div className="flex items-center gap-[10px]">
           {pick ? (
             <ButtonLink to={brewLink(pick) ?? logLink(pick)} iconRight="arrow_forward" className="home-cta flex-1">
@@ -132,6 +139,10 @@ export function HomeScreen() {
           )}
           {status.level !== 'ok' && <p className="text-[13px] leading-5 text-accent">{status.message}</p>}
         </section>
+      </div>
+      </div>
+
+      <div className="home-body home-rest flex flex-col gap-9 pt-9">
 
         <section aria-label="Ruh haline göre" className="flex flex-col gap-gutter-md">
           <SectionHeader title="Ruh haline göre" right={<Link to="/oner" className="inline-flex min-h-11 items-center text-accent hover:text-accent-hi">Tümü</Link>} />

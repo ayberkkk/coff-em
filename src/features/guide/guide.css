@@ -135,3 +135,27 @@
 .world-map { --wm-card: var(--color-raised); --wm-card-ink: var(--color-on-surface); --wm-card-chip: var(--color-raised-2); --wm-card-accent: var(--color-accent); }
 .world-map { --wm-card-track: var(--color-line); }
 .world-map + .wm-views { padding-inline: var(--spacing-gutter-md, 16px); color: var(--color-on-surface); --wm-views-line: var(--color-line); }
+
+/* --- Tarif detayı, geniş ekran: solda yapışkan kapak kartı, sağda ölçüler ve adımlar --- */
+@media (min-width: 64rem) {
+  .recipe-page {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 56px;
+    padding-top: 32px;
+  }
+  .recipe-cover {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+    position: sticky;
+    top: 32px;
+    margin: 0;
+    height: calc(100dvh - 64px);
+    min-height: 520px;
+    border-radius: 32px;
+  }
+  .recipe-main { grid-column: 2; grid-row: 1 / span 2; }
+  .recipe-cta { grid-column: 2; grid-row: 3; margin-inline: 0; padding-inline: 0; }
+}

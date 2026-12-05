@@ -32,3 +32,39 @@
 .home-hero .cap,
 .home-hero-title,
 .home-hero .over-abs span { text-shadow: 0 1px 14px rgb(0 0 0 / 0.55), 0 0 2px rgb(0 0 0 / 0.35); }
+
+.home-rest { background: none; }
+
+/* --- Geniş ekran: solda yuvarlak köşeli öneri kartı, sağda eylem + ritüel --- */
+@media (min-width: 64rem) {
+  .home-top { display: flex; flex-direction: column; gap: 24px; padding-top: 32px; }
+  .home-hero {
+    margin: 0;
+    height: 520px;
+    border-radius: 32px;
+  }
+  .home-hero-title { font-size: clamp(56px, 4.6vw, 76px); }
+  .home-body { margin-inline: 0; padding-inline: 0; background: none; }
+  .home-side {
+    gap: 28px;
+    padding: 28px;
+    border: 1px solid var(--color-hairline);
+    border-radius: 32px;
+    background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 70%), var(--color-raised);
+  }
+  .home-side { justify-content: space-between; }
+  .home-side-ask { order: 0; margin-bottom: auto; }
+  .home-side > :nth-child(2) { order: 2; }
+  .home-side > :nth-child(3) { order: 1; }
+  .home-rest { padding-top: 56px; gap: 56px; }
+}
+
+/* Yeterince genişse öneri kartı ve eylem kartı yan yana */
+@media (min-width: 80rem) {
+  .home-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: stretch;
+  }
+}

@@ -92,7 +92,7 @@ function RecipesPanel() {
       <SectionHeader as="h2"
         title={eq ? <>{equipmentLabels[eq]} <em>tarifleri</em></> : <>Bütün <em>tarifler</em></>}
         right={<span aria-live="polite">{list.length} tarif</span>} />
-      <ul className="grid grid-cols-2 gap-x-gutter-md gap-y-gutter-xl lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-x-gutter-md gap-y-gutter-xl lg:grid-cols-4 lg:gap-x-6">
         {list.map((r) => (
           <li key={r.id}>
             <RecipeCard recipe={r} />

@@ -108,10 +108,10 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
   ];
 
   return (
-    <div className="flex flex-1 flex-col">
-      {/* Tam genişlik kapak: altı zemine erir, başlık fotoğrafın üstünde */}
+    <div className="recipe-page flex flex-1 flex-col">
+      {/* Tam genişlik kapak: altı zemine erir, başlık fotoğrafın üstünde. Geniş ekranda solda yapışkan kart. */}
       <section aria-labelledby="tarif-h"
-        className="photo-fade relative -mx-page-margin -mt-[env(safe-area-inset-top)] flex min-h-[min(560px,72dvh)] flex-col justify-end overflow-hidden">
+        className="recipe-cover photo-fade relative -mx-page-margin -mt-[env(safe-area-inset-top)] flex min-h-[min(560px,72dvh)] flex-col justify-end overflow-hidden">
         <div className="over-abs inset-0 !z-0">
           <RecipeHero recipe={recipe} eager className="h-full w-full rounded-none" />
         </div>
@@ -130,7 +130,7 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
         </div>
       </section>
 
-      <div className="flex flex-col gap-section pb-gutter-lg">
+      <div className="recipe-main flex flex-col gap-section pb-gutter-lg">
         <div className="flex flex-col gap-gutter-lg">
           <p className="text-[16px] leading-[1.6] text-text-2">{recipe.summary}</p>
           <dl className="hairline-y grid py-[18px]" style={{ gridTemplateColumns: `repeat(${meta.length}, minmax(0, 1fr))` }}>
@@ -241,7 +241,7 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
         )}
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-page-margin mt-auto bg-[linear-gradient(180deg,rgb(var(--fade-rgb)/0),var(--color-ground)_40%)] px-page-margin pt-gutter-xl pb-[calc(var(--spacing-gutter-md)+env(safe-area-inset-bottom))]">
+      <div className="recipe-cta sticky bottom-0 z-30 -mx-page-margin mt-auto bg-[linear-gradient(180deg,rgb(var(--fade-rgb)/0),var(--color-ground)_40%)] px-page-margin pt-gutter-xl pb-[calc(var(--spacing-gutter-md)+env(safe-area-inset-bottom))]">
         <ButtonLink to={brewHref} arrow block className="shadow-[0_10px_30px_rgb(212_174_134/0.18)]">Demlemeye başla</ButtonLink>
       </div>
 
