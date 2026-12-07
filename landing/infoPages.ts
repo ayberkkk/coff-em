@@ -7,7 +7,7 @@ export const ABOUT_URL = '/hakkinda/';
 export const PRIVACY_URL = '/gizlilik/';
 
 /** Sayfanın son güncellenme tarihi (schema ve sitemap). */
-export const INFO_UPDATED = '2026-12-05';
+export const INFO_UPDATED = '2026-12-07';
 
 export const aboutTitle = "Coff'em hakkında: evde kahve rehberi ve uygulaması | Coff'em";
 export const aboutDescription =
@@ -42,7 +42,7 @@ export function aboutView(): string {
 }
 
 export function privacyView(): string {
-  return `${hero('Gizlilik', 'Verilerin <em>sende kalır</em>', 'Coff\'em\'in hangi veriyi tuttuğu, neden tuttuğu ve nasıl sildirebileceğin. Son güncelleme: 5 Aralık 2026.')}
+  return `${hero('Gizlilik', 'Verilerin <em>sende kalır</em>', 'Coff\'em\'in hangi veriyi tuttuğu, neden tuttuğu ve nasıl sildirebileceğin. Son güncelleme: 7 Aralık 2026.')}
   <article class="wrap g-prose">
     <h2 class="serif g-h2">Kısaca</h2>
     <ul>
@@ -64,6 +64,10 @@ export function privacyView(): string {
       <div class="g-mistake"><dt class="serif">Şifre sıfırlama</dt><dd>Sıfırlama istediğinde, bağlantının özeti, geçerlilik süresi (30 dakika) ve isteğin geldiği IP adresi kaydedilir. IP, kötüye kullanımı fark edebilmek için tutulur.</dd></div>
       <div class="g-mistake"><dt class="serif">Sunucu kayıtları</dt><dd>Hataları bulabilmek için isteklerin yöntemi, adresi, durum kodu ve süresi kaydedilir. Aşırı istekleri sınırlamak için IP adresin yalnızca bellekte, kısa süreliğine tutulur.</dd></div>
     </dl>
+
+    <h2 class="serif g-h2">Kimler <em>görebilir?</em></h2>
+    <p>Hizmeti yürütmek ve destek verebilmek için yöneticilerimiz basit bir üye listesi görebilir: hesap açtıysan e-posta adresin ve görünen adın, hesabın ne zaman oluşturulduğu, uygulamayı en son ne zaman kullandığın, kaç kayıt tuttuğun ve kaç cihaz bağladığın. Hesap açmadıysan bu listede yalnızca "anonim cihaz" olarak sayılırsın.</p>
+    <p>Kahve günlüğünün içeriğini, yazdığın notları ve fotoğraflarını yönetim ekranında göremeyiz; bu ekran yalnızca sayıları gösterir.</p>
 
     <h2 class="serif g-h2">Nerede ve ne <em>kadar süre?</em></h2>
     <p>Veriler kendi sunucumuzdaki veritabanında durur. Veritabanının yedekleri 14 gün saklanıp silinir. Şifre sıfırlama e-postaları bir e-posta gönderim hizmeti üzerinden gönderilir; bu hizmet yalnızca e-posta adresini ve sıfırlama bağlantısını görür.</p>
