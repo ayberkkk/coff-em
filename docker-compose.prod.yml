@@ -44,6 +44,8 @@ services:
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: "${MAIL_FROM:-Coff'em <no-reply@coffem.wutify.com>}"
       APP_URL: ${APP_URL:-https://coffem.wutify.com}
+      # Süper admin e-postaları (virgülle). Boşsa admin yok.
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/api/health"]
       interval: 10s

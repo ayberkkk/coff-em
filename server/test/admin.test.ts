@@ -1,0 +1,100 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { AccountInfo, AdminUsersResponse } from '../../shared/sync';
+import { parseAdminEmails } from '../src/app';
+import { entry, makeApp } from './helpers';
+import { testSql } from './env';
+
+const sql = testSql();
+const adminEmail = `admin+${randomUUID().slice(0, 8)}@example.com`;
+const t = makeApp(sql, { adminEmails: parseAdminEmails(` ${adminEmail.toUpperCase()} , `) });
+afterAll(() => sql.end());
+
+const PW = 'kahve-çekirdeği-42';
+
+async function withAccount(email: string) {
+  const r = await t.register();
+  const res = await t.req('/auth/signup', { method: 'POST', key: r.deviceKey, json: { email, password: PW } });
+  if (res.status !== 201) throw new Error(`signup ${res.status}`);
+  return r;
+}
+
+const listUsers = (key: string | undefined, query = '') => t.req(`/admin/users${query}`, { key });
+
+let admin: { userId: string; deviceKey: string };
+beforeAll(async () => {
+  admin = await withAccount(adminEmail);
+});
+
+describe('parseAdminEmails', () => {
+  it('trims, lowercases and drops empties', () => {
+    expect(parseAdminEmails(undefined)).toEqual([]);
+    expect(parseAdminEmails('')).toEqual([]);
+    expect(parseAdminEmails(' A@B.com ,,c@d.com')).toEqual(['a@b.com', 'c@d.com']);
+  });
+});
+
+describe('admin access', () => {
+  it('hides the endpoint (404) from anonymous, non-admin accounts and missing keys', async () => {
+    const anon = await t.register();
+    const other = await withAccount(`user+${randomUUID().slice(0, 8)}@example.com`);
+    for (const key of [anon.deviceKey, other.deviceKey, undefined]) {
+      const res = await listUsers(key);
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: 'not_found' });
+    }
+  });
+
+  it('/auth/me reports isAdmin', async () => {
+    const other = await t.register();
+    const me = async (key: string) => ((await (await t.req('/auth/me', { key })).json()) as AccountInfo).isAdmin;
+    expect(await me(admin.deviceKey)).toBe(true);
+    expect(await me(other.deviceKey)).toBe(false);
+  });
+});
+
+describe('GET /admin/users', () => {
+  it('lists users with counts but no journal content', async () => {
+    const u = await t.register();
+    const keep = entry({ note: 'gizli-not-123' });
+    const gone = entry();
+    await t.sync(u.deviceKey, { entries: [keep, gone] });
+    await t.sync(u.deviceKey, { entries: [{ ...gone, updatedAt: gone.updatedAt + 1, deletedAt: gone.updatedAt + 1 }] });
+
+    const res = await listUsers(admin.deviceKey, '?limit=100');
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as AdminUsersResponse;
+    const row = body.users.find((x) => x.id === u.userId);
+    expect(row).toMatchObject({ email: null, displayName: null, entryCount: 1, deviceCount: 1 });
+    expect(typeof row!.lastSeenAt).toBe('string');
+    expect(typeof row!.createdAt).toBe('string');
+    expect(JSON.stringify(body)).not.toContain('gizli-not-123');
+    expect(body.stats.total).toBeGreaterThanOrEqual(2);
+    expect(body.stats.withAccount).toBeGreaterThanOrEqual(1);
+    expect(body.stats.newLast7d).toBeGreaterThanOrEqual(2);
+    expect(body.stats.activeLast7d).toBeGreaterThanOrEqual(1);
+    expect(body.total).toBe(body.stats.total);
+    expect(body.users.find((x) => x.id === admin.userId)?.email).toBe(adminEmail);
+  });
+
+  it('shows users with no devices left', async () => {
+    const u = await t.register();
+    await sql`delete from device_keys where user_id = ${u.userId}`;
+    const body = (await (await listUsers(admin.deviceKey, '?limit=100')).json()) as AdminUsersResponse;
+    expect(body.users.find((x) => x.id === u.userId)).toMatchObject({ lastSeenAt: null, deviceCount: 0, entryCount: 0 });
+  });
+
+  it('clamps paging and sorts newest first', async () => {
+    const big = (await (await listUsers(admin.deviceKey, '?limit=99999')).json()) as AdminUsersResponse;
+    expect(big.users.length).toBeLessThanOrEqual(100);
+    expect((await listUsers(admin.deviceKey, '?limit=abc&offset=-1')).status).toBe(200);
+    const one = (await (await listUsers(admin.deviceKey, '?limit=1')).json()) as AdminUsersResponse;
+    expect(one.users).toHaveLength(1);
+    const two = (await (await listUsers(admin.deviceKey, '?limit=2')).json()) as AdminUsersResponse;
+    expect(Date.parse(two.users[0].createdAt)).toBeGreaterThanOrEqual(Date.parse(two.users[1].createdAt));
+    // Diğer test dosyaları paralel kullanıcı ekler (hep en üste): önce ofsetli sayfa, sonra tam liste.
+    const next = (await (await listUsers(admin.deviceKey, '?limit=1&offset=1')).json()) as AdminUsersResponse;
+    const all = (await (await listUsers(admin.deviceKey, '?limit=100')).json()) as AdminUsersResponse;
+    expect(all.users.slice(1, 10).map((x) => x.id)).toContain(next.users[0].id);
+  });
+});

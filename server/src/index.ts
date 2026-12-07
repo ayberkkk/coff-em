@@ -1,5 +1,5 @@
 import { serve } from '@hono/node-server';
-import { createApp } from './app';
+import { createApp, parseAdminEmails } from './app';
 import { createSql } from './db';
 import { createMailer, mailConfigFromEnv } from './mail';
 import { migrate } from './migrate';
@@ -12,7 +12,7 @@ console.log(applied.length ? `migrations applied: ${applied.join(', ')}` : 'migr
 
 const mailConfig = mailConfigFromEnv();
 const mailer = createMailer(mailConfig);
-const app = createApp({ sql, trustProxy: process.env.TRUST_PROXY === '1', mailer, appUrl: mailConfig.appUrl });
+const app = createApp({ sql, trustProxy: process.env.TRUST_PROXY === '1', mailer, appUrl: mailConfig.appUrl, adminEmails: parseAdminEmails(process.env.ADMIN_EMAILS) });
 const server = serve({ fetch: app.fetch, port, hostname: '0.0.0.0' }, (info) => {
   console.log(`coffem api listening on :${info.port}`);
 });

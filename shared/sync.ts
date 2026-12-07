@@ -64,6 +64,35 @@ export interface AccountInfo {
   /** null = anonim kullanıcı */
   email: string | null;
   displayName: string | null;
+  /** Yalnızca GET /auth/me doldurur: ADMIN_EMAILS listesindeki hesap. */
+  isAdmin?: boolean;
+}
+
+// GET /api/admin/users?offset=&limit=  (auth, admin) → AdminUsersResponse; admin değilse 404 not_found.
+// limit 1–100 (varsayılan 50), offset ≥ 0; en yeni kayıt önce. Günlük içeriği asla dönmez, yalnızca sayılar.
+export interface AdminUser {
+  id: string;
+  /** null = anonim cihaz */
+  email: string | null;
+  displayName: string | null;
+  /** ISO */
+  createdAt: string;
+  /** Cihazlarının en son görülmesi (ISO); hiç cihazı kalmadıysa null */
+  lastSeenAt: string | null;
+  /** Silinmemiş günlük kaydı sayısı */
+  entryCount: number;
+  deviceCount: number;
+}
+export interface AdminStats {
+  total: number;
+  withAccount: number;
+  newLast7d: number;
+  activeLast7d: number;
+}
+export interface AdminUsersResponse {
+  stats: AdminStats;
+  users: AdminUser[];
+  total: number;
 }
 
 // POST /api/auth/signup  (auth: mevcut cihaz anahtarı) { email, password, displayName? } → 201 AccountInfo

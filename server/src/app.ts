@@ -2,7 +2,7 @@ import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { z } from 'zod';
-import { PASSWORD_RESET_TTL_MIN, type AccountInfo, type LoginResponse, type PairCodeResponse, type RegisterResponse, type SignupResponse, type SyncResponse } from '../../shared/sync';
+import { PASSWORD_RESET_TTL_MIN, type AccountInfo, type AdminUsersResponse, type LoginResponse, type PairCodeResponse, type RegisterResponse, type SignupResponse, type SyncResponse } from '../../shared/sync';
 import type { Sql, Tx } from './db';
 import { passwordResetEmail, type Mailer } from './mail';
 import { absorbUser } from './pair';
@@ -48,6 +48,16 @@ export interface AppOptions {
    */
   background?: (task: () => Promise<void>) => void;
   log?: (msg: string) => void;
+  /** Süper admin e-postaları (küçük harf). Boşsa admin yok. */
+  adminEmails?: string[];
+}
+
+/** ADMIN_EMAILS ortam değişkeni: virgülle ayrılmış, boşluk kırpılır, küçük harfe çevrilir. */
+export function parseAdminEmails(raw: string | undefined): string[] {
+  return (raw ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
 }
 
 type Env = { Variables: { userId: string } };
@@ -56,7 +66,7 @@ const json400 = (c: Context, error: string, issues?: unknown) => c.json({ error,
 
 export const PASSWORD_RESET_TTL_MS = PASSWORD_RESET_TTL_MIN * 60 * 1000;
 
-export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, appUrl = 'http://localhost:8080', background, log = console.log }: AppOptions) {
+export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, appUrl = 'http://localhost:8080', background, log = console.log, adminEmails = [] }: AppOptions) {
   const runInBackground =
     background ??
     ((task: () => Promise<void>) => {
@@ -106,6 +116,18 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
     const key = bearer(c);
     const userId = key && (await userForKey(key));
     if (!userId) return c.json({ error: 'unauthorized' }, 401);
+    c.set('userId', userId);
+    await next();
+  };
+
+  const admins = new Set(adminEmails.map((e) => e.toLowerCase()));
+  const isAdminEmail = (email: string | null | undefined) => !!email && admins.has(email);
+
+  /** Admin uçları: yetkisiz herkes (anahtarsız dahil) 404 görür, uç varlığı belli olmaz. */
+  const adminOnly: MiddlewareHandler<Env> = async (c, next) => {
+    const key = bearer(c);
+    const userId = key && (await userForKey(key));
+    if (!userId || !isAdminEmail((await accountOf(userId))?.email)) return c.json({ error: 'not_found' }, 404);
     c.set('userId', userId);
     await next();
   };
@@ -303,7 +325,40 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
   app.get('/auth/me', auth, async (c) => {
     const userId = c.get('userId');
     const u = await accountOf(userId);
-    return c.json({ userId, email: u?.email ?? null, displayName: u?.display_name ?? null } satisfies AccountInfo);
+    return c.json({ userId, email: u?.email ?? null, displayName: u?.display_name ?? null, isAdmin: isAdminEmail(u?.email) } satisfies AccountInfo);
+  });
+
+  app.get('/admin/users', adminOnly, async (c) => {
+    const num = (v: string | undefined, def: number) => {
+      const n = Number.parseInt(v ?? '', 10);
+      return Number.isFinite(n) ? n : def;
+    };
+    const limit = Math.min(100, Math.max(1, num(c.req.query('limit'), 50)));
+    const offset = Math.max(0, num(c.req.query('offset'), 0));
+    const [stats] = await sql<AdminUsersResponse['stats'][]>`
+      select count(*)::int as total,
+             count(*) filter (where email is not null)::int as "withAccount",
+             count(*) filter (where created_at > now() - interval '7 days')::int as "newLast7d",
+             count(*) filter (where exists (
+               select 1 from device_keys d where d.user_id = users.id and d.last_seen_at > now() - interval '7 days'))::int as "activeLast7d"
+      from users`;
+    const rows = await sql<{ id: string; email: string | null; display_name: string | null; created_at: Date; last_seen_at: Date | null; entry_count: number; device_count: number }[]>`
+      select u.id, u.email, u.display_name, u.created_at, d.last_seen_at, coalesce(e.n, 0)::int as entry_count, coalesce(d.n, 0)::int as device_count
+      from users u
+      left join lateral (select count(*) as n, max(last_seen_at) as last_seen_at from device_keys where user_id = u.id) d on true
+      left join lateral (select count(*) as n from entries where user_id = u.id and deleted_at is null) e on true
+      order by u.created_at desc, u.id
+      limit ${limit} offset ${offset}`;
+    const users = rows.map((r) => ({
+      id: r.id,
+      email: r.email,
+      displayName: r.display_name,
+      createdAt: r.created_at.toISOString(),
+      lastSeenAt: r.last_seen_at ? new Date(r.last_seen_at).toISOString() : null,
+      entryCount: r.entry_count,
+      deviceCount: r.device_count,
+    }));
+    return c.json({ stats, users, total: stats.total } satisfies AdminUsersResponse);
   });
 
   app.post('/auth/password', auth, async (c) => {

@@ -131,7 +131,7 @@ describe('accounts', () => {
     const r = (await res.json()) as LoginResponse;
     expect(r.userId).toBe(a.userId);
     const me = await t.req('/auth/me', { key: r.deviceKey });
-    expect(await me.json()).toEqual({ userId: a.userId, email: email.toLowerCase(), displayName: null });
+    expect(await me.json()).toEqual({ userId: a.userId, email: email.toLowerCase(), displayName: null, isAdmin: false });
     // Eski cihaz da çalışmaya devam eder
     expect((await t.req('/auth/me', { key: a.deviceKey })).status).toBe(200);
   });
@@ -180,7 +180,7 @@ describe('accounts', () => {
   it('me returns anonymous and account info', async () => {
     const a = await t.register();
     expect((await t.req('/auth/me')).status).toBe(401);
-    expect(await (await t.req('/auth/me', { key: a.deviceKey })).json()).toEqual({ userId: a.userId, email: null, displayName: null });
+    expect(await (await t.req('/auth/me', { key: a.deviceKey })).json()).toEqual({ userId: a.userId, email: null, displayName: null, isAdmin: false });
   });
 
   it('changes password with the current one', async () => {

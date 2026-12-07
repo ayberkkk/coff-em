@@ -110,7 +110,7 @@ export function createFakeServer() {
     }
     if (url === '/auth/me') {
       const a = accounts.get(user);
-      return json({ userId: user, email: a?.email ?? null, displayName: a?.displayName ?? null });
+      return json({ userId: user, email: a?.email ?? null, displayName: a?.displayName ?? null, isAdmin: false });
     }
     if (url === '/auth/password') {
       const { current, next } = JSON.parse(String(init!.body));
