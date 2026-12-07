@@ -108,6 +108,7 @@ export function createFakeServer() {
       accounts.set(user, { email: lower, password, displayName: displayName ?? null });
       return json({ userId: user, email: lower, displayName: displayName ?? null }, 201);
     }
+    if (url.startsWith('/admin/')) return json({ error: 'not_found' }, 404);
     if (url === '/auth/me') {
       const a = accounts.get(user);
       return json({ userId: user, email: a?.email ?? null, displayName: a?.displayName ?? null, isAdmin: false });

@@ -24,6 +24,7 @@ import { currentStreak, distinctCoffees, possessive, regionTally } from './forma
 import { useNow } from './useNow';
 import { AccountCard } from '../auth/AccountCard';
 import { AuthIcon } from '../auth/AuthIcon';
+import { ButtonLink } from '../../components/ui';
 import './me.css';
 
 const APP_VERSION = '0.1.0';
@@ -115,6 +116,11 @@ export function MeScreen() {
       <section id="hesap" aria-labelledby="hesap-h" className="flex scroll-mt-6 flex-col gap-gutter-sm">
         <h2 id="hesap-h" tabIndex={-1} className="cap text-muted outline-none">Hesap</h2>
         <AccountCard onPair={(m) => setPair(m)} />
+        {account?.isAdmin && (
+          <ButtonLink to="/yonetim" variant="outline" arrow>
+            Yönetim: üyeleri gör
+          </ButtonLink>
+        )}
       </section>
 
       <section id="ayarlar" aria-labelledby="ayarlar-h" className="flex scroll-mt-6 flex-col gap-gutter-sm">

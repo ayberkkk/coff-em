@@ -1,0 +1,42 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import type { AdminUsersResponse } from '../../shared/sync';
+import { CoffemDB, setMeta } from './db';
+import { fetchAdminUsers } from './admin';
+import { META_KEY, SyncError } from './sync';
+
+const newDb = async () => {
+  const d = new CoffemDB('admin-' + Math.random());
+  await d.open();
+  return d;
+};
+
+const sample: AdminUsersResponse = {
+  stats: { total: 1, withAccount: 0, newLast7d: 1, activeLast7d: 1 },
+  users: [{ id: 'u1', email: null, displayName: null, createdAt: '2026-12-01T00:00:00.000Z', lastSeenAt: null, entryCount: 0, deviceCount: 0 }],
+  total: 1,
+};
+
+describe('fetchAdminUsers', () => {
+  it('sends the device key and paging, returns the response', async () => {
+    const db = await newDb();
+    await setMeta(META_KEY, 'k'.repeat(32), db);
+    let seen: { url: string; auth: string | null } | undefined;
+    const fetch = (async (url: string, init: RequestInit) => {
+      seen = { url, auth: new Headers(init.headers).get('Authorization') };
+      return new Response(JSON.stringify(sample), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }) as typeof globalThis.fetch;
+
+    const r = await fetchAdminUsers({ offset: 50, limit: 50, db, fetch, baseUrl: '/api' });
+    expect(r).toEqual(sample);
+    expect(seen!.url).toBe('/api/admin/users?offset=50&limit=50');
+    expect(seen!.auth).toBe(`Bearer ${'k'.repeat(32)}`);
+  });
+
+  it('throws 401 without a device key', async () => {
+    const db = await newDb();
+    const err = await fetchAdminUsers({ db, fetch: (async () => new Response()) as typeof globalThis.fetch }).catch((e) => e);
+    expect(err).toBeInstanceOf(SyncError);
+    expect((err as SyncError).status).toBe(401);
+  });
+});

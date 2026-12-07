@@ -6,6 +6,7 @@ import { suggestRoutes } from './features/suggest/routes';
 import { guideRoutes } from './features/guide/routes';
 import { journalRoutes } from './features/journal/routes';
 import { meRoutes } from './features/me/routes';
+import { adminRoutes } from './features/admin/routes';
 import { authRoutes, WelcomeGate } from './features/auth/routes';
 import { KitchenScreen } from './features/kitchen/KitchenScreen';
 
@@ -26,12 +27,13 @@ import { KitchenScreen } from './features/kitchen/KitchenScreen';
  *  /mutfak                   Mutfağın: ekipman + evdeki malzemeler (ilk açılışta sorulur; state: { from })
  *  /kayit, /giris            Hesap oluştur / giriş (state: { from, email })
  *  /sifre-yenile#token=…     E-postadaki şifre yenileme bağlantısı
+ *  /yonetim                  Süper admin: üye listesi (yalnızca ADMIN_EMAILS hesapları)
  */
 export const router = createBrowserRouter(
   [
     {
       element: <AppLayout />,
-      children: [{ element: <WelcomeGate />, children: homeRoutes }, ...authRoutes, { path: 'mutfak', element: <KitchenScreen />, handle: { hideNav: true } }, ...suggestRoutes, ...guideRoutes, ...journalRoutes, ...meRoutes, { path: '*', element: <NotFound /> }],
+      children: [{ element: <WelcomeGate />, children: homeRoutes }, ...authRoutes, { path: 'mutfak', element: <KitchenScreen />, handle: { hideNav: true } }, ...suggestRoutes, ...guideRoutes, ...journalRoutes, ...meRoutes, ...adminRoutes, { path: '*', element: <NotFound /> }],
     },
   ],
   { basename: '/app' },
