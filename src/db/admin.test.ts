@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import type { AdminUsersResponse } from '../../shared/sync';
 import { CoffemDB, setMeta } from './db';
-import { fetchAdminUsers } from './admin';
+import { fetchAdminUsers, mergeAdminPages } from './admin';
 import { META_KEY, SyncError } from './sync';
 
 const newDb = async () => {
@@ -38,5 +38,16 @@ describe('fetchAdminUsers', () => {
     const err = await fetchAdminUsers({ db, fetch: (async () => new Response()) as typeof globalThis.fetch }).catch((e) => e);
     expect(err).toBeInstanceOf(SyncError);
     expect((err as SyncError).status).toBe(401);
+  });
+});
+
+describe('mergeAdminPages', () => {
+  it('drops rows already shown when new sign-ups shift the next page', () => {
+    const u = (id: string) => ({ ...sample.users[0], id });
+    const prev = { ...sample, users: [u('a'), u('b')], total: 4 };
+    const next = { ...sample, users: [u('b'), u('c')], total: 5 };
+    const merged = mergeAdminPages(prev, next);
+    expect(merged.users.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+    expect(merged.total).toBe(5);
   });
 });

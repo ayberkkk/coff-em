@@ -34,9 +34,11 @@ export async function signup(req: SignupRequest, deps: SyncDeps = {}): Promise<A
   const r = await call<AccountInfo>(deps, '/auth/signup', { method: 'POST', key, body: JSON.stringify(req) });
   await setMeta(META_ACCOUNT, r, d);
   markWelcomed();
+  // isAdmin yalnızca /auth/me'de: yeni hesabın yetkisi hemen bilinsin.
+  const fresh = await refreshAccount(deps).catch(() => null);
   // Kayıtlar hemen yedeklensin; olmazsa arka plan senkronu halleder.
   await syncNow(deps).catch(() => undefined);
-  return r;
+  return fresh ?? r;
 }
 
 /**
@@ -60,8 +62,10 @@ async function adoptLogin(r: LoginResponse, deps: SyncDeps): Promise<AccountInfo
   const account: AccountInfo = { userId: r.userId, email: r.email, displayName: r.displayName };
   await setMeta(META_ACCOUNT, account, resolve(deps).d);
   markWelcomed();
+  // isAdmin yalnızca /auth/me'de; ayrıca useAccount'un eşzamanlı tazelemesinin üzerine yazmasın.
+  const fresh = await refreshAccount(deps).catch(() => null);
   await syncNow(deps).catch(() => undefined);
-  return account;
+  return fresh ?? account;
 }
 
 /**

@@ -145,4 +145,11 @@ describe('hesap (istemci)', () => {
     await expect(confirmPasswordReset(server.resetMails[0].token, 'yepyeni-sifre', deps(b))).rejects.toMatchObject({ code: 'invalid_or_expired_token' });
     expect(await getMeta<string>('deviceKey', b)).toBe(key);
   });
+
+  it('admin e-postasıyla kayıt olan hesapta isAdmin hemen görünür', async () => {
+    server = createFakeServer({ adminEmails: ['boss@example.com'] });
+    const a = await newDb();
+    await signup({ email: 'Boss@Example.com', password: PW }, deps(a));
+    expect((await getAccount(deps(a)))?.isAdmin).toBe(true);
+  });
 });

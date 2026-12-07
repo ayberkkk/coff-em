@@ -1,7 +1,7 @@
 // Testler için /api sözleşmesini taklit eden bellek içi sunucu (shared/sync.ts).
 import type { SyncBean, SyncEntry, SyncRequest, SyncSetting } from '../../shared/sync';
 
-export function createFakeServer() {
+export function createFakeServer({ adminEmails = [] as string[] } = {}) {
   let rev = 0;
   const keys = new Map<string, string>(); // deviceKey → userId
   const codes = new Map<string, string>(); // code → userId
@@ -111,7 +111,7 @@ export function createFakeServer() {
     if (url.startsWith('/admin/')) return json({ error: 'not_found' }, 404);
     if (url === '/auth/me') {
       const a = accounts.get(user);
-      return json({ userId: user, email: a?.email ?? null, displayName: a?.displayName ?? null, isAdmin: false });
+      return json({ userId: user, email: a?.email ?? null, displayName: a?.displayName ?? null, isAdmin: !!a && adminEmails.includes(a.email) });
     }
     if (url === '/auth/password') {
       const { current, next } = JSON.parse(String(init!.body));

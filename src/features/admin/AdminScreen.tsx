@@ -1,7 +1,7 @@
 // Süper admin: sistemdeki üyeler (salt okunur). Günlük içeriği gösterilmez, yalnızca sayılar.
 import { useCallback, useEffect, useState } from 'react';
 import type { AdminUser, AdminUsersResponse } from '../../../shared/sync';
-import { fetchAdminUsers } from '../../db/admin';
+import { fetchAdminUsers, mergeAdminPages } from '../../db/admin';
 import { SyncError } from '../../db/sync';
 import { Button, Card, ScreenHeader, SectionHeader } from '../../components/ui';
 
@@ -19,7 +19,7 @@ export function AdminScreen() {
     setError(null);
     try {
       const r = await fetchAdminUsers({ offset, limit: PAGE });
-      setData((prev) => (offset === 0 || !prev ? r : { ...r, users: [...prev.users, ...r.users] }));
+      setData((prev) => (offset === 0 || !prev ? r : mergeAdminPages(prev, r)));
     } catch (e) {
       setError(
         e instanceof SyncError && (e.status === 404 || e.status === 401)

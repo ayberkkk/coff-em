@@ -9,3 +9,12 @@ export async function fetchAdminUsers(opts: { offset?: number; limit?: number } 
   if (!key) throw new SyncError('no key', 401, 'unauthorized');
   return call<AdminUsersResponse>(deps, `/admin/users?offset=${offset}&limit=${limit}`, { key });
 }
+
+/**
+ * "Daha fazla" sayfasını eklerken tekrarları atar: liste en yeniden eskiye ofsetle gelir,
+ * arada kayıt olan yeni kullanıcılar sonraki sayfayı kaydırıp aynı satırları geri getirebilir.
+ */
+export function mergeAdminPages(prev: AdminUsersResponse, next: AdminUsersResponse): AdminUsersResponse {
+  const seen = new Set(prev.users.map((u) => u.id));
+  return { ...next, users: [...prev.users, ...next.users.filter((u) => !seen.has(u.id))] };
+}
