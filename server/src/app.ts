@@ -2,7 +2,7 @@ import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { z } from 'zod';
-import { PASSWORD_RESET_TTL_MIN, type AccountInfo, type AdminUsersResponse, type LoginResponse, type PairCodeResponse, type RegisterResponse, type SignupResponse, type SyncResponse } from '../../shared/sync';
+import { PASSWORD_RESET_TTL_MIN, type AccountInfo, type AdminUserDetail, type AdminUsersResponse, type LoginResponse, type PairCodeResponse, type RegisterResponse, type SignupResponse, type SyncResponse } from '../../shared/sync';
 import type { Sql, Tx } from './db';
 import { passwordResetEmail, type Mailer } from './mail';
 import { absorbUser } from './pair';
@@ -10,7 +10,7 @@ import { dummyHash, hashPassword, verifyPassword } from './password';
 import { RateLimiter, type BucketOptions } from './rate-limit';
 import { loginSchema, pairClaimSchema, passwordChangeSchema, passwordResetConfirmSchema, passwordResetRequestSchema, signupSchema, syncRequestSchema } from './schemas';
 import { newDeviceKey, newPairCode, newResetToken, normalizePairCode, sha256 } from './secrets';
-import { runSync } from './sync';
+import { beanFromRow, fromRow, runSync } from './sync';
 
 export const PAIR_CODE_TTL_MS = 10 * 60 * 1000;
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -328,6 +328,28 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
     return c.json({ userId, email: u?.email ?? null, displayName: u?.display_name ?? null, isAdmin: isAdminEmail(u?.email) } satisfies AccountInfo);
   });
 
+  type AdminUserRow = { id: string; email: string | null; display_name: string | null; created_at: Date; last_seen_at: Date | null; entry_count: number; device_count: number };
+  /** Yönetim: üye satırları ve sayıları (günlük içeriği yok). */
+  const adminUserRows = async (where: ReturnType<typeof sql>, limit: number, offset: number) => {
+    const rows = await sql<AdminUserRow[]>`
+      select u.id, u.email, u.display_name, u.created_at, d.last_seen_at, coalesce(e.n, 0)::int as entry_count, coalesce(d.n, 0)::int as device_count
+      from users u
+      left join lateral (select count(*) as n, max(last_seen_at) as last_seen_at from device_keys where user_id = u.id) d on true
+      left join lateral (select count(*) as n from entries where user_id = u.id and deleted_at is null) e on true
+      where ${where}
+      order by u.created_at desc, u.id
+      limit ${limit} offset ${offset}`;
+    return rows.map((r) => ({
+      id: r.id,
+      email: r.email,
+      displayName: r.display_name,
+      createdAt: r.created_at.toISOString(),
+      lastSeenAt: r.last_seen_at ? new Date(r.last_seen_at).toISOString() : null,
+      entryCount: r.entry_count,
+      deviceCount: r.device_count,
+    }));
+  };
+
   app.get('/admin/users', adminOnly, async (c) => {
     const num = (v: string | undefined, def: number) => {
       const n = Number.parseInt(v ?? '', 10);
@@ -342,23 +364,45 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
              count(*) filter (where exists (
                select 1 from device_keys d where d.user_id = users.id and d.last_seen_at > now() - interval '7 days'))::int as "activeLast7d"
       from users`;
-    const rows = await sql<{ id: string; email: string | null; display_name: string | null; created_at: Date; last_seen_at: Date | null; entry_count: number; device_count: number }[]>`
-      select u.id, u.email, u.display_name, u.created_at, d.last_seen_at, coalesce(e.n, 0)::int as entry_count, coalesce(d.n, 0)::int as device_count
-      from users u
-      left join lateral (select count(*) as n, max(last_seen_at) as last_seen_at from device_keys where user_id = u.id) d on true
-      left join lateral (select count(*) as n from entries where user_id = u.id and deleted_at is null) e on true
-      order by u.created_at desc, u.id
-      limit ${limit} offset ${offset}`;
-    const users = rows.map((r) => ({
-      id: r.id,
-      email: r.email,
-      displayName: r.display_name,
-      createdAt: r.created_at.toISOString(),
-      lastSeenAt: r.last_seen_at ? new Date(r.last_seen_at).toISOString() : null,
-      entryCount: r.entry_count,
-      deviceCount: r.device_count,
-    }));
+    const users = await adminUserRows(sql`true`, limit, offset);
     return c.json({ stats, users, total: stats.total } satisfies AdminUsersResponse);
+  });
+
+  const uuidOk = (v: string) => z.uuid().safeParse(v).success;
+
+  app.get('/admin/users/:id', adminOnly, async (c) => {
+    const id = c.req.param('id');
+    if (!uuidOk(id)) return c.json({ error: 'not_found' }, 404);
+    const [user] = await adminUserRows(sql`u.id = ${id}`, 1, 0);
+    if (!user) return c.json({ error: 'not_found' }, 404);
+    log(`admin ${c.get('userId')} viewed user ${id}`);
+    const [devices, entries, beans] = await Promise.all([
+      sql<{ created_at: Date; last_seen_at: Date }[]>`
+        select created_at, last_seen_at from device_keys where user_id = ${id} order by last_seen_at desc`,
+      sql<Parameters<typeof fromRow>[0][]>`
+        select * from entries where user_id = ${id} and deleted_at is null order by created_at desc`,
+      sql<Parameters<typeof beanFromRow>[0][]>`
+        select * from beans where user_id = ${id} and deleted_at is null order by created_at desc`,
+    ]);
+    return c.json({
+      user,
+      devices: devices.map((d) => ({ createdAt: d.created_at.toISOString(), lastSeenAt: d.last_seen_at.toISOString() })),
+      entries: entries.map(fromRow),
+      beans: beans.map(beanFromRow),
+    } satisfies AdminUserDetail);
+  });
+
+  app.get('/admin/users/:id/photos/:photoId', adminOnly, async (c) => {
+    const { id, photoId: pid } = c.req.param();
+    if (!uuidOk(id) || !photoId.safeParse(pid).success) return c.json({ error: 'not_found' }, 404);
+    const [p] = await sql<{ mime: string; bytes: Buffer }[]>`
+      select mime, bytes from photos where user_id = ${id} and id = ${pid}`;
+    if (!p) return c.json({ error: 'not_found' }, 404);
+    return c.body(new Uint8Array(p.bytes), 200, {
+      'Content-Type': p.mime,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
   });
 
   app.post('/auth/password', auth, async (c) => {

@@ -94,7 +94,7 @@ function toRow(userId: string, e: SyncEntryInput) {
   };
 }
 
-function fromRow(r: EntryRow): SyncEntry {
+export function fromRow(r: EntryRow): SyncEntry {
   const e: SyncEntry = {
     id: r.id,
     createdAt: r.created_at,
@@ -140,7 +140,7 @@ function beanToRow(userId: string, b: SyncBeanInput) {
   };
 }
 
-function beanFromRow(r: BeanRow): SyncBean {
+export function beanFromRow(r: BeanRow): SyncBean {
   const b: SyncBean = {
     id: r.id,
     createdAt: r.created_at,

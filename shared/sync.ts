@@ -89,6 +89,18 @@ export interface AdminStats {
   newLast7d: number;
   activeLast7d: number;
 }
+// GET /api/admin/users/:id  (auth, admin) → AdminUserDetail; admin değilse ya da üye yoksa 404.
+// Silinmemiş kayıtlar ve çekirdekler, en yeniden eskiye. Fotoğraf: GET /api/admin/users/:id/photos/:photoId
+export interface AdminDevice {
+  createdAt: string;
+  lastSeenAt: string;
+}
+export interface AdminUserDetail {
+  user: AdminUser;
+  devices: AdminDevice[];
+  entries: SyncEntry[];
+  beans: SyncBean[];
+}
 export interface AdminUsersResponse {
   stats: AdminStats;
   users: AdminUser[];

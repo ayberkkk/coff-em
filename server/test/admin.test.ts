@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { AccountInfo, AdminUsersResponse } from '../../shared/sync';
+import type { AccountInfo, AdminUserDetail, AdminUsersResponse } from '../../shared/sync';
 import { parseAdminEmails } from '../src/app';
-import { entry, makeApp } from './helpers';
+import { bean, entry, makeApp } from './helpers';
 import { testSql } from './env';
 
 const sql = testSql();
@@ -96,5 +96,60 @@ describe('GET /admin/users', () => {
     const next = (await (await listUsers(admin.deviceKey, '?limit=1&offset=1')).json()) as AdminUsersResponse;
     const all = (await (await listUsers(admin.deviceKey, '?limit=100')).json()) as AdminUsersResponse;
     expect(all.users.slice(1, 10).map((x) => x.id)).toContain(next.users[0].id);
+  });
+});
+
+const jpeg = () => {
+  const b = Buffer.alloc(256, 7);
+  b.set([0xff, 0xd8, 0xff, 0xe0]);
+  return b;
+};
+
+describe('GET /admin/users/:id', () => {
+  it('returns account, devices, live entries and beans', async () => {
+    const u = await withAccount(`detay+${randomUUID().slice(0, 8)}@example.com`);
+    const keep = entry({ note: 'sabah notu', place: { kind: 'cafe', name: 'Kronotrop' } });
+    const gone = entry({ name: 'silinen' });
+    const b = bean();
+    await t.sync(u.deviceKey, { entries: [keep, gone], beans: [b] });
+    await t.sync(u.deviceKey, { entries: [{ ...gone, updatedAt: gone.updatedAt + 1, deletedAt: gone.updatedAt + 1 }] });
+
+    const res = await t.req(`/admin/users/${u.userId}`, { key: admin.deviceKey });
+    expect(res.status).toBe(200);
+    const d = (await res.json()) as AdminUserDetail;
+    expect(d.user).toMatchObject({ id: u.userId, entryCount: 1, deviceCount: 1 });
+    expect(d.devices).toHaveLength(1);
+    expect(typeof d.devices[0].lastSeenAt).toBe('string');
+    expect(d.entries.map((e) => e.id)).toEqual([keep.id]);
+    expect(d.entries[0]).toMatchObject({ note: 'sabah notu', place: { kind: 'cafe', name: 'Kronotrop' } });
+    expect(d.beans.map((x) => x.id)).toEqual([b.id]);
+  });
+
+  it('is 404 for non-admins, unknown ids and malformed ids', async () => {
+    const u = await t.register();
+    expect((await t.req(`/admin/users/${u.userId}`, { key: u.deviceKey })).status).toBe(404);
+    expect((await t.req(`/admin/users/${u.userId}`)).status).toBe(404);
+    expect((await t.req(`/admin/users/${randomUUID()}`, { key: admin.deviceKey })).status).toBe(404);
+    expect((await t.req('/admin/users/not-a-uuid', { key: admin.deviceKey })).status).toBe(404);
+  });
+});
+
+describe('GET /admin/users/:id/photos/:photoId', () => {
+  it('serves the member\'s photo to admins only, scoped to that member', async () => {
+    const u = await t.register();
+    const other = await t.register();
+    const id = randomUUID();
+    const body = jpeg();
+    const put = await t.req(`/photos/${id}`, { method: 'PUT', key: u.deviceKey, headers: { 'Content-Type': 'image/jpeg' }, body });
+    expect(put.status).toBe(204);
+
+    const ok = await t.req(`/admin/users/${u.userId}/photos/${id}`, { key: admin.deviceKey });
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get('content-type')).toBe('image/jpeg');
+    expect(Buffer.from(await ok.arrayBuffer()).equals(body)).toBe(true);
+
+    expect((await t.req(`/admin/users/${other.userId}/photos/${id}`, { key: admin.deviceKey })).status).toBe(404);
+    expect((await t.req(`/admin/users/${u.userId}/photos/${id}`, { key: other.deviceKey })).status).toBe(404);
+    expect((await t.req(`/admin/users/${u.userId}/photos/bad`, { key: admin.deviceKey })).status).toBe(404);
   });
 });
