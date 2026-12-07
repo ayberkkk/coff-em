@@ -27,7 +27,7 @@ import { KitchenScreen } from './features/kitchen/KitchenScreen';
  *  /mutfak                   Mutfağın: ekipman + evdeki malzemeler (ilk açılışta sorulur; state: { from })
  *  /kayit, /giris            Hesap oluştur / giriş (state: { from, email })
  *  /sifre-yenile#token=…     E-postadaki şifre yenileme bağlantısı
- *  /yonetim                  Süper admin: üye listesi (yalnızca ADMIN_EMAILS hesapları)
+ *  /yonetim, /yonetim/uye/:userId   Süper admin: üye listesi ve üye detayı (yalnızca ADMIN_EMAILS; menüde yok)
  */
 export const router = createBrowserRouter(
   [

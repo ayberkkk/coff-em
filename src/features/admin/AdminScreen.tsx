@@ -1,5 +1,6 @@
 // Süper admin: sistemdeki üyeler (salt okunur). Günlük içeriği gösterilmez, yalnızca sayılar.
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import type { AdminUser, AdminUsersResponse } from '../../../shared/sync';
 import { fetchAdminUsers, mergeAdminPages } from '../../db/admin';
 import { SyncError } from '../../db/sync';
@@ -89,7 +90,8 @@ function Stat({ label, value }: { label: string; value: number }) {
 function UserRow({ u }: { u: AdminUser }) {
   const title = u.displayName || u.email || 'Anonim cihaz';
   return (
-    <li className="flex flex-col gap-0.5 border-b border-hairline py-3">
+    <li>
+      <Link to={`/yonetim/uye/${u.id}`} className="press flex flex-col gap-0.5 py-3 hover:bg-on-surface/5">
       <div className="flex items-baseline justify-between gap-gutter-sm">
         <span className="truncate text-[16px] text-on-surface">{title}</span>
         <span className="shrink-0 text-[13px] tabular-nums text-muted">
@@ -100,6 +102,7 @@ function UserRow({ u }: { u: AdminUser }) {
       <span className="text-[13px] text-muted">
         Katıldı: {fmtDate(u.createdAt)} · Son görülme: {fmtDate(u.lastSeenAt)}
       </span>
+      </Link>
     </li>
   );
 }

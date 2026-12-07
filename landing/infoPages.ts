@@ -50,6 +50,7 @@ export function privacyView(): string {
       <li>Çerez kullanmıyoruz. Uygulama verilerini tarayıcının kendi depolamasında (IndexedDB ve localStorage) tutar.</li>
       <li>Kayıtların, cihaz değiştirdiğinde ya da telefonunu kaybettiğinde kaybolmasın diye sunucumuza yedeklenir. Bu yedek, hesap açmasan bile rastgele bir cihaz anahtarına bağlıdır; adını ya da e-postanı bilmeyiz.</li>
       <li>Verilerini satmıyor, kimseyle paylaşmıyor ve reklam için kullanmıyoruz.</li>
+      <li>Destek ve kötüye kullanımı önlemek için yöneticilerimiz sunucudaki kayıtlarını görebilir; ayrıntısı aşağıda.</li>
     </ul>
 
     <h2 class="serif g-h2">Rehberi <em>okurken</em></h2>
@@ -67,7 +68,7 @@ export function privacyView(): string {
 
     <h2 class="serif g-h2">Kimler <em>görebilir?</em></h2>
     <p>Hizmeti yürütmek ve destek verebilmek için yöneticilerimiz basit bir üye listesi görebilir: hesap açtıysan e-posta adresin ve görünen adın, hesabın ne zaman oluşturulduğu, uygulamayı en son ne zaman kullandığın, kaç kayıt tuttuğun ve kaç cihaz bağladığın. Hesap açmadıysan bu listede yalnızca "anonim cihaz" olarak sayılırsın.</p>
-    <p>Kahve günlüğünün içeriğini, yazdığın notları ve fotoğraflarını yönetim ekranında göremeyiz; bu ekran yalnızca sayıları gösterir.</p>
+    <p>Destek verebilmek ve kötüye kullanımı fark edebilmek için yöneticilerimiz gerektiğinde hesabına bağlı kayıtları da görebilir: kahve günlüğün (yazdığın notlar ve eklediğin fotoğraflar dahil), kahvelerin ve bağlı cihazlarının ne zaman eklenip en son ne zaman kullanıldığı. Bu erişim yalnızca birkaç yöneticiyle sınırlıdır ve her görüntüleme sunucu kayıtlarına yazılır. Tercihlerin (tema, ekipman, test cevapları) cihazında kaldığı için onları göremeyiz.</p>
 
     <h2 class="serif g-h2">Nerede ve ne <em>kadar süre?</em></h2>
     <p>Veriler kendi sunucumuzdaki veritabanında durur. Veritabanının yedekleri 14 gün saklanıp silinir. Şifre sıfırlama e-postaları bir e-posta gönderim hizmeti üzerinden gönderilir; bu hizmet yalnızca e-posta adresini ve sıfırlama bağlantısını görür.</p>
