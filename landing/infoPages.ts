@@ -7,7 +7,7 @@ export const ABOUT_URL = '/hakkinda/';
 export const PRIVACY_URL = '/gizlilik/';
 
 /** Sayfanın son güncellenme tarihi (schema ve sitemap). */
-export const INFO_UPDATED = '2026-12-07';
+export const INFO_UPDATED = '2026-12-08';
 
 export const aboutTitle = "Coff'em hakkında: evde kahve rehberi ve uygulaması | Coff'em";
 export const aboutDescription =
@@ -42,11 +42,11 @@ export function aboutView(): string {
 }
 
 export function privacyView(): string {
-  return `${hero('Gizlilik', 'Verilerin <em>sende kalır</em>', 'Coff\'em\'in hangi veriyi tuttuğu, neden tuttuğu ve nasıl sildirebileceğin. Son güncelleme: 7 Aralık 2026.')}
+  return `${hero('Gizlilik', 'Verilerin <em>sende kalır</em>', 'Coff\'em\'in hangi veriyi tuttuğu, neden tuttuğu ve nasıl sildirebileceğin. Son güncelleme: 8 Aralık 2026.')}
   <article class="wrap g-prose">
     <h2 class="serif g-h2">Kısaca</h2>
     <ul>
-      <li>Ziyaretçi analitiği, reklam, takip pikseli ya da üçüncü taraf betik kullanmıyoruz.</li>
+      <li>Ziyaretçi analitiği, reklam, takip pikseli ya da üçüncü taraf betik kullanmıyoruz. (Tek istisna: oynatmayı seçtiğin bir YouTube videosu.)</li>
       <li>Çerez kullanmıyoruz. Uygulama verilerini tarayıcının kendi depolamasında (IndexedDB ve localStorage) tutar.</li>
       <li>Kayıtların, cihaz değiştirdiğinde ya da telefonunu kaybettiğinde kaybolmasın diye sunucumuza yedeklenir. Bu yedek, hesap açmasan bile rastgele bir cihaz anahtarına bağlıdır; adını ya da e-postanı bilmeyiz.</li>
       <li>Verilerini satmıyor, kimseyle paylaşmıyor ve reklam için kullanmıyoruz.</li>
@@ -55,6 +55,7 @@ export function privacyView(): string {
 
     <h2 class="serif g-h2">Rehberi <em>okurken</em></h2>
     <p>Rehber ve bölge sayfaları düz HTML sayfalarıdır; okurken hiçbir şey kaydetmezler. Site, Cloudflare üzerinden sunulur: her web sitesinde olduğu gibi, isteğin (IP adresin ve tarayıcı bilgin dahil) sayfayı sana ulaştırmak ve saldırıları engellemek için Cloudflare'dan geçer.</p>
+    <p>Bazı tarif ve Günlük sayfalarında video bulunur. Videolar YouTube'un çerezsiz (youtube-nocookie.com) oynatıcısıyla gösterilir ve sen oynat'a basana kadar YouTube'a hiçbir bağlantı kurulmaz. Oynattığında video YouTube'dan yüklenir ve <a href="https://policies.google.com/privacy" rel="noopener">Google'ın gizlilik politikası</a> geçerli olur.</p>
 
     <h2 class="serif g-h2">Uygulamada <em>tuttuklarımız</em></h2>
     <dl class="g-mistakes__list g-prose__facts">

@@ -93,6 +93,7 @@
           <a class="site-nav__link" href="/rehber/">Rehber</a>
           <a class="site-nav__link" href="#tarifler">Tarifler</a>
           <a class="site-nav__link" href="#bolgeler">Bölgeler</a>
+          <a class="site-nav__link" href="/gunluk/">Günlük</a>
           <a class="site-nav__link site-nav__login" href="/app/giris">Giriş yap</a>
           <a class="btn btn--line btn--sm" href="/app/kayit">Kayıt ol</a>
         </nav>
@@ -309,6 +310,20 @@
         </div>
       </section>
 
+      <!-- Kahve Günlüğü: kartlar derlemede yazılır (prerender.ts → homeJournalCards) -->
+      <section class="picks picks--journal" id="gunluk" aria-labelledby="journal-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <h2 id="journal-title" class="h-lg" data-split>Kahve Günlüğü</h2>
+              <p class="script reveal">kafein, öğütme, oranlar</p>
+            </div>
+            <a class="btn btn--ink-line btn--sm reveal" href="/gunluk/">Bütün yazılar</a>
+          </div>
+          <ul class="picks__grid" role="list"><!--gunluk-kartlar--></ul>
+        </div>
+      </section>
+
     </main>
 
     <!-- 8) Dev kelime + alt bilgi -->
@@ -317,6 +332,8 @@
         <p class="foot__claim" data-split>İlk fincan <em>senden.</em></p>
         <nav class="foot__nav" aria-label="Alt bağlantılar">
           <a href="/rehber/">Demleme rehberi</a>
+          <a href="/rehber/kahve-cesitleri/">Kahve çeşitleri</a>
+          <a href="/gunluk/">Kahve Günlüğü</a>
           <a href="/hakkinda/">Hakkında</a>
           <a href="/gizlilik/">Gizlilik</a>
           <a href="#top">Başa dön ↑</a>

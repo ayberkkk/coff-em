@@ -66,7 +66,8 @@ if ((pathRecipeId && !pathRecipe) || (pathRegionId && !pathRegion)) location.rep
 const isStaticPage = Boolean(pathRecipe || pathRegion || onRegions);
 
 function render(scrollTop = true) {
-  if (root.hasAttribute('data-static')) return; // /hakkinda/, /gizlilik/: içerik derlemede yazıldı
+  // Statik sayfalar (bilgi, Günlük, kahve çeşitleri): içerik derlemede yazıldı; yalnızca belirme animasyonu.
+  if (root.hasAttribute('data-static')) { observe(); return; }
   stopAllTimers();
   const h = decodeURIComponent(location.hash.slice(1));
   const desc = document.querySelector('meta[name="description"]');
@@ -139,6 +140,19 @@ root.addEventListener('click', (e) => {
   const y = window.scrollY;
   render(false);
   window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+});
+
+/* Video: kapak görseline basınca YouTube (nocookie) yüklenir; öncesinde hiçbir istek gitmez. */
+document.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-yt]');
+  if (!b) return;
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt!)}?autoplay=1&rel=0`;
+  f.title = b.dataset.ytTitle ?? 'Video';
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  f.className = 'g-video__frame';
+  b.replaceWith(f);
 });
 
 /* ------------------------------------------------------------------ Zamanlayıcılar */

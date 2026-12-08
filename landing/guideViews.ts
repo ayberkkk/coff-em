@@ -5,6 +5,11 @@ import type { Equipment, Recipe } from '../src/content/types';
 import { imageFor, type ImageKey } from '../src/content/images';
 import { recipePhotos } from '../src/content/photos';
 import { recipeNotes } from '../src/content/recipeNotes';
+import { recipeVideo } from '../src/content/videos';
+import { videoView } from './video';
+import { articles } from '../src/content/articles';
+import { drinksForRecipe } from '../src/content';
+import { articleUrl, JOURNAL_URL, VARIETIES_URL } from './journal';
 import { classifyStep } from '../src/art/brewStepClassify';
 import {
   difficultyLabels, equipmentLabels, equipmentOrder, formatSeconds, grindLabels, longWaitLabel,
@@ -108,6 +113,11 @@ export function listView(filter: Equipment | null): string {
       <span class="o-teaser__txt"><span class="cap cap--accent">[ Yeni ]</span><strong>Kahve nereden gelir?</strong><span>Kirazdan fincana yolculuk, kahve kuşağı haritası ve bölgelerin tat pusulası.</span></span>
       <span class="o-teaser__go" aria-hidden="true">→</span>
     </a>
+    <a href="${VARIETIES_URL}">
+      <span class="o-teaser__art">${journeyIcon('fincan')}</span>
+      <span class="o-teaser__txt"><span class="cap cap--accent">[ Yeni ]</span><strong>Kahve çeşitleri</strong><span>Latte, cappuccino, flat white, cold brew… Hangi kahve nedir, tadı nasıldır, ne kadar kafein içerir?</span></span>
+      <span class="o-teaser__go" aria-hidden="true">→</span>
+    </a>
   </section>
 
   <section class="g-basics" aria-labelledby="temel-h">
@@ -115,10 +125,10 @@ export function listView(filter: Equipment | null): string {
       <p class="cap cap--accent">Başlamadan önce</p>
       <h2 id="temel-h" class="serif g-h2">Dört <em>altın kural</em></h2>
       <ol class="g-rules" role="list">
-        <li><span class="serif outline">01</span><h3 class="serif">Oran</h3><p>Filtre kahvede 1 gram kahveye ~16 ml su iyi bir başlangıç. Sert gelirse suyu artır, sulu gelirse azalt.</p></li>
+        <li><span class="serif outline">01</span><h3 class="serif">Oran</h3><p>Filtre kahvede 1 gram kahveye ~16 ml su iyi bir başlangıç. Sert gelirse suyu artır, sulu gelirse azalt.</p><a class="g-rules__more" href="${JOURNAL_URL}kahve-demleme-oranlari/">Bütün oranlar →</a></li>
         <li><span class="serif outline">02</span><h3 class="serif">Isı</h3><p>Kaynayan suyu 30 saniye beklet: ~93°C. Kaynar su kahveyi yakar, acılaştırır.</p></li>
-        <li><span class="serif outline">03</span><h3 class="serif">Öğütme</h3><p>Demleme kısaldıkça öğütme incelir: espresso pudra gibi, French press kaba tuz gibi.</p></li>
-        <li><span class="serif outline">04</span><h3 class="serif">Tazelik</h3><p>Çekirdeği demlemeden hemen önce öğüt, hava almayan kapta, güneşten uzak sakla.</p></li>
+        <li><span class="serif outline">03</span><h3 class="serif">Öğütme</h3><p>Demleme kısaldıkça öğütme incelir: espresso pudra gibi, French press kaba tuz gibi.</p><a class="g-rules__more" href="${JOURNAL_URL}kahve-ogutme-rehberi/">Öğütme rehberi →</a></li>
+        <li><span class="serif outline">04</span><h3 class="serif">Tazelik</h3><p>Çekirdeği demlemeden hemen önce öğüt, hava almayan kapta, güneşten uzak sakla.</p><a class="g-rules__more" href="${JOURNAL_URL}kahve-nasil-saklanir/">Kahve nasıl saklanır →</a></li>
       </ol>
       <div class="g-grind" aria-label="Öğütme kalınlıkları">
         ${(['extra-fine', 'fine', 'medium-fine', 'medium', 'medium-coarse', 'coarse'] as const).map((g, i) => `
@@ -133,7 +143,12 @@ export function listView(filter: Equipment | null): string {
     <div class="g-terms">
       ${glossary.map((t) => `<details class="g-term"><summary><span class="serif">${esc(t.term)}</span><span aria-hidden="true">+</span></summary><p>${esc(t.definition)}</p></details>`).join('')}
     </div>
-  </section>`;
+  </section>
+
+  <nav class="wrap g-related g-journal-teaser" aria-labelledby="gunluk-h">
+    <h2 id="gunluk-h" class="cap cap--accent"><a href="${JOURNAL_URL}">Kahve Günlüğü'nden</a></h2>
+    <ul class="g-related__list" role="list">${articles.slice(0, 4).map((a) => `<li><a href="${articleUrl(a)}"><span class="serif">${esc(a.title)}</span><span class="cap">Günlük</span></a></li>`).join('')}</ul>
+  </nav>`;
 }
 
 /* ------------------------------------------------------------------ Tarif */
@@ -168,6 +183,21 @@ function mistakesView(r: Recipe): string {
         <div class="g-mistake"><dt class="serif">${esc(m.problem)}</dt><dd>${esc(m.fix)}</dd></div>`).join('')}
       </dl>
     </section>`;
+}
+
+const recipeLinked = (a: (typeof articles)[number], r: Recipe) =>
+  a.recipeIds.includes(r.id) || a.blocks.some((b) => 'p' in b && b.p.includes(recipeUrl(r)));
+
+/** Bu tarifle ilgili içecek tanımları (kahve çeşitleri) ve Günlük yazıları. */
+function moreView(r: Recipe): string {
+  const ds = drinksForRecipe(r.id);
+  const posts = articles.filter((a) => recipeLinked(a, r)).slice(0, 3);
+  if (!ds.length && !posts.length) return '';
+  return `
+    <nav class="wrap g-related" aria-labelledby="daha-h">
+      <h2 id="daha-h" class="cap cap--accent">Daha fazlası</h2>
+      <ul class="g-related__list" role="list">${ds.map((d) => `<li><a href="${VARIETIES_URL}#${d.id}"><span class="serif">${esc(d.name)} nedir?</span><span class="cap">Tadı ve kafeini</span></a></li>`).join('')}${posts.map((a) => `<li><a href="${articleUrl(a)}"><span class="serif">${esc(a.title)}</span><span class="cap">Kahve Günlüğü</span></a></li>`).join('')}</ul>
+    </nav>`;
 }
 
 function relatedView(r: Recipe): string {
@@ -247,6 +277,7 @@ export function recipeView(r: Recipe, servings = 1): string {
       ${showsGrind(r) ? `<p class="g-grindline"><span class="cap">Öğütme</span> ${esc(grindLabels[r.grind])}</p>` : ''}
     </section>
 ${introView(r)}
+${videoView(recipeVideo(r.id), hero(r))}
     <div class="wrap g-recipe__grid">
       <aside class="g-ingredients" aria-labelledby="malz-h">
         <h2 id="malz-h" class="cap cap--accent">Malzemeler</h2>
@@ -266,6 +297,7 @@ ${introView(r)}
 
     ${mistakesView(r)}
     ${relatedView(r)}
+    ${moreView(r)}
 
     <nav class="wrap g-pn" aria-label="Diğer tarifler">
       <a href="${recipeUrl(prev)}" class="g-pn__item"><span class="cap">← Önceki</span><span class="serif">${esc(prev.name)}</span></a>

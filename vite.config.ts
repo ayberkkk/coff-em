@@ -60,6 +60,7 @@ function prerenderGuide(): Plugin {
           buildGuidePages(template: string): { file: string; html: string }[];
           buildSitemap(): string;
           buildLlmsTxt(): string;
+          homeJournalCards(): string;
         };
         const template = await readFile(resolve(outDir, 'rehber/index.html'), 'utf8');
         const pages = mod.buildGuidePages(template);
@@ -70,6 +71,10 @@ function prerenderGuide(): Plugin {
         }
         await writeFile(resolve(outDir, 'sitemap.xml'), mod.buildSitemap());
         await writeFile(resolve(outDir, 'llms.txt'), mod.buildLlmsTxt());
+        const homeFile = resolve(outDir, 'index.html');
+        const home = await readFile(homeFile, 'utf8');
+        if (!home.includes('<!--gunluk-kartlar-->')) throw new Error('prerender: index.html içinde <!--gunluk-kartlar--> yok');
+        await writeFile(homeFile, home.replace('<!--gunluk-kartlar-->', mod.homeJournalCards()));
         this.info?.(`prerender: ${pages.length} rehber sayfası + sitemap.xml + llms.txt`);
         await checkCspHashes(outDir, resolve(root, 'deploy/nginx.conf'), (m) => this.warn(m));
       } finally {
