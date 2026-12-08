@@ -104,7 +104,36 @@ export interface AdminUserDetail {
 export interface AdminUsersResponse {
   stats: AdminStats;
   users: AdminUser[];
+  /** Filtre/aramaya uyan üye sayısı */
   total: number;
+}
+/** GET /api/admin/users?q=&filter= : q e-posta/ad/kimlikte arar; filter all|account|anon|active */
+export type AdminUserFilter = 'all' | 'account' | 'anon' | 'active';
+
+// GET /api/admin/overview  (admin) → AdminOverview: büyüme, kullanım ve depolama özeti.
+export interface AdminOverview {
+  users: { total: number; withAccount: number; newLast7d: number; newLast30d: number; activeLast7d: number; activeLast30d: number };
+  entries: { total: number; last7d: number; last30d: number; avgRating: number | null; atHome: number; atCafe: number; withPhoto: number };
+  beans: number;
+  storage: { photos: number; photoBytes: number; dbBytes: number };
+  /** Son 30 gün, en eskiden en yeniye; gün = Europe/Istanbul takvim günü (YYYY-MM-DD) */
+  daily: { day: string; signups: number; entries: number }[];
+  topDrinks: { id: string; count: number }[];
+  topRecipes: { id: string; count: number }[];
+  topRegions: { id: string; count: number }[];
+}
+
+// POST /api/admin/users/:id/signout → 204 (hesabın tüm cihaz anahtarları iptal)
+// DELETE /api/admin/users/:id → 204; admin hesabı silinemez (409 cannot_touch_admin)
+// GET /api/admin/audit?limit= → AdminAuditEntry[] (en yeni önce)
+export type AdminAction = 'view_user' | 'signout_user' | 'delete_user';
+export interface AdminAuditEntry {
+  id: number;
+  adminEmail: string;
+  action: AdminAction;
+  targetId: string | null;
+  targetEmail: string | null;
+  createdAt: string;
 }
 
 // POST /api/auth/signup  (auth: mevcut cihaz anahtarı) { email, password, displayName? } → 201 AccountInfo

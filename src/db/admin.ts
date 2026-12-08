@@ -1,5 +1,5 @@
 // Süper admin: üye listesi (salt okunur). Sunucu admin olmayan herkese 404 döner.
-import type { AdminUserDetail, AdminUsersResponse } from '../../shared/sync';
+import type { AdminAuditEntry, AdminOverview, AdminUserDetail, AdminUserFilter, AdminUsersResponse } from '../../shared/sync';
 import { getMeta } from './db';
 import { call, META_KEY, resolve, SyncError, type SyncDeps } from './sync';
 
@@ -9,9 +9,30 @@ async function deviceKey(deps: SyncDeps): Promise<string> {
   return key;
 }
 
-export async function fetchAdminUsers(opts: { offset?: number; limit?: number } & SyncDeps = {}): Promise<AdminUsersResponse> {
-  const { offset = 0, limit = 50, ...deps } = opts;
-  return call<AdminUsersResponse>(deps, `/admin/users?offset=${offset}&limit=${limit}`, { key: await deviceKey(deps) });
+export async function fetchAdminUsers(opts: { offset?: number; limit?: number; q?: string; filter?: AdminUserFilter } & SyncDeps = {}): Promise<AdminUsersResponse> {
+  const { offset = 0, limit = 50, q, filter, ...deps } = opts;
+  const extra = `${q?.trim() ? `&q=${encodeURIComponent(q.trim())}` : ''}${filter && filter !== 'all' ? `&filter=${filter}` : ''}`;
+  return call<AdminUsersResponse>(deps, `/admin/users?offset=${offset}&limit=${limit}${extra}`, { key: await deviceKey(deps) });
+}
+
+/** Büyüme, kullanım ve depolama özeti. */
+export async function fetchAdminOverview(deps: SyncDeps = {}): Promise<AdminOverview> {
+  return call<AdminOverview>(deps, '/admin/overview', { key: await deviceKey(deps) });
+}
+
+/** Yönetici işlem kaydı (en yeni önce). */
+export async function fetchAdminAudit(limit = 50, deps: SyncDeps = {}): Promise<AdminAuditEntry[]> {
+  return call<AdminAuditEntry[]>(deps, `/admin/audit?limit=${limit}`, { key: await deviceKey(deps) });
+}
+
+/** Üyeyi tüm cihazlardan çıkarır (verisi kalır). */
+export async function adminSignOutUser(userId: string, deps: SyncDeps = {}): Promise<void> {
+  await call<void>(deps, `/admin/users/${encodeURIComponent(userId)}/signout`, { method: 'POST', key: await deviceKey(deps) });
+}
+
+/** Üyeyi ve bütün verisini kalıcı olarak siler. */
+export async function adminDeleteUser(userId: string, deps: SyncDeps = {}): Promise<void> {
+  await call<void>(deps, `/admin/users/${encodeURIComponent(userId)}`, { method: 'DELETE', key: await deviceKey(deps) });
 }
 
 /** Üyenin hesabı, cihazları, günlük kayıtları ve çekirdekleri. */

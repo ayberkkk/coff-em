@@ -1,8 +1,9 @@
+import type { Fragment } from 'postgres';
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { z } from 'zod';
-import { PASSWORD_RESET_TTL_MIN, type AccountInfo, type AdminUserDetail, type AdminUsersResponse, type LoginResponse, type PairCodeResponse, type RegisterResponse, type SignupResponse, type SyncResponse } from '../../shared/sync';
+import { PASSWORD_RESET_TTL_MIN, type AccountInfo, type AdminAction, type AdminAuditEntry, type AdminOverview, type AdminUserDetail, type AdminUserFilter, type AdminUsersResponse, type LoginResponse, type PairCodeResponse, type RegisterResponse, type SignupResponse, type SyncResponse } from '../../shared/sync';
 import type { Sql, Tx } from './db';
 import { passwordResetEmail, type Mailer } from './mail';
 import { absorbUser } from './pair';
@@ -330,7 +331,7 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
 
   type AdminUserRow = { id: string; email: string | null; display_name: string | null; created_at: Date; last_seen_at: Date | null; entry_count: number; device_count: number };
   /** Yönetim: üye satırları ve sayıları (günlük içeriği yok). */
-  const adminUserRows = async (where: ReturnType<typeof sql>, limit: number, offset: number) => {
+  const adminUserRows = async (where: Fragment, limit: number, offset: number) => {
     const rows = await sql<AdminUserRow[]>`
       select u.id, u.email, u.display_name, u.created_at, d.last_seen_at, coalesce(e.n, 0)::int as entry_count, coalesce(d.n, 0)::int as device_count
       from users u
@@ -357,6 +358,11 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
     };
     const limit = Math.min(100, Math.max(1, num(c.req.query('limit'), 50)));
     const offset = Math.max(0, num(c.req.query('offset'), 0));
+    const q = (c.req.query('q') ?? '').trim().toLowerCase().slice(0, 100);
+    const filter = (['all', 'account', 'anon', 'active'] as const).find((f) => f === c.req.query('filter')) ?? 'all' satisfies AdminUserFilter;
+    const like = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+    const where = sql`${q ? sql`(u.email like ${like} or lower(coalesce(u.display_name, '')) like ${like} or u.id::text = ${q})` : sql`true`}
+      and ${filter === 'account' ? sql`u.email is not null` : filter === 'anon' ? sql`u.email is null` : filter === 'active' ? sql`d.last_seen_at > now() - interval '7 days'` : sql`true`}`;
     const [stats] = await sql<AdminUsersResponse['stats'][]>`
       select count(*)::int as total,
              count(*) filter (where email is not null)::int as "withAccount",
@@ -364,8 +370,13 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
              count(*) filter (where exists (
                select 1 from device_keys d where d.user_id = users.id and d.last_seen_at > now() - interval '7 days'))::int as "activeLast7d"
       from users`;
-    const users = await adminUserRows(sql`true`, limit, offset);
-    return c.json({ stats, users, total: stats.total } satisfies AdminUsersResponse);
+    const users = await adminUserRows(where, limit, offset);
+    // Filtre yoksa toplam = özet (aynı anda yazılan kayıtlar iki sayıyı ayırmasın).
+    const total = !q && filter === 'all' ? stats.total : (await sql<{ n: number }[]>`
+      select count(*)::int as n from users u
+      left join lateral (select max(last_seen_at) as last_seen_at from device_keys where user_id = u.id) d on true
+      where ${where}`)[0].n;
+    return c.json({ stats, users, total } satisfies AdminUsersResponse);
   });
 
   const uuidOk = (v: string) => z.uuid().safeParse(v).success;
@@ -375,7 +386,7 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
     if (!uuidOk(id)) return c.json({ error: 'not_found' }, 404);
     const [user] = await adminUserRows(sql`u.id = ${id}`, 1, 0);
     if (!user) return c.json({ error: 'not_found' }, 404);
-    log(`admin ${c.get('userId')} viewed user ${id}`);
+    await audit(c, 'view_user', id, user.email);
     const [devices, entries, beans] = await Promise.all([
       sql<{ created_at: Date; last_seen_at: Date }[]>`
         select created_at, last_seen_at from device_keys where user_id = ${id} order by last_seen_at desc`,
@@ -403,6 +414,102 @@ export function createApp({ sql, trustProxy = false, rateLimits = {}, mailer, ap
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
     });
+  });
+
+  /** Yönetici işlemini kalıcı kayda yazar (hedef silinse de kalır). */
+  const audit = async (c: Context<Env>, action: AdminAction, targetId: string | null, targetEmail: string | null) => {
+    const adminId = c.get('userId');
+    const me = await accountOf(adminId);
+    await sql`insert into admin_audit (admin_id, admin_email, action, target_id, target_email)
+      values (${adminId}, ${me?.email ?? '?'}, ${action}, ${targetId}, ${targetEmail})`;
+    log(`admin ${adminId} ${action} ${targetId ?? ''}`);
+  };
+
+  app.get('/admin/overview', adminOnly, async (c) => {
+    const tz = 'Europe/Istanbul';
+    const [[users], [entries], [beans], [storage], daily, topDrinks, topRecipes, topRegions] = await Promise.all([
+      sql<AdminOverview['users'][]>`
+        select count(*)::int as total,
+               count(*) filter (where email is not null)::int as "withAccount",
+               count(*) filter (where created_at > now() - interval '7 days')::int as "newLast7d",
+               count(*) filter (where created_at > now() - interval '30 days')::int as "newLast30d",
+               count(*) filter (where exists (select 1 from device_keys d where d.user_id = users.id and d.last_seen_at > now() - interval '7 days'))::int as "activeLast7d",
+               count(*) filter (where exists (select 1 from device_keys d where d.user_id = users.id and d.last_seen_at > now() - interval '30 days'))::int as "activeLast30d"
+        from users`,
+      sql<AdminOverview['entries'][]>`
+        select count(*)::int as total,
+               count(*) filter (where created_at > (extract(epoch from now() - interval '7 days') * 1000))::int as "last7d",
+               count(*) filter (where created_at > (extract(epoch from now() - interval '30 days') * 1000))::int as "last30d",
+               round(avg(rating)::numeric, 2)::float as "avgRating",
+               count(*) filter (where place_kind = 'home')::int as "atHome",
+               count(*) filter (where place_kind = 'cafe')::int as "atCafe",
+               count(*) filter (where photo_id is not null)::int as "withPhoto"
+        from entries where deleted_at is null`,
+      sql<{ n: number }[]>`select count(*)::int as n from beans where deleted_at is null`,
+      sql<AdminOverview['storage'][]>`
+        select (select count(*)::int from photos) as photos,
+               (select coalesce(sum(octet_length(bytes)), 0)::float from photos) as "photoBytes",
+               pg_database_size(current_database())::float as "dbBytes"`,
+      sql<AdminOverview['daily']>`
+        with days as (
+          select generate_series((now() at time zone ${tz})::date - 29, (now() at time zone ${tz})::date, interval '1 day')::date as day
+        )
+        select to_char(days.day, 'YYYY-MM-DD') as day,
+          (select count(*)::int from users u where (u.created_at at time zone ${tz})::date = days.day) as signups,
+          (select count(*)::int from entries e where e.deleted_at is null
+             and (to_timestamp(e.created_at / 1000.0) at time zone ${tz})::date = days.day) as entries
+        from days order by days.day`,
+      sql<{ id: string; count: number }[]>`
+        select drink_id as id, count(*)::int as count from entries
+        where deleted_at is null and drink_id is not null group by drink_id order by count desc, drink_id limit 8`,
+      sql<{ id: string; count: number }[]>`
+        select recipe_id as id, count(*)::int as count from entries
+        where deleted_at is null and recipe_id is not null group by recipe_id order by count desc, recipe_id limit 8`,
+      sql<{ id: string; count: number }[]>`
+        select region_id as id, count(*)::int as count from entries
+        where deleted_at is null and region_id is not null group by region_id order by count desc, region_id limit 8`,
+    ]);
+    return c.json({
+      users, entries, beans: beans.n, storage,
+      daily: [...daily], topDrinks: [...topDrinks], topRecipes: [...topRecipes], topRegions: [...topRegions],
+    } satisfies AdminOverview);
+  });
+
+  /** Hedef üye: yoksa 404, admin ise (kendisi dahil) 409. */
+  const adminTarget = async (c: Context<Env>) => {
+    const id = c.req.param('id') ?? '';
+    if (!uuidOk(id)) return { res: c.json({ error: 'not_found' }, 404) };
+    const [u] = await sql<{ email: string | null }[]>`select email from users where id = ${id}`;
+    if (!u) return { res: c.json({ error: 'not_found' }, 404) };
+    if (id === c.get('userId') || isAdminEmail(u.email)) return { res: c.json({ error: 'cannot_touch_admin' }, 409) };
+    return { id, email: u.email };
+  };
+
+  app.post('/admin/users/:id/signout', adminOnly, async (c) => {
+    const t = await adminTarget(c);
+    if ('res' in t) return t.res;
+    await sql`delete from device_keys where user_id = ${t.id}`;
+    await audit(c, 'signout_user', t.id, t.email);
+    return c.body(null, 204);
+  });
+
+  app.delete('/admin/users/:id', adminOnly, async (c) => {
+    const t = await adminTarget(c);
+    if ('res' in t) return t.res;
+    // users'a bağlı her şey (cihazlar, günlük, çekirdek, fotoğraf, ayar, kodlar) cascade ile gider.
+    await sql`delete from users where id = ${t.id}`;
+    await audit(c, 'delete_user', t.id, t.email);
+    return c.body(null, 204);
+  });
+
+  app.get('/admin/audit', adminOnly, async (c) => {
+    const n = Number.parseInt(c.req.query('limit') ?? '', 10);
+    const limit = Math.min(200, Math.max(1, Number.isFinite(n) ? n : 50));
+    const rows = await sql<{ id: string; admin_email: string; action: AdminAction; target_id: string | null; target_email: string | null; created_at: Date }[]>`
+      select id, admin_email, action, target_id, target_email, created_at from admin_audit order by created_at desc, id desc limit ${limit}`;
+    return c.json(rows.map((r) => ({
+      id: Number(r.id), adminEmail: r.admin_email, action: r.action, targetId: r.target_id, targetEmail: r.target_email, createdAt: r.created_at.toISOString(),
+    })) satisfies AdminAuditEntry[]);
   });
 
   app.post('/auth/password', auth, async (c) => {

@@ -1,12 +1,13 @@
 // Süper admin: tek üyenin hesabı, cihazları, günlük kayıtları ve çekirdekleri.
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import type { AdminUserDetail, SyncBean, SyncEntry } from '../../../shared/sync';
-import { fetchAdminPhoto, fetchAdminUser } from '../../db/admin';
+import { adminDeleteUser, adminSignOutUser, fetchAdminPhoto, fetchAdminUser } from '../../db/admin';
 import { SyncError } from '../../db/sync';
 import { getDrink, getRecipe, regions } from '../../content';
 import { FLAVOR_FAMILIES } from '../journal/flavorWheelGeometry';
-import { Card, ScreenHeader, SectionHeader, Stars } from '../../components/ui';
+import { Button, Card, SectionHeader, Stars } from '../../components/ui';
+import { Sheet } from '../auth/Sheet';
 
 const fmtDate = (v: string | number | null | undefined) =>
   v == null ? '—' : new Date(v).toLocaleString('tr', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -17,6 +18,7 @@ export function AdminUserScreen() {
   const { userId = '' } = useParams();
   const [data, setData] = useState<AdminUserDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -26,17 +28,21 @@ export function AdminUserScreen() {
     return () => {
       live = false;
     };
-  }, [userId]);
+  }, [userId, reload]);
 
   const u = data?.user;
   return (
     <div className="flex flex-col gap-gutter-lg pb-gutter-lg">
-      <ScreenHeader title={u ? u.displayName || u.email || 'Anonim cihaz' : 'Üye'} kicker="Yönetim · Üye" back="/yonetim" />
+      <div className="flex flex-col gap-1">
+        <Link to="/yonetim/uyeler" className="w-fit text-[13px] text-muted hover:text-on-surface">← Üyeler</Link>
+        <h2 className="font-display text-[30px] leading-tight text-on-surface">{u ? u.displayName || u.email || 'Anonim cihaz' : '…'}</h2>
+      </div>
       {error && <Card><p className="text-[15px] text-on-surface">{error}</p></Card>}
       {!data && !error && <div className="h-40 animate-pulse rounded-[24px] bg-raised" aria-busy="true" aria-label="Yükleniyor" />}
 
       {data && u && (
-        <>
+        <div className="flex flex-col gap-gutter-lg lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <div className="flex flex-col gap-gutter-lg lg:sticky lg:top-6">
           <Card className="flex flex-col gap-1 text-[14px] text-on-surface">
             <Row k="E-posta" v={u.email ?? 'Yok (anonim)'} />
             <Row k="Görünen ad" v={u.displayName ?? '—'} />
@@ -57,6 +63,9 @@ export function AdminUserScreen() {
             )}
           </section>
 
+          <MemberActions userId={u.id} label={u.email ?? 'bu anonim cihaz'} onSignedOut={() => setReload((n) => n + 1)} />
+        </div>
+        <div className="flex flex-col gap-gutter-lg">
           <section className="flex flex-col gap-gutter-sm">
             <SectionHeader title="Günlük" right={String(data.entries.length)} />
             {data.entries.length === 0 ? <p className="text-[14px] text-muted">Kayıt yok.</p> : (
@@ -74,9 +83,93 @@ export function AdminUserScreen() {
               </ul>
             )}
           </section>
-        </>
+        </div>
+        </div>
       )}
     </div>
+  );
+}
+
+/** Üye işlemleri: tüm cihazlardan çıkarma ve kalıcı silme (yazarak onay). Admin hesaplarında sunucu 409 döner. */
+function MemberActions({ userId, label, onSignedOut }: { userId: string; label: string; onSignedOut: () => void }) {
+  const nav = useNavigate();
+  const [open, setOpen] = useState<'signout' | 'delete' | null>(null);
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const close = () => {
+    setOpen(null);
+    setConfirm('');
+  };
+  const fail = (e: unknown) =>
+    setMsg(e instanceof SyncError && e.code === 'cannot_touch_admin' ? 'Yönetici hesaplarına bu işlem yapılamaz.' : 'İşlem yapılamadı. Bağlantını kontrol edip tekrar dene.');
+
+  const signOut = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await adminSignOutUser(userId);
+      close();
+      setMsg('Üye tüm cihazlardan çıkarıldı. Verisi duruyor; tekrar giriş yapabilir.');
+      onSignedOut();
+    } catch (e) {
+      close();
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await adminDeleteUser(userId);
+      nav('/yonetim/uyeler', { replace: true });
+    } catch (e) {
+      close();
+      fail(e);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="islemler-h" className="flex flex-col gap-gutter-sm">
+      <SectionHeader title={<span id="islemler-h">İşlemler</span>} />
+      <div className="flex flex-col gap-2">
+        <Button variant="outline" icon="devices" onClick={() => setOpen('signout')}>Tüm cihazlardan çıkar</Button>
+        <Button variant="danger" icon="delete" onClick={() => setOpen('delete')}>Üyeyi sil</Button>
+      </div>
+      {msg && <p role="status" className="text-[13px] text-muted">{msg}</p>}
+
+      <Sheet open={open === 'signout'} onClose={close} kicker="Yönetim" title="Tüm cihazlardan çıkar">
+        <p className="text-[15px] leading-[1.5] text-on-surface-variant">
+          <b className="text-on-surface">{label}</b> bağlı olduğu bütün cihazlardan çıkarılır. Günlüğü ve hesabı silinmez; e-postasıyla tekrar giriş yapabilir.
+          Anonim cihazsa bu veriye bir daha ulaşamaz.
+        </p>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={close} disabled={busy}>Vazgeç</Button>
+          <Button onClick={() => void signOut()} disabled={busy}>{busy ? 'Çıkarılıyor…' : 'Çıkar'}</Button>
+        </div>
+      </Sheet>
+
+      <Sheet open={open === 'delete'} onClose={close} kicker="Geri alınamaz" title="Üyeyi sil">
+        <p className="text-[15px] leading-[1.5] text-on-surface-variant">
+          <b className="text-on-surface">{label}</b> ve bütün verisi (günlük, fotoğraflar, çekirdekler, ayarlar, cihazlar) kalıcı olarak silinir.
+          Bu işlem geri alınamaz; işlem kaydında yalnızca kimliği ve varsa e-postası kalır.
+        </p>
+        <label className="flex flex-col gap-2">
+          <span className="text-[14px] text-on-surface">Onaylamak için <b>sil</b> yaz</span>
+          <input className="field" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" spellCheck={false} />
+        </label>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={close} disabled={busy}>Vazgeç</Button>
+          <Button variant="danger" onClick={() => void remove()} disabled={busy || confirm.trim().toLocaleLowerCase('tr') !== 'sil'}>
+            {busy ? 'Siliniyor…' : 'Kalıcı olarak sil'}
+          </Button>
+        </div>
+      </Sheet>
+    </section>
   );
 }
 

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { AccountInfo, AdminUserDetail, AdminUsersResponse } from '../../shared/sync';
+import type { AccountInfo, AdminAuditEntry, AdminOverview, AdminUserDetail, AdminUsersResponse } from '../../shared/sync';
 import { parseAdminEmails } from '../src/app';
 import { bean, entry, makeApp } from './helpers';
 import { testSql } from './env';
@@ -151,5 +151,89 @@ describe('GET /admin/users/:id/photos/:photoId', () => {
     expect((await t.req(`/admin/users/${other.userId}/photos/${id}`, { key: admin.deviceKey })).status).toBe(404);
     expect((await t.req(`/admin/users/${u.userId}/photos/${id}`, { key: other.deviceKey })).status).toBe(404);
     expect((await t.req(`/admin/users/${u.userId}/photos/bad`, { key: admin.deviceKey })).status).toBe(404);
+  });
+});
+
+describe('GET /admin/users search & filter', () => {
+  it('finds by email fragment, name and id; filters account/anon', async () => {
+    const tag = randomUUID().slice(0, 8);
+    const acc = await withAccount(`ara-${tag}@example.com`);
+    const anon = await t.register();
+    const get = async (q: string) => (await (await listUsers(admin.deviceKey, q)).json()) as AdminUsersResponse;
+
+    const byEmail = await get(`?q=ARA-${tag}`);
+    expect(byEmail.users.map((u) => u.id)).toEqual([acc.userId]);
+    expect(byEmail.total).toBe(1);
+    expect((await get(`?q=${anon.userId}`)).users.map((u) => u.id)).toEqual([anon.userId]);
+    // LIKE joker karakterleri düz metin sayılır
+    expect((await get('?q=%25%25%25_')).total).toBe(0);
+
+    const accounts = await get('?filter=account&limit=100');
+    expect(accounts.users.every((u) => u.email !== null)).toBe(true);
+    const anons = await get('?filter=anon&limit=100');
+    expect(anons.users.every((u) => u.email === null)).toBe(true);
+    expect(anons.users.some((u) => u.id === anon.userId)).toBe(true);
+    expect((await get('?filter=active&limit=100')).users.some((u) => u.id === anon.userId)).toBe(true);
+  });
+});
+
+describe('GET /admin/overview', () => {
+  it('summarises users, entries, storage and 30 daily buckets', async () => {
+    const u = await t.register();
+    await t.sync(u.deviceKey, { entries: [entry({ drinkId: 'v60', regionId: 'etiyopya', rating: 4 })] });
+    const res = await t.req('/admin/overview', { key: admin.deviceKey });
+    expect(res.status).toBe(200);
+    const o = (await res.json()) as AdminOverview;
+    expect(o.users.total).toBeGreaterThanOrEqual(2);
+    expect(o.entries.total).toBeGreaterThanOrEqual(1);
+    expect(o.daily).toHaveLength(30);
+    expect(o.daily.at(-1)!.signups).toBeGreaterThanOrEqual(1);
+    expect(o.daily.at(-1)!.entries).toBeGreaterThanOrEqual(1);
+    expect(o.topDrinks.some((d) => d.id === 'v60')).toBe(true);
+    expect(o.topRegions.some((d) => d.id === 'etiyopya')).toBe(true);
+    expect(o.storage.dbBytes).toBeGreaterThan(0);
+    expect((await t.req('/admin/overview', { key: u.deviceKey })).status).toBe(404);
+  });
+});
+
+describe('admin actions', () => {
+  it('signs a member out of every device and records it', async () => {
+    const u = await withAccount(`cikis+${randomUUID().slice(0, 8)}@example.com`);
+    const res = await t.req(`/admin/users/${u.userId}/signout`, { method: 'POST', key: admin.deviceKey });
+    expect(res.status).toBe(204);
+    expect((await t.req('/auth/me', { key: u.deviceKey })).status).toBe(401);
+    const log = (await (await t.req('/admin/audit', { key: admin.deviceKey })).json()) as AdminAuditEntry[];
+    expect(log.find((a) => a.targetId === u.userId)).toMatchObject({ action: 'signout_user', adminEmail });
+  });
+
+  it('deletes a member with all data; audit keeps the email', async () => {
+    const email = `sil+${randomUUID().slice(0, 8)}@example.com`;
+    const u = await withAccount(email);
+    await t.sync(u.deviceKey, { entries: [entry()] });
+    const res = await t.req(`/admin/users/${u.userId}`, { method: 'DELETE', key: admin.deviceKey });
+    expect(res.status).toBe(204);
+    expect((await sql`select 1 from users where id = ${u.userId}`).length).toBe(0);
+    expect((await sql`select 1 from entries where user_id = ${u.userId}`).length).toBe(0);
+    expect((await t.req(`/admin/users/${u.userId}`, { key: admin.deviceKey })).status).toBe(404);
+    const log = (await (await t.req('/admin/audit?limit=200', { key: admin.deviceKey })).json()) as AdminAuditEntry[];
+    expect(log.find((a) => a.targetId === u.userId && a.action === 'delete_user')?.targetEmail).toBe(email);
+  });
+
+  it('refuses to touch admins (including self) and hides actions from non-admins', async () => {
+    expect((await t.req(`/admin/users/${admin.userId}`, { method: 'DELETE', key: admin.deviceKey })).status).toBe(409);
+    expect((await t.req(`/admin/users/${admin.userId}/signout`, { method: 'POST', key: admin.deviceKey })).status).toBe(409);
+    const u = await t.register();
+    const v = await t.register();
+    expect((await t.req(`/admin/users/${v.userId}`, { method: 'DELETE', key: u.deviceKey })).status).toBe(404);
+    expect((await t.req('/admin/audit', { key: u.deviceKey })).status).toBe(404);
+    expect((await t.req(`/admin/users/${randomUUID()}`, { method: 'DELETE', key: admin.deviceKey })).status).toBe(404);
+    expect((await sql`select 1 from users where id = ${v.userId}`).length).toBe(1);
+  });
+
+  it('records member views', async () => {
+    const u = await t.register();
+    await t.req(`/admin/users/${u.userId}`, { key: admin.deviceKey });
+    const log = (await (await t.req('/admin/audit', { key: admin.deviceKey })).json()) as AdminAuditEntry[];
+    expect(log.some((a) => a.targetId === u.userId && a.action === 'view_user')).toBe(true);
   });
 });

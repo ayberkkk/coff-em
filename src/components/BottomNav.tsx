@@ -1,5 +1,10 @@
 import { Link, NavLink } from 'react-router';
 import type { ReactNode } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import type { AccountInfo } from '../../shared/sync';
+import { META_ACCOUNT } from '../db/auth';
+import { db } from '../db/db';
+import { Icon } from './Icon';
 
 // İnce çizgili (1.6) ikonlar — v2 tasarımındaki sekme çubuğundan.
 const svg = (children: ReactNode, strokeWidth = 1.6) => (
@@ -68,6 +73,8 @@ export function BottomNav() {
  * Telefonda gizli (orada BottomNav var).
  */
 export function SideNav() {
+  // Ham hesap kaydı: isAdmin yalnızca sunucu admin dediyse true (sunucu yine de her istekte denetler).
+  const isAdmin = useLiveQuery(async () => !!((await db.meta.get(META_ACCOUNT))?.value as AccountInfo | undefined)?.isAdmin, []);
   return (
     <nav aria-label="Ana gezinme"
       className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-1 border-r border-hairline px-5 py-8 lg:flex">
@@ -88,6 +95,15 @@ export function SideNav() {
           {it.label}
         </NavLink>
       ))}
+      {isAdmin && (
+        <NavLink to="/yonetim"
+          className={({ isActive }) =>
+            `mt-4 flex h-12 items-center gap-3 rounded-full border border-hairline px-4 text-[15px] transition-colors duration-state-change ${
+              isActive ? 'bg-on-surface/10 font-semibold text-on-surface' : 'font-medium text-muted hover:bg-on-surface/5 hover:text-on-surface'}`}>
+          <Icon name="bolt" className="text-[22px]" />
+          Yönetim paneli
+        </NavLink>
+      )}
       <a href="/" className="mt-auto px-4 text-[13px] text-muted transition-colors hover:text-on-surface">← coffem.wutify.com</a>
     </nav>
   );

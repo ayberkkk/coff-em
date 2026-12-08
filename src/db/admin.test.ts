@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import type { AdminUsersResponse } from '../../shared/sync';
 import { CoffemDB, setMeta } from './db';
-import { fetchAdminPhoto, fetchAdminUser, fetchAdminUsers, mergeAdminPages } from './admin';
+import { adminDeleteUser, adminSignOutUser, fetchAdminAudit, fetchAdminOverview, fetchAdminPhoto, fetchAdminUser, fetchAdminUsers, mergeAdminPages } from './admin';
 import { META_KEY, SyncError } from './sync';
 
 const newDb = async () => {
@@ -82,5 +82,44 @@ describe('üye detayı', () => {
     const b = await fetchAdminPhoto('u1', 'p1', { db, fetch, baseUrl: '/api' });
     expect(url).toBe('/api/admin/users/u1/photos/p1');
     expect(b.size).toBe(3);
+  });
+});
+
+describe('admin client: search, overview, actions', () => {
+  const capture = async () => {
+    const db = await newDb();
+    await setMeta(META_KEY, 'k'.repeat(32), db);
+    const seen: { url: string; method: string }[] = [];
+    const fetch = (async (url: string, init: RequestInit) => {
+      seen.push({ url, method: init.method ?? 'GET' });
+      return url.includes('/signout') || init.method === 'DELETE'
+        ? new Response(null, { status: 204 })
+        : new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }) as typeof globalThis.fetch;
+    return { deps: { db, fetch, baseUrl: '/api' }, seen };
+  };
+
+  it('adds q and filter only when set', async () => {
+    const { deps, seen } = await capture();
+    await fetchAdminUsers({ ...deps, q: '  ali veli ', filter: 'account' });
+    await fetchAdminUsers({ ...deps, q: '  ', filter: 'all' });
+    expect(seen.map((s) => s.url)).toEqual([
+      '/api/admin/users?offset=0&limit=50&q=ali%20veli&filter=account',
+      '/api/admin/users?offset=0&limit=50',
+    ]);
+  });
+
+  it('calls overview, audit, signout and delete with the right method', async () => {
+    const { deps, seen } = await capture();
+    await fetchAdminOverview(deps);
+    await fetchAdminAudit(20, deps);
+    await adminSignOutUser('u/1', deps);
+    await adminDeleteUser('u1', deps);
+    expect(seen).toEqual([
+      { url: '/api/admin/overview', method: 'GET' },
+      { url: '/api/admin/audit?limit=20', method: 'GET' },
+      { url: '/api/admin/users/u%2F1/signout', method: 'POST' },
+      { url: '/api/admin/users/u1', method: 'DELETE' },
+    ]);
   });
 });

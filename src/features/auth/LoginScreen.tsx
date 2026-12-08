@@ -59,7 +59,7 @@ export function LoginScreen() {
       done.current = true;
       const acc = await login(email.trim(), password);
       flash(`Hoş geldin, ${accountName(acc)}!`);
-      nav(from, { replace: true });
+      nav(acc.isAdmin && from === '/' ? '/yonetim' : from, { replace: true });
     } catch (err) {
       done.current = false;
       setServer({ message: authErrorMessage(err), n: Date.now() });

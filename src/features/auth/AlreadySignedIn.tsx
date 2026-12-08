@@ -12,6 +12,11 @@ export function AlreadySignedIn({ account }: { account: AccountInfo & { email: s
         <ButtonLink to="/" replace variant="primary" block>
           Devam et, {accountName(account)}
         </ButtonLink>
+        {account.isAdmin && (
+          <ButtonLink to="/yonetim" replace variant="outline" block>
+            Yönetim paneline git
+          </ButtonLink>
+        )}
         <ButtonLink to="/ben" replace variant="outline" block>
           Ben sayfasına git
         </ButtonLink>

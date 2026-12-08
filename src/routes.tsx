@@ -8,6 +8,7 @@ import { journalRoutes } from './features/journal/routes';
 import { meRoutes } from './features/me/routes';
 import { adminRoutes } from './features/admin/routes';
 import { authRoutes, WelcomeGate } from './features/auth/routes';
+import { AdminHomeRedirect } from './features/admin/adminHome';
 import { KitchenScreen } from './features/kitchen/KitchenScreen';
 
 /*
@@ -27,14 +28,17 @@ import { KitchenScreen } from './features/kitchen/KitchenScreen';
  *  /mutfak                   Mutfağın: ekipman + evdeki malzemeler (ilk açılışta sorulur; state: { from })
  *  /kayit, /giris            Hesap oluştur / giriş (state: { from, email })
  *  /sifre-yenile#token=…     E-postadaki şifre yenileme bağlantısı
- *  /yonetim, /yonetim/uye/:userId   Süper admin: üye listesi ve üye detayı (yalnızca ADMIN_EMAILS; menüde yok)
+ *  /yonetim, /yonetim/uyeler?q=&filtre=, /yonetim/kayit, /yonetim/uye/:userId   Süper admin paneli (ayrı düzen;
+ *                            yalnızca ADMIN_EMAILS; admin ana sayfayı açınca oturum başına bir kez buraya yönlenir)
  */
 export const router = createBrowserRouter(
   [
     {
       element: <AppLayout />,
-      children: [{ element: <WelcomeGate />, children: homeRoutes }, ...authRoutes, { path: 'mutfak', element: <KitchenScreen />, handle: { hideNav: true } }, ...suggestRoutes, ...guideRoutes, ...journalRoutes, ...meRoutes, ...adminRoutes, { path: '*', element: <NotFound /> }],
+      children: [{ element: <WelcomeGate />, children: [{ element: <AdminHomeRedirect />, children: homeRoutes }] }, ...authRoutes, { path: 'mutfak', element: <KitchenScreen />, handle: { hideNav: true } }, ...suggestRoutes, ...guideRoutes, ...journalRoutes, ...meRoutes, { path: '*', element: <NotFound /> }],
     },
+    // Yönetim paneli: uygulamadan ayrı düzen (yan menü, açık tema)
+    ...adminRoutes,
   ],
   { basename: '/app' },
 );
