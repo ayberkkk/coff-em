@@ -99,6 +99,7 @@ export const articles: Article[] = [
     description: 'Cold brew, buzlu latte, frappe, shakerato, kahve tonik ve daha fazlası: evde soğuk kahve yapmanın 8 yolu, farkları ve hangisinin sana uygun olduğu.',
     lead: 'Sıcak kahveyi buzun üstüne dökmek soğuk kahve yapmanın en kötü yolu. Daha iyileri var, çoğu da birkaç dakika sürüyor.',
     published: '2026-12-08',
+    updated: '2026-12-15',
     coverRecipe: 'buzlu-latte',
     blocks: [
       { p: 'Soğuk kahvenin iki temel yolu var. Birincisi **soğuk demleme**: kahve hiç ısı görmeden saatlerce soğuk suda bekler ve yumuşak, az asidik bir konsantre çıkar. İkincisi **sıcak demleyip hızla soğutmak**: espresso ya da moka kahvesi buzla buluşturulur. İlki hazırlık ister ama sabah anında hazırdır; ikincisi beş dakikada olur ve daha parlak, daha kahve tadı belirgin bir sonuç verir.' },
@@ -119,6 +120,14 @@ export const articles: Article[] = [
       { p: 'Yoğun kahve şekerli kondens sütle karıştırılır ve buzla servis edilir. Çok tatlı, çok güçlü ve çok doyurucu. [Vietnam kahvesi tarifi](/rehber/tarif/vietnam-kahvesi/)' },
       { h2: '8. Dalgona' },
       { p: 'Hazır kahve ve şekeri çırparak elde edilen kremamsı köpük, buzlu sütün üstüne kaşıklanır. Fotoğrafı da tadı kadar güzeldir. [Dalgona tarifi](/rehber/tarif/dalgona/)' },
+      { h2: 'Soğuk kahve hangi kahveyle yapılır?' },
+      { p: 'Kısa cevap: yapacağın içeceğe göre değişir. Soğuk kahvede kullanılan üç kahve türü var ve her biri farklı tariflere uyar:' },
+      { ul: [
+        '**Kalın çekilmiş filtre kahve:** Cold brew ve kahve tonik için. Orta ya da koyu kavrulmuş çekirdek, French press kalınlığında öğütülür; ince öğütülmüş kahve soğuk suda bulanık ve acı bir sonuç verir.',
+        '**Espresso ya da moka pot kahvesi:** Buzlu latte, buzlu americano, shakerato ve Vietnam kahvesi için. Buz kahveyi sulandıracağı için yoğun bir kahveyle başlamak gerekir.',
+        '**Granül hazır kahve:** Frappe ve dalgona için. Köpük, hazır kahvenin şekerle çalkalanıp çırpılmasından oluşur; filtre ya da Türk kahvesiyle bu köpük çıkmaz.',
+      ] },
+      { p: 'Türk kahvesi gibi pudra inceliğinde çekilmiş kahve soğuk demlemeye uygun değildir; süzülmesi zordur ve tortulu kalır. Hangi yönteme hangi öğütmenin uyduğunu [öğütme rehberinde](/gunluk/kahve-ogutme-rehberi/) tablo hâlinde bulabilirsin.' },
       { h2: 'Hangisi sana göre?' },
       { ul: [
         'Sabah hiç uğraşmak istemiyorsan: akşamdan hazırlanan **cold brew**.',
