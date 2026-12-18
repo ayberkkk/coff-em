@@ -289,7 +289,8 @@ export function buildGuidePages(template: string): Page[] {
             image: [image], author: ORG, publisher: ORG, datePublished: a.published, dateModified: articleModified(a),
             inLanguage: 'tr', isPartOf: { '@id': `${journalUrl}#blog` }, mainEntityOfPage: { '@type': 'WebPage', '@id': url },
             wordCount: wordCount(a), articleSection: 'Kahve Günlüğü',
-            mentions: a.recipeIds.map((id) => ({ '@type': 'Recipe', name: recipes.find((r) => r.id === id)?.name, url: `${SITE}/rehber/tarif/${id}/` })),
+            // 'Recipe' değil: Google bunları eksik tarif sayar (image yok → zengin sonuç HATASI). Tarifin kendisi kendi sayfasında.
+            mentions: a.recipeIds.map((id) => ({ '@type': 'WebPage', name: recipes.find((r) => r.id === id)?.name, url: `${SITE}/rehber/tarif/${id}/` })),
             ...(v ? { video: videoLd(v, a.description) } : {}),
           },
           crumbs([["Coff'em", `${SITE}/`], ['Kahve Günlüğü', journalUrl], [a.title, url]]),
