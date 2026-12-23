@@ -13,7 +13,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- LCP görseli: CSS'ten önce indirilmeye başlasın -->
-    <link rel="preload" as="image" href="/photos/cutouts/iced-latte.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/photos/cutouts/iced-latte.webp" imagesrcset="/photos/cutouts/iced-latte-400.webp 400w, /photos/cutouts/iced-latte-640.webp 640w, /photos/cutouts/iced-latte.webp 900w" imagesizes="(max-width: 760px) min(44vw, 200px), clamp(200px, 22vw, 320px)" fetchpriority="high" />
     <!-- /manifest.webmanifest linki build sırasında vite-plugin-pwa tarafından otomatik eklenir (çift eklememek için burada yok). -->
 
     <!-- Open Graph -->
@@ -114,9 +114,9 @@
             </h1>
             <div class="hero__glass" data-arch>
               <span class="hero__halo" aria-hidden="true"></span>
-              <img class="hero__beans hero__beans--back" src="/photos/cutouts/beans.webp" alt="" width="1000" height="877" fetchpriority="low" aria-hidden="true" data-depth="-18" />
-              <img class="hero__cup" src="/photos/cutouts/iced-latte.webp" alt="Buzlu latte dolu uzun bir bardak" width="900" height="1526" fetchpriority="high" decoding="async" />
-              <img class="hero__beans hero__beans--front" src="/photos/cutouts/beans.webp" alt="" width="1000" height="877" fetchpriority="low" aria-hidden="true" data-depth="26" />
+              <img class="hero__beans hero__beans--back" src="/photos/cutouts/beans.webp" srcset="/photos/cutouts/beans-500.webp 500w, /photos/cutouts/beans.webp 1000w" sizes="(max-width: 760px) 180px, 390px" alt="" width="1000" height="877" fetchpriority="low" aria-hidden="true" data-depth="-18" />
+              <img class="hero__cup" src="/photos/cutouts/iced-latte.webp" srcset="/photos/cutouts/iced-latte-400.webp 400w, /photos/cutouts/iced-latte-640.webp 640w, /photos/cutouts/iced-latte.webp 900w" sizes="(max-width: 760px) min(44vw, 200px), clamp(200px, 22vw, 320px)" alt="Buzlu latte dolu uzun bir bardak" width="900" height="1526" fetchpriority="high" decoding="async" />
+              <img class="hero__beans hero__beans--front" src="/photos/cutouts/beans.webp" srcset="/photos/cutouts/beans-500.webp 500w, /photos/cutouts/beans.webp 1000w" sizes="(max-width: 760px) 180px, 390px" alt="" width="1000" height="877" fetchpriority="low" aria-hidden="true" data-depth="26" />
             </div>
             <ul class="hero__cards" aria-label="Bir fincanın dört ölçüsü" data-cards>
               <li class="fcard fcard--1" style="--r: -8deg; --d: 0"><span class="tag">[ Oran ]</span><b>1:16</b><small>kahve · su</small></li>
@@ -145,8 +145,8 @@
       <!-- 2) Hakkında -->
       <section class="about" aria-labelledby="about-title">
         <div class="drift" aria-hidden="true">
-          <img class="drift__b drift__b--1" src="/photos/cutouts/beans.webp" alt="" width="1000" height="877" loading="lazy" style="--s: -0.35" />
-          <img class="drift__b drift__b--2" src="/photos/cutouts/beans.webp" alt="" width="1000" height="877" loading="lazy" style="--s: 0.25" />
+          <img class="drift__b drift__b--1" src="/photos/cutouts/beans.webp" srcset="/photos/cutouts/beans-500.webp 500w, /photos/cutouts/beans.webp 1000w" sizes="clamp(140px, 18vw, 260px)" alt="" width="1000" height="877" loading="lazy" style="--s: -0.35" />
+          <img class="drift__b drift__b--2" src="/photos/cutouts/beans.webp" srcset="/photos/cutouts/beans-500.webp 500w, /photos/cutouts/beans.webp 1000w" sizes="clamp(140px, 18vw, 260px)" alt="" width="1000" height="877" loading="lazy" style="--s: 0.25" />
         </div>
         <div class="wrap about__inner">
           <p class="tag reveal">[ 01 — Rehber ]</p>
