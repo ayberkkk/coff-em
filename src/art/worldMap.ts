@@ -153,11 +153,14 @@ export async function mountWorldMap(host: HTMLElement, opts: WorldMapOptions): P
   host.appendChild(cardEl);
   let cardId = '';
   let hoverId = '';
+  let dismissed = false; // × ile kapatıldı: yeni bir seçime kadar seçili bölgenin kartı geri gelmesin
+  const hideCard = () => { cardEl.hidden = true; cardId = ''; };
+  const restCard = () => (dismissed ? hideCard() : showCard(selected));
   const showCard = (id: string) => {
-    if (!opts.card || !id) { cardEl.hidden = true; cardId = ''; return; }
+    if (!opts.card || !id) { hideCard(); return; }
     if (id !== cardId) {
       cardId = id;
-      cardEl.innerHTML = `<button type="button" class="wm__card-x" aria-label="Kartı kapat">×</button>${opts.card(id)}`;
+      cardEl.innerHTML = `<button type="button" class="wm__card-x" aria-label="Kartı kapat"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>${opts.card(id)}`;
       cardEl.classList.remove('is-pop'); void cardEl.offsetWidth; cardEl.classList.add('is-pop');
     }
     cardEl.hidden = false;
@@ -182,8 +185,10 @@ export async function mountWorldMap(host: HTMLElement, opts: WorldMapOptions): P
     cardEl.classList.toggle('is-below', below);
   }
   cardEl.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('.wm__card-x')) { cardEl.hidden = true; cardId = ''; e.stopPropagation(); }
+    if ((e.target as Element).closest('.wm__card-x')) { dismissed = true; hideCard(); e.stopPropagation(); }
   });
+  cardEl.addEventListener('pointerdown', (e) => e.stopPropagation()); // kart üstünde sürükleme/tıklama haritaya geçmesin
+  cardEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') { dismissed = true; hideCard(); } });
 
   /* ---------- seçim ---------- */
   const drawRoute = (id: string) => {
@@ -204,6 +209,7 @@ export async function mountWorldMap(host: HTMLElement, opts: WorldMapOptions): P
   const select = (id: string, fly = false) => {
     if (fly && id === selected && routeG.childElementCount) return; // aynı seçim: uçuşu yeniden başlatma
     selected = id;
+    dismissed = false;
     for (const p of pins) {
       const on = p.dataset.region === id;
       p.classList.toggle('is-on', on);
@@ -304,7 +310,7 @@ export async function mountWorldMap(host: HTMLElement, opts: WorldMapOptions): P
     const p = local(e);
     zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0022));
   };
-  const onLeave = () => { wheelOn = false; host.classList.remove('is-active'); if (hoverId) { hoverId = ''; showCard(selected); } };
+  const onLeave = () => { wheelOn = false; host.classList.remove('is-active'); if (hoverId) { hoverId = ''; restCard(); } };
   const onDbl = (e: MouseEvent) => { const p = local(e); zoomAt(p.x, p.y, 2); };
   const onUi = (e: MouseEvent) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('button');
@@ -324,7 +330,7 @@ export async function mountWorldMap(host: HTMLElement, opts: WorldMapOptions): P
     const id = (e.target as Element).closest<SVGElement>('[data-region]')?.dataset.region ?? '';
     if (id === hoverId) return;
     hoverId = id;
-    showCard(id || selected);
+    if (id) showCard(id); else restCard();
   };
   svg.addEventListener('pointerover', onOver);
   svg.addEventListener('pointerdown', onDown);
